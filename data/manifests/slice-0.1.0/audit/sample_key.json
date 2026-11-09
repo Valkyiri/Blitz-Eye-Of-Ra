@@ -1,0 +1,639 @@
+{
+ "slice_id": "slice-0.1.0",
+ "dataset_version": "0.1.0",
+ "seed": 20261109,
+ "generated": "2026-11-09",
+ "note": "First reviewer's labels per sheet number. For the agreement computation only; the human labeller must not read this file.",
+ "rows": [
+  {
+   "image_id": "img_1791ff09b08212b4",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 1
+  },
+  {
+   "image_id": "img_ddf7b46dc72c3865",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "interior",
+   "site_id": "site_deir_el_bahari",
+   "number": 2
+  },
+  {
+   "image_id": "img_f1ab5292012967d0",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_deir_el_bahari",
+   "number": 3
+  },
+  {
+   "image_id": "img_61e78979a59423df",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_abu_simbel",
+   "number": 4
+  },
+  {
+   "image_id": "img_901d56aa7928617d",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 5
+  },
+  {
+   "image_id": "img_117cedcec2107ef5",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 6
+  },
+  {
+   "image_id": "img_7c7226e97e7090fc",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 7
+  },
+  {
+   "image_id": "img_ca5162824daeccb8",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 8
+  },
+  {
+   "image_id": "img_41d24a5477d54acc",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "aerial",
+   "site_id": "site_deir_el_bahari",
+   "number": 9
+  },
+  {
+   "image_id": "img_aa649dd81e7dd466",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_deir_el_bahari",
+   "number": 10
+  },
+  {
+   "image_id": "img_8c15cf5be2d62a7b",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 11
+  },
+  {
+   "image_id": "img_894f1d7ffd6c3f78",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_deir_el_bahari",
+   "number": 12
+  },
+  {
+   "image_id": "img_4902fd4a755b5a2f",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 13
+  },
+  {
+   "image_id": "img_714b3574123d3790",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 14
+  },
+  {
+   "image_id": "img_5b529c8de342681e",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "facade",
+   "site_id": "site_qaitbay",
+   "number": 15
+  },
+  {
+   "image_id": "img_69e7d15c85f75adf",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_deir_el_bahari",
+   "number": 16
+  },
+  {
+   "image_id": "img_fad48e7c832a8e18",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "night",
+   "site_id": "site_qaitbay",
+   "number": 17
+  },
+  {
+   "image_id": "img_800f1ada5f11ca0b",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 18
+  },
+  {
+   "image_id": "img_28f343456fa8f17a",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 19
+  },
+  {
+   "image_id": "img_1cf46cc94890c4de",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 20
+  },
+  {
+   "image_id": "img_5b7c1f91644439ba",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "aerial",
+   "site_id": "site_giza_necropolis",
+   "number": 21
+  },
+  {
+   "image_id": "img_99102c3b3147a7b7",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 22
+  },
+  {
+   "image_id": "img_58a4f60265927e99",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_deir_el_bahari",
+   "number": 23
+  },
+  {
+   "image_id": "img_c151be4fb27fab3c",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "unknown",
+   "site_id": "site_giza_necropolis",
+   "number": 24
+  },
+  {
+   "image_id": "img_724504c8ae71250e",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 25
+  },
+  {
+   "image_id": "img_14245afe9e4e58fe",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 26
+  },
+  {
+   "image_id": "img_b853d9f29797379f",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 27
+  },
+  {
+   "image_id": "img_3395ea2aaacba4c9",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_abu_simbel",
+   "number": 28
+  },
+  {
+   "image_id": "img_98d58e0f69ec1820",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 29
+  },
+  {
+   "image_id": "img_0cfff69ac7a8d1c8",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "interior",
+   "site_id": "site_deir_el_bahari",
+   "number": 30
+  },
+  {
+   "image_id": "img_001e35f3c00d965e",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "night",
+   "site_id": "site_giza_necropolis",
+   "number": 31
+  },
+  {
+   "image_id": "img_676d71e630a12a27",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "unknown",
+   "site_id": "site_giza_necropolis",
+   "number": 32
+  },
+  {
+   "image_id": "img_429605acc37c9eca",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 33
+  },
+  {
+   "image_id": "img_f52f6546640b5348",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 34
+  },
+  {
+   "image_id": "img_4b03d0b30f2bbdd9",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 35
+  },
+  {
+   "image_id": "img_966fd1b0156d005b",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_deir_el_bahari",
+   "number": 36
+  },
+  {
+   "image_id": "img_50d4521f8b308410",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 37
+  },
+  {
+   "image_id": "img_e59d8a14c3b0d840",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 38
+  },
+  {
+   "image_id": "img_48cf548925897758",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 39
+  },
+  {
+   "image_id": "img_f440d425c07cf0a5",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 40
+  },
+  {
+   "image_id": "img_3b822e8cb0c512ec",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 41
+  },
+  {
+   "image_id": "img_ed84de83d32df549",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "facade",
+   "site_id": "site_qaitbay",
+   "number": 42
+  },
+  {
+   "image_id": "img_1aaa1711af72a8ee",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "night",
+   "site_id": "site_giza_necropolis",
+   "number": 43
+  },
+  {
+   "image_id": "img_47c367e1c1facf13",
+   "stratum": "lm_hatshepsut_temple",
+   "landmark_id": "lm_hatshepsut_temple",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_deir_el_bahari",
+   "number": 44
+  },
+  {
+   "image_id": "img_cd54667b197994bf",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 45
+  },
+  {
+   "image_id": "img_8d70bcf453339e65",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 46
+  },
+  {
+   "image_id": "img_0b8a48c22697eccf",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "facade",
+   "site_id": "site_qaitbay",
+   "number": 47
+  },
+  {
+   "image_id": "img_9a58804f16ac06e2",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 48
+  },
+  {
+   "image_id": "img_51bb41009f7fe649",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_abu_simbel",
+   "number": 49
+  },
+  {
+   "image_id": "img_e70993cbcfe06e13",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 50
+  },
+  {
+   "image_id": "img_3e700ff32f5fcd36",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 51
+  },
+  {
+   "image_id": "img_658115e62a37b0fe",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "aerial",
+   "site_id": "site_qaitbay",
+   "number": 52
+  },
+  {
+   "image_id": "img_f84d8e69f5a94a02",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 53
+  },
+  {
+   "image_id": "img_20f2e96fb0157e61",
+   "stratum": "lm_great_sphinx",
+   "landmark_id": "lm_great_sphinx",
+   "label_status": "primary",
+   "view_type": "exterior_wide",
+   "site_id": "site_giza_necropolis",
+   "number": 54
+  },
+  {
+   "image_id": "img_3b66e32a29563de7",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "night",
+   "site_id": "site_qaitbay",
+   "number": 55
+  },
+  {
+   "image_id": "img_1ead1e0ab27e8380",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 56
+  },
+  {
+   "image_id": "img_c639ebef5cf656c6",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "detail",
+   "site_id": "site_qaitbay",
+   "number": 57
+  },
+  {
+   "image_id": "img_11581ca8c4509c1c",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "night",
+   "site_id": "site_giza_necropolis",
+   "number": 58
+  },
+  {
+   "image_id": "img_b6980f66e8bc9dac",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "interior",
+   "site_id": "site_qaitbay",
+   "number": 59
+  },
+  {
+   "image_id": "img_45851cf057f36625",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "aerial",
+   "site_id": "site_giza_necropolis",
+   "number": 60
+  },
+  {
+   "image_id": "img_503eb42a705c810b",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "unknown",
+   "site_id": "site_giza_necropolis",
+   "number": 61
+  },
+  {
+   "image_id": "img_951fb306a554c338",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "unknown",
+   "site_id": "site_giza_necropolis",
+   "number": 62
+  },
+  {
+   "image_id": "img_eb854348fef83aad",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "aerial",
+   "site_id": "site_qaitbay",
+   "number": 63
+  },
+  {
+   "image_id": "img_4c9e7693fd30cc5c",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 64
+  },
+  {
+   "image_id": "img_d6906278c5dd6ce2",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "unknown",
+   "site_id": "site_giza_necropolis",
+   "number": 65
+  },
+  {
+   "image_id": "img_3da0c76679487b2a",
+   "stratum": "ambiguous",
+   "landmark_id": null,
+   "label_status": "ambiguous",
+   "view_type": "aerial",
+   "site_id": "site_giza_necropolis",
+   "number": 66
+  },
+  {
+   "image_id": "img_38f7f1b0606a6efa",
+   "stratum": "lm_abu_simbel_great_temple",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "label_status": "primary",
+   "view_type": "facade",
+   "site_id": "site_abu_simbel",
+   "number": 67
+  },
+  {
+   "image_id": "img_145fd91250e6ccea",
+   "stratum": "distractor_far",
+   "landmark_id": null,
+   "label_status": "distractor_far",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 68
+  },
+  {
+   "image_id": "img_9d9d00860f1ff0dd",
+   "stratum": "distractor_near",
+   "landmark_id": null,
+   "label_status": "distractor_near",
+   "view_type": "unknown",
+   "site_id": null,
+   "number": 69
+  },
+  {
+   "image_id": "img_9b336c5516ef315d",
+   "stratum": "lm_qaitbay_citadel",
+   "landmark_id": "lm_qaitbay_citadel",
+   "label_status": "primary",
+   "view_type": "interior",
+   "site_id": "site_qaitbay",
+   "number": 70
+  }
+ ]
+}

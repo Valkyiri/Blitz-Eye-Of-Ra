@@ -1,0 +1,108 @@
+{
+  "slice_id": "slice-0.2.0",
+  "dataset_version": "0.2.0",
+  "seed": 20261109,
+  "per_identity_target": 150,
+  "landmarks": [
+    {
+      "landmark_id": "lm_great_sphinx",
+      "commons_categories": [
+        "Category:Great Sphinx of Giza",
+        "Category:Great Sphinx and Kafra Pyramid",
+        "Category:Great Sphinx and Great Pyramid",
+        "Category:Details of Great Sphinx of Giza"
+      ],
+      "target": 150,
+      "wikipedia_title": "Great Sphinx of Giza",
+      "rationale": "Milestone 4 identity; Gate B needs 40/10/10/20 images and 8 groups, so the listing goes deeper into the same categories (994 files, 33+ authors)."
+    },
+    {
+      "landmark_id": "lm_hatshepsut_temple",
+      "commons_categories": [
+        "Category:Statues of Horus in Hatshepsut Temple",
+        "Category:Remote views of Hatshepsut Temple",
+        "Category:Chapel of Hathor in Hatshepsut Temple",
+        "Category:Amun Court in Hatshepsut Temple",
+        "Category:Mortuary Temple of Hatshepsut",
+        "Category:Aerial photographs of Hatshepsut Temple",
+        "Category:Osiride pillars in Hatshepsut Temple",
+        "Category:Northwest porticos of Hatshepsut Temple"
+      ],
+      "target": 300,
+      "wikipedia_title": "Mortuary Temple of Hatshepsut",
+      "rationale": "Milestone 4 identity; the test split had only 2 photographer groups, so deeper listing of the main category (3057 files) targets new authors. The remote-views category is dropped (it yielded mud-brick ruins in Milestone 4)."
+    },
+    {
+      "landmark_id": "lm_abu_simbel_great_temple",
+      "commons_categories": [
+        "Category:Great Temple of Abu Simbel",
+        "Category:Seated statues of Ramses II in the Great Temple of Abu Simbel",
+        "Category:Interior of the Great Temple of Abu Simbel",
+        "Category:Abu Simbel"
+      ],
+      "target": 200,
+      "wikipedia_title": "Abu Simbel",
+      "rationale": "Milestone 4 identity with a single-photographer gallery (22 of 22); the remaining older files of the main category, the seated-statue subcategory and the site category add photographers. Small Temple images are excluded at review as before."
+    },
+    {
+      "landmark_id": "lm_qaitbay_citadel",
+      "commons_categories": [
+        "Category:Citadel of Qaitbay",
+        "Category:Forecourt of Qaitbay Citadel",
+        "Category:Remote views of Qaitbay Citadel"
+      ],
+      "target": 150,
+      "wikipedia_title": "Citadel of Qaitbay",
+      "rationale": "Milestone 4 identity; deeper listing of the main category (1077 files) for more test groups."
+    }
+  ],
+  "distractors": [
+    { "category": "Category:Temple of Kalabsha", "label_status": "distractor_near", "target": 30, "theme": "Nubian temple outside the set" },
+    { "category": "Category:Ramesseum", "label_status": "distractor_near", "target": 35, "theme": "Theban mortuary temple (reserve identity)" },
+    { "category": "Category:Pyramids of Meroe", "label_status": "distractor_near", "target": 35, "theme": "Sudanese pyramids" },
+    { "category": "Category:Temple of Seti I in Abydos", "label_status": "distractor_near", "target": 30, "theme": "New Kingdom temple outside the set" },
+    { "category": "Category:Esna Temple", "label_status": "distractor_near", "target": 15, "theme": "Ptolemaic temple outside the set" },
+    { "category": "Category:Red Pyramid", "label_status": "distractor_near", "target": 20, "theme": "Dahshur pyramid (reserve identity)" },
+    { "category": "Category:Temple of Beit el-Wali", "label_status": "distractor_near", "target": 25, "theme": "Nubian rock-cut temple of Ramesses II (hard case for Abu Simbel)" },
+    { "category": "Category:Temple of Derr", "label_status": "distractor_near", "target": 25, "theme": "Nubian rock-cut temple of Ramesses II (hard case for Abu Simbel)" },
+    { "category": "Category:Temple of Amada", "label_status": "distractor_near", "target": 25, "theme": "Nubian temple (relocated, like Abu Simbel)" },
+    { "category": "Category:Temple of Wadi es-Sebua", "label_status": "distractor_near", "target": 20, "theme": "Nubian temple with Ramesses II statues (hard case for Abu Simbel)" },
+    { "category": "Category:Temple of Dakka", "label_status": "distractor_near", "target": 15, "theme": "Nubian temple" },
+    { "category": "Category:Temple of Maharraqa", "label_status": "distractor_near", "target": 10, "theme": "Nubian temple" },
+    { "category": "Category:Temple of Dendur", "label_status": "distractor_near", "target": 15, "theme": "Nubian temple (museum setting)" },
+    { "category": "Category:Mortuary Temple of Mentuhotep II", "label_status": "distractor_near", "target": 25, "theme": "Adjacent terrace temple at Deir el-Bahari (hardest case for Hatshepsut)" },
+    { "category": "Category:Deir el-Medina", "label_status": "distractor_near", "target": 20, "theme": "Theban workers' village and Ptolemaic temple" },
+    { "category": "Category:Sphinx of Memphis", "label_status": "distractor_near", "target": 20, "theme": "Alabaster sphinx outside the set (hard case for the Great Sphinx)" },
+    { "category": "Category:Meidum Pyramid", "label_status": "distractor_near", "target": 15, "theme": "Pyramid outside the set" },
+    { "category": "Category:Pyramid of Unas", "label_status": "distractor_near", "target": 15, "theme": "Pyramid outside the set" },
+    { "category": "Category:Bourtzi", "label_status": "distractor_near", "target": 25, "theme": "Pale sea fort on an islet (hard case for Qaitbay)" },
+    { "category": "Category:Castello Maniace", "label_status": "distractor_near", "target": 20, "theme": "Mediterranean sea castle (hard case for Qaitbay)" },
+    { "category": "Category:Bodrum Castle", "label_status": "distractor_near", "target": 20, "theme": "Crusader sea castle (hard case for Qaitbay)" },
+    { "category": "Category:Byblos Castle", "label_status": "distractor_near", "target": 15, "theme": "Crusader castle in pale limestone (hard case for Qaitbay)" },
+    { "category": "Category:Pizzas", "label_status": "distractor_far", "target": 30, "theme": "food" },
+    { "category": "Category:Bicycles", "label_status": "distractor_far", "target": 30, "theme": "vehicles" },
+    { "category": "Category:Living rooms", "label_status": "distractor_far", "target": 30, "theme": "interiors" },
+    { "category": "Category:Forests", "label_status": "distractor_far", "target": 30, "theme": "nature" },
+    { "category": "Category:Sailboats", "label_status": "distractor_far", "target": 30, "theme": "boats" },
+    { "category": "Category:Coffee cups", "label_status": "distractor_far", "target": 30, "theme": "objects" },
+    { "category": "Category:Waterfalls", "label_status": "distractor_far", "target": 45, "theme": "nature" },
+    { "category": "Category:Dogs", "label_status": "distractor_far", "target": 45, "theme": "animals" },
+    { "category": "Category:Beaches", "label_status": "distractor_far", "target": 45, "theme": "coast without monuments" },
+    { "category": "Category:Skyscrapers", "label_status": "distractor_far", "target": 30, "theme": "modern architecture" },
+    { "category": "Category:Street food", "label_status": "distractor_far", "target": 25, "theme": "food and markets" },
+    { "category": "Category:Domestic cats", "label_status": "distractor_far", "target": 20, "theme": "animals" },
+    { "category": "Category:Passenger trains", "label_status": "distractor_far", "target": 20, "theme": "vehicles" }
+  ],
+  "ambiguous": [
+    { "category": "Category:Giza pyramid complex", "site_id": "site_giza_necropolis", "target": 110 },
+    { "category": "Category:Panoramics of Giza pyramid complex", "site_id": "site_giza_necropolis", "target": 40 },
+    { "category": "Category:Aerial photographs of Giza pyramid complex", "site_id": "site_giza_necropolis", "target": 35 },
+    { "category": "Category:Night in Giza pyramid complex", "site_id": "site_giza_necropolis", "target": 25 }
+  ],
+  "title_exclusions": [
+    "map", "plan", "drawing", "sketch", "stamp", "coin", "banknote", "painting", "engraving", "lithograph",
+    "postcard", "poster", "diagram", "model", "logo", "flag", "3d", "panorama", "stereo", "montage", "collage"
+  ],
+  "min_year": 1950,
+  "min_side_px": 512
+}

@@ -1,0 +1,877 @@
+{
+ "labeler": "",
+ "labeled_at": "",
+ "instructions": "Fill label_status for every number; landmark_id only when label_status is primary.",
+ "answers": {
+  "1": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "2": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "3": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "4": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "5": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "6": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "7": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "8": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "9": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "10": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "11": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "12": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "13": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "14": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "15": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "16": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "17": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "18": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "19": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "20": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "21": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "22": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "23": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "24": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "25": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "26": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "27": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "28": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "29": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "30": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "31": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "32": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "33": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "34": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "35": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "36": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "37": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "38": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "39": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "40": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "41": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "42": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "43": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "44": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "45": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "46": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "47": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "48": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "49": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "50": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "51": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "52": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "53": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "54": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "55": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "56": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "57": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "58": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "59": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "60": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "61": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "62": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "63": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "64": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "65": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "66": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "67": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "68": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "69": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "70": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "71": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "72": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "73": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "74": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "75": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "76": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "77": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "78": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "79": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "80": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "81": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "82": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "83": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "84": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "85": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "86": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "87": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "88": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "89": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "90": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "91": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "92": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "93": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "94": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "95": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "96": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "97": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "98": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "99": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "100": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "101": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "102": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "103": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "104": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "105": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "106": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "107": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "108": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "109": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "110": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "111": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "112": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "113": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "114": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "115": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "116": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "117": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "118": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "119": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "120": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "121": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "122": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "123": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "124": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "125": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "126": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "127": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "128": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "129": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "130": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "131": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "132": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "133": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "134": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "135": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "136": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "137": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "138": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "139": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "140": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "141": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "142": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "143": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "144": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  },
+  "145": {
+   "label_status": null,
+   "landmark_id": null,
+   "exclude_reason": null,
+   "notes": ""
+  }
+ }
+}

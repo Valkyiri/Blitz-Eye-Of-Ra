@@ -1,0 +1,323 @@
+{
+ "slice_id": "slice-0.2.0",
+ "dataset_version": "0.2.0",
+ "records": 3517,
+ "admitted": 1405,
+ "assigned": 1083,
+ "identities": {
+  "lm_great_sphinx": {
+   "images": {
+    "gallery": 55,
+    "val": 18,
+    "calib": 18,
+    "test": 20
+   },
+   "holdout": 11,
+   "groups_total": 62,
+   "groups_test": 15,
+   "shortfalls": {},
+   "group_shortfalls": {
+    "total": 0,
+    "test": 0
+   },
+   "gallery_top_group": "wikimedia_commons:warren lemay from chicago, il, united states",
+   "gallery_top_group_share": 0.41818181818181815,
+   "concentrated_gallery": true
+  },
+  "lm_hatshepsut_temple": {
+   "images": {
+    "gallery": 57,
+    "val": 16,
+    "calib": 18,
+    "test": 31
+   },
+   "holdout": 12,
+   "groups_total": 34,
+   "groups_test": 4,
+   "shortfalls": {},
+   "group_shortfalls": {
+    "total": 0,
+    "test": 0
+   },
+   "gallery_top_group": "wikimedia_commons:chabe01",
+   "gallery_top_group_share": 0.6666666666666666,
+   "concentrated_gallery": true
+  },
+  "lm_abu_simbel_great_temple": {
+   "images": {
+    "gallery": 58,
+    "val": 14,
+    "calib": 10,
+    "test": 20
+   },
+   "holdout": 10,
+   "groups_total": 17,
+   "groups_test": 6,
+   "shortfalls": {},
+   "group_shortfalls": {
+    "total": 0,
+    "test": 0
+   },
+   "gallery_top_group": "wikimedia_commons:chabe01",
+   "gallery_top_group_share": 0.5862068965517241,
+   "concentrated_gallery": true
+  },
+  "lm_qaitbay_citadel": {
+   "images": {
+    "gallery": 62,
+    "val": 15,
+    "calib": 12,
+    "test": 20
+   },
+   "holdout": 10,
+   "groups_total": 28,
+   "groups_test": 4,
+   "shortfalls": {},
+   "group_shortfalls": {
+    "total": 0,
+    "test": 0
+   },
+   "gallery_top_group": "wikimedia_commons:marsupium",
+   "gallery_top_group_share": 0.3387096774193548,
+   "concentrated_gallery": false
+  }
+ },
+ "sets": {
+  "distractor_near": {
+   "assigned": 294,
+   "holdout": 34,
+   "minimum": 200,
+   "shortfall": 0
+  },
+  "distractor_far": {
+   "assigned": 303,
+   "holdout": 53,
+   "minimum": 300,
+   "shortfall": 0
+  },
+  "ambiguous": {
+   "assigned": 42,
+   "holdout": 11,
+   "minimum": 40,
+   "shortfall": 0
+  }
+ },
+ "license_census": {
+  "classes": {
+   "reciprocal": 865,
+   "public_domain": 187,
+   "permissive": 353
+  },
+  "non_admissible_admitted": 0,
+  "non_public_domain_without_attribution": 0
+ },
+ "validation": {
+  "ok": true,
+  "leaks": {
+   "MAN-GROUP-LEAK": 0,
+   "MAN-SESSION-LEAK": 0
+  },
+  "near_duplicates_excluded": 2
+ },
+ "label_audit": {
+  "labelers": {
+   "ai-agent:claude-fable-5.1 (contact-sheet review, 2026-11-09)": 1405
+  },
+  "status": "pending",
+  "detail": "no human agreement file; all labels are single-reviewer agent labels (D-Q19)",
+  "kappa": null,
+  "thresholds": {
+   "landmark_id": 0.8,
+   "label_status": 0.75
+  }
+ },
+ "dataset_card_present": true,
+ "gaps": [
+  "lm_great_sphinx: largest gallery group 23/55 = 41.8% exceeds the 40% cap",
+  "lm_hatshepsut_temple: largest gallery group 38/57 = 66.7% exceeds the 40% cap",
+  "lm_abu_simbel_great_temple: largest gallery group 34/58 = 58.6% exceeds the 40% cap",
+  "human label audit pending"
+ ],
+ "passes": false,
+ "concentration": {
+  "lm_abu_simbel_great_temple": {
+   "wikimedia_commons:chabe01": 34,
+   "wikimedia_commons:warren lemay from cullowhee, nc, united states": 24,
+   "wikimedia_commons:holger uwe schmitt": 10,
+   "wikimedia_commons:sayedhussien89": 10,
+   "wikimedia_commons:gary todd from xinzheng, china": 7,
+   "wikimedia_commons:diego tirira from quito, ecuador": 5,
+   "wikimedia_commons:cecioka": 5,
+   "wikimedia_commons:gerd eichmann": 4,
+   "wikimedia_commons:olaf tausch": 3,
+   "wikimedia_commons:tipaoliveira": 2,
+   "wikimedia_commons:anoldent from asheville, nc, usa": 1,
+   "wikimedia_commons:faris afifi": 1,
+   "wikimedia_commons:diego delso": 1,
+   "wikimedia_commons:lbm1948": 1,
+   "wikimedia_commons:hossam.amer.eg": 1,
+   "wikimedia_commons:warren lemay": 1,
+   "wikimedia_commons:daniel cs\u00f6rf\u00f6ly": 1,
+   "wikimedia_commons:ijanderson977": 1
+  },
+  "lm_great_sphinx": {
+   "wikimedia_commons:warren lemay from chicago, il, united states": 23,
+   "wikimedia_commons:soluvo": 6,
+   "wikimedia_commons:\u0432\u0430\u043b\u0435\u0440\u0438\u0439 \u0434\u0435\u0434": 5,
+   "wikimedia_commons:gary todd from xinzheng, china": 4,
+   "wikimedia_commons:bilal detailz": 3,
+   "wikimedia_commons:l-bbe": 3,
+   "wikimedia_commons:diego tirira from quito, ecuador": 3,
+   "wikimedia_commons:habib m'henni": 2,
+   "wikimedia_commons:mohammed fayez aldalou": 2,
+   "wikimedia_commons:hesham ebaid": 2,
+   "wikimedia_commons:fora do eixo": 2,
+   "wikimedia_commons:jorge l\u00e1scar from melbourne, australia": 2,
+   "wikimedia_commons:\u6797\u9ad8\u5fd7": 2,
+   "wikimedia_commons:jocelyn erskine-kellie from london, uk": 2,
+   "wikimedia_commons:mike mcbey": 2,
+   "wikimedia_commons:lbm1948": 2,
+   "wikimedia_commons:marwa elchazly": 1,
+   "wikimedia_commons:amiraadel93": 1,
+   "wikimedia_commons:sphinx and the great pyramid of giza panorama.jpg : user:kallerna derivative work: a. parrot ( talk )": 1,
+   "wikimedia_commons:lumoplank": 1,
+   "wikimedia_commons:faris knight": 1,
+   "wikimedia_commons:shd": 1,
+   "wikimedia_commons:\u0625\u0633\u0631\u0627\u0621 \u0623\u0634\u0631\u0641 \u0639\u0635\u0645\u062a": 1,
+   "wikimedia_commons:hamerani": 1,
+   "wikimedia_commons:sattaher": 1,
+   "wikimedia_commons:fidodidomido": 1,
+   "wikimedia_commons:ismaiel": 1,
+   "wikimedia_commons:yiizo": 1,
+   "wikimedia_commons:onceinawhile": 1,
+   "wikimedia_commons:dakstor": 1,
+   "wikimedia_commons:dmitri tissot": 1,
+   "wikimedia_commons:muhamed ayman": 1,
+   "wikimedia_commons:mohamed ahmed yousry": 1,
+   "wikimedia_commons:dee1990": 1,
+   "wikimedia_commons:dennis g. jarvis": 1,
+   "wikimedia_commons:sarbast.t.hameed": 1,
+   "wikimedia_commons:christophe eyquem": 1,
+   "wikimedia_commons:andreea cotoara": 1,
+   "wikimedia_commons:emadlxr1": 1,
+   "wikimedia_commons:historia antigua - egipto": 1,
+   "wikimedia_commons:dave bright": 1,
+   "wikimedia_commons:joshua doubek": 1,
+   "wikimedia_commons:rados\u0142aw botev": 1,
+   "wikimedia_commons:weldon kennedy from london, uk": 1,
+   "wikimedia_commons:matthias bethke": 1,
+   "wikimedia_commons:sharon barbara": 1,
+   "wikimedia_commons:toronto_guy": 1,
+   "wikimedia_commons:corine rezel": 1,
+   "wikimedia_commons:jmsolerb": 1,
+   "wikimedia_commons:janek a": 1,
+   "wikimedia_commons:wassim boy": 1,
+   "wikimedia_commons:doctor.mansij": 1,
+   "wikimedia_commons:aya mahmoud naguib ibrahim": 1,
+   "wikimedia_commons:samehshawky": 1,
+   "wikimedia_commons:moh hakem": 1,
+   "wikimedia_commons:omar.shafik": 1,
+   "wikimedia_commons:abanoublotfy": 1,
+   "wikimedia_commons:jang woo lee": 1,
+   "wikimedia_commons:ren\u00e9 bongard": 1,
+   "wikimedia_commons:ralf houven": 1,
+   "wikimedia_commons:jack soma": 1,
+   "wikimedia_commons:tatyana semirova": 1,
+   "wikimedia_commons:\u0441\u0430\u0448\u043a\u0430 \u0434\u0435\u043d\u0438\u0441\u043e\u0432": 1,
+   "wikimedia_commons:spar es danmark": 1,
+   "wikimedia_commons:g da": 1,
+   "wikimedia_commons:banja-frans mulder": 1,
+   "wikimedia_commons:rainer strehl": 1,
+   "wikimedia_commons:valadi, sam": 1,
+   "wikimedia_commons:djehouty": 1,
+   "wikimedia_commons:most likely hamish2k, the first uploader": 1,
+   "wikimedia_commons:bernard dupont from france": 1,
+   "wikimedia_commons:alberto-g-rovi": 1,
+   "wikimedia_commons:gt1976": 1
+  },
+  "lm_hatshepsut_temple": {
+   "wikimedia_commons:chabe01": 38,
+   "wikimedia_commons:holger uwe schmitt": 21,
+   "wikimedia_commons:cecioka": 8,
+   "wikimedia_commons:matja\u017e mirt from kr\u0161ko, slovenia": 6,
+   "wikimedia_commons:lbm1948": 6,
+   "wikimedia_commons:marie th\u00e9r\u00e8se h\u00e9bert & jean robert thibault from qu\u00e9bec, canada": 5,
+   "wikimedia_commons:lienyuan lee": 4,
+   "wikimedia_commons:djehouty": 4,
+   "wikimedia_commons:francesco gasparetti from senigallia, italy": 3,
+   "wikimedia_commons:vyacheslav argenberg": 2,
+   "wikimedia_commons:paul grach": 2,
+   "wikimedia_commons:r\u00fcdiger stehn from kiel, deutschland": 2,
+   "wikimedia_commons:marc ryckaert": 2,
+   "wikimedia_commons:david berkowitz from new york, ny, usa": 2,
+   "wikimedia_commons:flemming ubbesen": 1,
+   "wikimedia_commons:\u0435\u0432\u0433\u0435\u043d\u0438\u0439 \u0438\u0437\u043c\u0430\u0439\u043b\u043e\u0432": 1,
+   "wikimedia_commons:christopher steinle": 1,
+   "wikimedia_commons:elizir": 1,
+   "wikimedia_commons:\u0432\u043b\u0430\u0434\u0438\u043c\u0438\u0440 \u043a\u043e\u0447\u0430\u0434\u044b\u043a\u043e\u0432": 1,
+   "wikimedia_commons:harby6020": 1,
+   "wikimedia_commons:\u0432\u0432\u043b\u0430\u0441\u0435\u043d\u043a\u043e": 1,
+   "wikimedia_commons:imen marzouk mhenni": 1,
+   "wikimedia_commons:blueshade": 1,
+   "wikimedia_commons:ijanderson977": 1,
+   "wikimedia_commons:karelj": 1,
+   "wikimedia_commons:edal anton lefterov": 1,
+   "wikimedia_commons:alexander baranov from montpellier, france": 1,
+   "wikimedia_commons:basma eloufy": 1,
+   "wikimedia_commons:institute for the study of the ancient world from new york, united states of america": 1,
+   "wikimedia_commons:pavel \u0161pindler": 1,
+   "wikimedia_commons:mostafa 522004": 1,
+   "wikimedia_commons:photograph: e.3 derivative work: magentagreen": 1,
+   "wikimedia_commons:olaf tausch": 1,
+   "wikimedia_commons:esra'a majdy": 1,
+   "wikimedia_commons:mhmd515": 1,
+   "wikimedia_commons:hesham ebaid": 1,
+   "wikimedia_commons:abd el rahman ehab mohamed": 1,
+   "wikimedia_commons:ovedc": 1,
+   "wikimedia_commons:andreea cotoara": 1,
+   "wikimedia_commons:ahmed azam": 1,
+   "wikimedia_commons:user:matthiaskabel": 1,
+   "wikimedia_commons:wesam elzokm": 1,
+   "wikimedia_commons:gary todd from xinzheng, china": 1
+  },
+  "lm_qaitbay_citadel": {
+   "wikimedia_commons:marsupium": 21,
+   "wikimedia_commons:sohilaali869": 15,
+   "wikimedia_commons:amel esmail": 12,
+   "wikimedia_commons:aimty17": 11,
+   "wikimedia_commons:slyronit": 9,
+   "wikimedia_commons:abdallah khader": 8,
+   "wikimedia_commons:mona hassan abo-abda": 3,
+   "wikimedia_commons:yuardateta": 3,
+   "wikimedia_commons:mosaid14284": 3,
+   "wikimedia_commons:youssef_alam": 3,
+   "wikimedia_commons:hmkree": 2,
+   "wikimedia_commons:summering2018": 2,
+   "wikimedia_commons:jessicaleigh23": 2,
+   "wikimedia_commons:mohamed khalil": 2,
+   "wikimedia_commons:abdelrhman 1990": 2,
+   "wikimedia_commons:amira ezz el-din sayed": 1,
+   "wikimedia_commons:mayar elhefny": 1,
+   "wikimedia_commons:mbody048": 1,
+   "wikimedia_commons:ahmedbeltagy9090": 1,
+   "wikimedia_commons:ashraf f. bakry": 1,
+   "wikimedia_commons:ahmedelnag5": 1,
+   "wikimedia_commons:ziad osman": 1,
+   "wikimedia_commons:dalia fathallah": 1,
+   "wikimedia_commons:ramy ibrahim mahmoud": 1,
+   "wikimedia_commons:mohamedwardany": 1,
+   "wikimedia_commons:fatma moharram lotfi": 1,
+   "wikimedia_commons:yaramourad": 1,
+   "wikimedia_commons:samah elmegharbel 3": 1,
+   "wikimedia_commons:\u0645\u062d\u0645\u062f \u0641\u0627\u0631\u0633 \u0627\u0644\u0632\u0647\u0648\u0631": 1,
+   "wikimedia_commons:amal nagi": 1,
+   "wikimedia_commons:omniasobh": 1,
+   "wikimedia_commons:lbm1948": 1,
+   "wikimedia_commons:moh hakem": 1,
+   "wikimedia_commons:ahmed asaad": 1,
+   "wikimedia_commons:mayanming": 1,
+   "wikimedia_commons:rania haddad": 1
+  }
+ },
+ "manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+}

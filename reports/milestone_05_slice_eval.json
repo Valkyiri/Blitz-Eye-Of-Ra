@@ -1,0 +1,616 @@
+{
+ "split": "test",
+ "recognizer": "nearest_neighbour",
+ "policy": {
+  "rule": "similarity_and_margin",
+  "threshold": 0.6860378980636597,
+  "min_margin": 0.11121273040771484,
+  "score_floor": -1.0
+ },
+ "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+ "gallery_size": 232,
+ "calibration": {
+  "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+  "frr_target": 0.05,
+  "calibrated_at": "2026-11-09T17:36:58",
+  "dataset_slice_id": "slice-0.2.0",
+  "dataset_dataset_version": "0.2.0",
+  "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+  "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+ },
+ "timing": {
+  "fit_seconds": 0.0025643999688327312,
+  "score_seconds_per_image": 8.843899995554238e-05
+ },
+ "n_known": 91,
+ "false_rejections": 16,
+ "false_rejection_rate": 0.17582417582417584,
+ "accepted_known": 75,
+ "accuracy_among_accepted": 1.0,
+ "accuracy_all_known": 0.8241758241758241,
+ "macro_f1_with_abstention": 0.9133194733194733,
+ "per_landmark": {
+  "lm_great_sphinx": {
+   "n": 20,
+   "correct": 19,
+   "wrong": 0,
+   "abstained": 1,
+   "precision": 1.0,
+   "recall": 0.95,
+   "f1": 0.9743589743589743
+  },
+  "lm_hatshepsut_temple": {
+   "n": 31,
+   "correct": 19,
+   "wrong": 0,
+   "abstained": 12,
+   "precision": 1.0,
+   "recall": 0.6129032258064516,
+   "f1": 0.76
+  },
+  "lm_abu_simbel_great_temple": {
+   "n": 20,
+   "correct": 17,
+   "wrong": 0,
+   "abstained": 3,
+   "precision": 1.0,
+   "recall": 0.85,
+   "f1": 0.9189189189189189
+  },
+  "lm_qaitbay_citadel": {
+   "n": 20,
+   "correct": 20,
+   "wrong": 0,
+   "abstained": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  }
+ },
+ "confusions": [],
+ "near_ood": {
+  "n": 124,
+  "false_accepts": 31,
+  "false_acceptance_rate": 0.25,
+  "auroc_vs_known": 0.9115561857497342,
+  "by_category": {
+   "Category:Bodrum Castle": {
+    "n": 1,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Bourtzi": {
+    "n": 14,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Byblos Castle": {
+    "n": 14,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Castello Maniace": {
+    "n": 20,
+    "false_accepts": 5,
+    "accepted_as": {
+     "lm_qaitbay_citadel": 5
+    }
+   },
+   "Category:Meidum Pyramid": {
+    "n": 4,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Mortuary Temple of Mentuhotep II": {
+    "n": 7,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Pyramid of Unas": {
+    "n": 1,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Pyramids of Meroe": {
+    "n": 29,
+    "false_accepts": 15,
+    "accepted_as": {
+     "lm_great_sphinx": 14,
+     "lm_hatshepsut_temple": 1
+    }
+   },
+   "Category:Red Pyramid": {
+    "n": 9,
+    "false_accepts": 8,
+    "accepted_as": {
+     "lm_great_sphinx": 8
+    }
+   },
+   "Category:Sphinx of Memphis": {
+    "n": 4,
+    "false_accepts": 1,
+    "accepted_as": {
+     "lm_hatshepsut_temple": 1
+    }
+   },
+   "Category:Temple of Dendur": {
+    "n": 7,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Temple of Kalabsha": {
+    "n": 12,
+    "false_accepts": 2,
+    "accepted_as": {
+     "lm_hatshepsut_temple": 2
+    }
+   },
+   "Category:Temple of Seti I in Abydos": {
+    "n": 2,
+    "false_accepts": 0,
+    "accepted_as": {}
+   }
+  }
+ },
+ "far_ood": {
+  "n": 143,
+  "false_accepts": 0,
+  "false_acceptance_rate": 0.0,
+  "auroc_vs_known": 0.9996926150772305,
+  "by_category": {
+   "Category:Beaches": {
+    "n": 21,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Bicycles": {
+    "n": 5,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Coffee cups": {
+    "n": 10,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Dogs": {
+    "n": 23,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Domestic cats": {
+    "n": 9,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Forests": {
+    "n": 9,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Living rooms": {
+    "n": 11,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Passenger trains": {
+    "n": 2,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Pizzas": {
+    "n": 22,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Sailboats": {
+    "n": 6,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Skyscrapers": {
+    "n": 8,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Street food": {
+    "n": 3,
+    "false_accepts": 0,
+    "accepted_as": {}
+   },
+   "Category:Waterfalls": {
+    "n": 14,
+    "false_accepts": 0,
+    "accepted_as": {}
+   }
+  }
+ },
+ "ambiguous": {
+  "n": 42,
+  "site_or_abstain_correct": 42,
+  "site_or_abstain_rate": 1.0
+ },
+ "risk_coverage": [
+  {
+   "threshold": 0.9802454710006714,
+   "coverage": 0.002793296089385475,
+   "risk": 0.0,
+   "accepted_known": 1,
+   "accepted_unknown": 0
+  },
+  {
+   "threshold": 0.9438676834106445,
+   "coverage": 0.027932960893854747,
+   "risk": 0.0,
+   "accepted_known": 10,
+   "accepted_unknown": 0
+  },
+  {
+   "threshold": 0.9271150827407837,
+   "coverage": 0.05307262569832402,
+   "risk": 0.0,
+   "accepted_known": 19,
+   "accepted_unknown": 0
+  },
+  {
+   "threshold": 0.9113373756408691,
+   "coverage": 0.0782122905027933,
+   "risk": 0.0,
+   "accepted_known": 28,
+   "accepted_unknown": 0
+  },
+  {
+   "threshold": 0.8965525031089783,
+   "coverage": 0.10335195530726257,
+   "risk": 0.0,
+   "accepted_known": 37,
+   "accepted_unknown": 0
+  },
+  {
+   "threshold": 0.8721411228179932,
+   "coverage": 0.12849162011173185,
+   "risk": 0.043478260869565216,
+   "accepted_known": 44,
+   "accepted_unknown": 2
+  },
+  {
+   "threshold": 0.8338316679000854,
+   "coverage": 0.15363128491620112,
+   "risk": 0.05454545454545454,
+   "accepted_known": 52,
+   "accepted_unknown": 3
+  },
+  {
+   "threshold": 0.8242398500442505,
+   "coverage": 0.1787709497206704,
+   "risk": 0.078125,
+   "accepted_known": 59,
+   "accepted_unknown": 5
+  },
+  {
+   "threshold": 0.8096562623977661,
+   "coverage": 0.20391061452513967,
+   "risk": 0.0958904109589041,
+   "accepted_known": 66,
+   "accepted_unknown": 7
+  },
+  {
+   "threshold": 0.7907165288925171,
+   "coverage": 0.22905027932960895,
+   "risk": 0.10975609756097561,
+   "accepted_known": 73,
+   "accepted_unknown": 9
+  },
+  {
+   "threshold": 0.7600836753845215,
+   "coverage": 0.2541899441340782,
+   "risk": 0.18681318681318682,
+   "accepted_known": 74,
+   "accepted_unknown": 17
+  },
+  {
+   "threshold": 0.746936559677124,
+   "coverage": 0.27932960893854747,
+   "risk": 0.21,
+   "accepted_known": 79,
+   "accepted_unknown": 21
+  },
+  {
+   "threshold": 0.7271896004676819,
+   "coverage": 0.30446927374301674,
+   "risk": 0.26605504587155965,
+   "accepted_known": 80,
+   "accepted_unknown": 29
+  },
+  {
+   "threshold": 0.7102722525596619,
+   "coverage": 0.329608938547486,
+   "risk": 0.3050847457627119,
+   "accepted_known": 82,
+   "accepted_unknown": 36
+  },
+  {
+   "threshold": 0.6942226886749268,
+   "coverage": 0.3547486033519553,
+   "risk": 0.33858267716535434,
+   "accepted_known": 84,
+   "accepted_unknown": 43
+  },
+  {
+   "threshold": 0.6826761960983276,
+   "coverage": 0.37988826815642457,
+   "risk": 0.36764705882352944,
+   "accepted_known": 86,
+   "accepted_unknown": 50
+  },
+  {
+   "threshold": 0.6665546894073486,
+   "coverage": 0.40502793296089384,
+   "risk": 0.4068965517241379,
+   "accepted_known": 86,
+   "accepted_unknown": 59
+  },
+  {
+   "threshold": 0.6454417705535889,
+   "coverage": 0.4301675977653631,
+   "risk": 0.44155844155844154,
+   "accepted_known": 86,
+   "accepted_unknown": 68
+  },
+  {
+   "threshold": 0.6168089509010315,
+   "coverage": 0.4553072625698324,
+   "risk": 0.4723926380368098,
+   "accepted_known": 87,
+   "accepted_unknown": 76
+  },
+  {
+   "threshold": 0.5860956907272339,
+   "coverage": 0.48044692737430167,
+   "risk": 0.4941860465116279,
+   "accepted_known": 88,
+   "accepted_unknown": 84
+  },
+  {
+   "threshold": 0.5646718740463257,
+   "coverage": 0.505586592178771,
+   "risk": 0.5193370165745856,
+   "accepted_known": 88,
+   "accepted_unknown": 93
+  },
+  {
+   "threshold": 0.5256882905960083,
+   "coverage": 0.5307262569832403,
+   "risk": 0.5368421052631579,
+   "accepted_known": 89,
+   "accepted_unknown": 101
+  },
+  {
+   "threshold": 0.4800224304199219,
+   "coverage": 0.5558659217877095,
+   "risk": 0.5577889447236181,
+   "accepted_known": 89,
+   "accepted_unknown": 110
+  },
+  {
+   "threshold": 0.42866963148117065,
+   "coverage": 0.5810055865921788,
+   "risk": 0.5721153846153846,
+   "accepted_known": 90,
+   "accepted_unknown": 118
+  },
+  {
+   "threshold": 0.3436702787876129,
+   "coverage": 0.6061452513966481,
+   "risk": 0.5898617511520737,
+   "accepted_known": 90,
+   "accepted_unknown": 127
+  },
+  {
+   "threshold": 0.28353580832481384,
+   "coverage": 0.6312849162011173,
+   "risk": 0.6017699115044248,
+   "accepted_known": 91,
+   "accepted_unknown": 135
+  },
+  {
+   "threshold": 0.24151892960071564,
+   "coverage": 0.6564245810055865,
+   "risk": 0.6170212765957447,
+   "accepted_known": 91,
+   "accepted_unknown": 144
+  },
+  {
+   "threshold": 0.19720697402954102,
+   "coverage": 0.6815642458100558,
+   "risk": 0.6311475409836066,
+   "accepted_known": 91,
+   "accepted_unknown": 153
+  },
+  {
+   "threshold": 0.18154554069042206,
+   "coverage": 0.7067039106145251,
+   "risk": 0.6442687747035574,
+   "accepted_known": 91,
+   "accepted_unknown": 162
+  },
+  {
+   "threshold": 0.16322781145572662,
+   "coverage": 0.7318435754189944,
+   "risk": 0.6564885496183206,
+   "accepted_known": 91,
+   "accepted_unknown": 171
+  },
+  {
+   "threshold": 0.14368677139282227,
+   "coverage": 0.7569832402234636,
+   "risk": 0.6678966789667896,
+   "accepted_known": 91,
+   "accepted_unknown": 180
+  },
+  {
+   "threshold": 0.13829660415649414,
+   "coverage": 0.7821229050279329,
+   "risk": 0.6785714285714286,
+   "accepted_known": 91,
+   "accepted_unknown": 189
+  },
+  {
+   "threshold": 0.12563414871692657,
+   "coverage": 0.8072625698324022,
+   "risk": 0.6885813148788927,
+   "accepted_known": 91,
+   "accepted_unknown": 198
+  },
+  {
+   "threshold": 0.12123172730207443,
+   "coverage": 0.8324022346368715,
+   "risk": 0.697986577181208,
+   "accepted_known": 91,
+   "accepted_unknown": 207
+  },
+  {
+   "threshold": 0.11122474074363708,
+   "coverage": 0.8575418994413407,
+   "risk": 0.7068403908794788,
+   "accepted_known": 91,
+   "accepted_unknown": 216
+  },
+  {
+   "threshold": 0.10587245225906372,
+   "coverage": 0.88268156424581,
+   "risk": 0.7151898734177216,
+   "accepted_known": 91,
+   "accepted_unknown": 225
+  },
+  {
+   "threshold": 0.09350339323282242,
+   "coverage": 0.9078212290502793,
+   "risk": 0.7230769230769231,
+   "accepted_known": 91,
+   "accepted_unknown": 234
+  },
+  {
+   "threshold": 0.08771692216396332,
+   "coverage": 0.9329608938547486,
+   "risk": 0.7305389221556886,
+   "accepted_known": 91,
+   "accepted_unknown": 243
+  },
+  {
+   "threshold": 0.08233475685119629,
+   "coverage": 0.9581005586592178,
+   "risk": 0.7376093294460642,
+   "accepted_known": 91,
+   "accepted_unknown": 252
+  },
+  {
+   "threshold": 0.07311330735683441,
+   "coverage": 0.9832402234636871,
+   "risk": 0.7443181818181818,
+   "accepted_known": 91,
+   "accepted_unknown": 261
+  },
+  {
+   "threshold": 0.05458611994981766,
+   "coverage": 1.0,
+   "risk": 0.7486033519553073,
+   "accepted_known": 91,
+   "accepted_unknown": 267
+  }
+ ],
+ "reliability": {
+  "ece": 0.4077480760626823,
+  "bins": [
+   {
+    "lower": 0.0,
+    "upper": 0.1,
+    "count": 3,
+    "mean_confidence": 0.047962787530620686,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.1,
+    "upper": 0.2,
+    "count": 1,
+    "mean_confidence": 0.12612289531287674,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.2,
+    "upper": 0.3,
+    "count": 4,
+    "mean_confidence": 0.22671198938377685,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.3,
+    "upper": 0.4,
+    "count": 6,
+    "mean_confidence": 0.3682240417966325,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.4,
+    "upper": 0.5,
+    "count": 14,
+    "mean_confidence": 0.4505337130989017,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.5,
+    "upper": 0.6,
+    "count": 6,
+    "mean_confidence": 0.5599880206780942,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.6,
+    "upper": 0.7,
+    "count": 9,
+    "mean_confidence": 0.6579219937101705,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.7,
+    "upper": 0.8,
+    "count": 19,
+    "mean_confidence": 0.7448833987021884,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.8,
+    "upper": 0.9,
+    "count": 8,
+    "mean_confidence": 0.8351411319794738,
+    "accuracy": 1.0
+   },
+   {
+    "lower": 0.9,
+    "upper": 1.0,
+    "count": 5,
+    "mean_confidence": 0.9220158294114185,
+    "accuracy": 1.0
+   }
+  ]
+ },
+ "intervals_95": {
+  "false_rejection_rate": [
+   0.0,
+   0.34074074074074073
+  ],
+  "near_false_acceptance_rate": [
+   0.1125,
+   0.3805970149253731
+  ],
+  "far_false_acceptance_rate": [
+   0.0,
+   0.0
+  ],
+  "accuracy_all_known": [
+   0.6567164179104478,
+   1.0
+  ]
+ },
+ "note": "Frozen-split evaluation under a calibration fitted on calib only; thresholds were not tuned on this split."
+}

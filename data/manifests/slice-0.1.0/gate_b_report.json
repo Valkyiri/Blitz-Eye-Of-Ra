@@ -1,0 +1,264 @@
+{
+ "slice_id": "slice-0.1.0",
+ "dataset_version": "0.1.0",
+ "records": 1091,
+ "admitted": 423,
+ "assigned": 349,
+ "identities": {
+  "lm_great_sphinx": {
+   "images": {
+    "gallery": 31,
+    "val": 6,
+    "calib": 5,
+    "test": 10
+   },
+   "holdout": 0,
+   "groups_total": 29,
+   "groups_test": 9,
+   "shortfalls": {
+    "gallery": 9,
+    "val": 4,
+    "calib": 5,
+    "test": 10
+   },
+   "group_shortfalls": {
+    "total": 0,
+    "test": 0
+   },
+   "gallery_top_group": "wikimedia_commons:warren lemay from chicago, il, united states",
+   "gallery_top_group_share": 0.5161290322580645,
+   "concentrated_gallery": true
+  },
+  "lm_hatshepsut_temple": {
+   "images": {
+    "gallery": 24,
+    "val": 5,
+    "calib": 5,
+    "test": 22
+   },
+   "holdout": 0,
+   "groups_total": 15,
+   "groups_test": 2,
+   "shortfalls": {
+    "gallery": 16,
+    "val": 5,
+    "calib": 5
+   },
+   "group_shortfalls": {
+    "total": 0,
+    "test": 1
+   },
+   "gallery_top_group": "wikimedia_commons:chabe01",
+   "gallery_top_group_share": 0.4583333333333333,
+   "concentrated_gallery": true
+  },
+  "lm_abu_simbel_great_temple": {
+   "images": {
+    "gallery": 22,
+    "val": 9,
+    "calib": 6,
+    "test": 11
+   },
+   "holdout": 0,
+   "groups_total": 10,
+   "groups_test": 2,
+   "shortfalls": {
+    "gallery": 18,
+    "val": 1,
+    "calib": 4,
+    "test": 9
+   },
+   "group_shortfalls": {
+    "total": 0,
+    "test": 1
+   },
+   "gallery_top_group": "wikimedia_commons:chabe01",
+   "gallery_top_group_share": 1.0,
+   "concentrated_gallery": true
+  },
+  "lm_qaitbay_citadel": {
+   "images": {
+    "gallery": 31,
+    "val": 9,
+    "calib": 10,
+    "test": 16
+   },
+   "holdout": 0,
+   "groups_total": 18,
+   "groups_test": 2,
+   "shortfalls": {
+    "gallery": 9,
+    "val": 1,
+    "test": 4
+   },
+   "group_shortfalls": {
+    "total": 0,
+    "test": 1
+   },
+   "gallery_top_group": "wikimedia_commons:amel esmail",
+   "gallery_top_group_share": 0.3870967741935484,
+   "concentrated_gallery": false
+  }
+ },
+ "sets": {
+  "distractor_near": {
+   "assigned": 56,
+   "holdout": 0,
+   "minimum": 200,
+   "shortfall": 144
+  },
+  "distractor_far": {
+   "assigned": 59,
+   "holdout": 0,
+   "minimum": 300,
+   "shortfall": 241
+  },
+  "ambiguous": {
+   "assigned": 12,
+   "holdout": 0,
+   "minimum": 40,
+   "shortfall": 28
+  }
+ },
+ "license_census": {
+  "classes": {
+   "reciprocal": 291,
+   "public_domain": 66,
+   "permissive": 66
+  },
+  "non_admissible_admitted": 0,
+  "non_public_domain_without_attribution": 0
+ },
+ "validation": {
+  "ok": true,
+  "leaks": {
+   "MAN-GROUP-LEAK": 0,
+   "MAN-SESSION-LEAK": 0
+  },
+  "near_duplicates_excluded": 1
+ },
+ "label_audit": {
+  "labelers": {
+   "ai-agent:claude-fable-5.1 (contact-sheet review, 2026-11-09)": 423
+  },
+  "status": "pending",
+  "detail": "no human agreement file; all labels are single-reviewer agent labels (D-Q19)",
+  "kappa": null,
+  "thresholds": {
+   "landmark_id": 0.8,
+   "label_status": 0.75
+  }
+ },
+ "dataset_card_present": false,
+ "gaps": [
+  "lm_great_sphinx: largest gallery group 16/31 = 51.6% exceeds the 40% cap",
+  "lm_great_sphinx: gallery short by 9",
+  "lm_great_sphinx: val short by 4",
+  "lm_great_sphinx: calib short by 5",
+  "lm_great_sphinx: test short by 10",
+  "lm_hatshepsut_temple: largest gallery group 11/24 = 45.8% exceeds the 40% cap",
+  "lm_hatshepsut_temple: gallery short by 16",
+  "lm_hatshepsut_temple: val short by 5",
+  "lm_hatshepsut_temple: calib short by 5",
+  "lm_hatshepsut_temple: 1 more test groups needed",
+  "lm_abu_simbel_great_temple: largest gallery group 22/22 = 100.0% exceeds the 40% cap",
+  "lm_abu_simbel_great_temple: gallery short by 18",
+  "lm_abu_simbel_great_temple: val short by 1",
+  "lm_abu_simbel_great_temple: calib short by 4",
+  "lm_abu_simbel_great_temple: test short by 9",
+  "lm_abu_simbel_great_temple: 1 more test groups needed",
+  "lm_qaitbay_citadel: gallery short by 9",
+  "lm_qaitbay_citadel: val short by 1",
+  "lm_qaitbay_citadel: test short by 4",
+  "lm_qaitbay_citadel: 1 more test groups needed",
+  "distractor_near: 56 assigned, 200 required",
+  "distractor_far: 59 assigned, 300 required",
+  "ambiguous: 12 assigned, 40 required",
+  "human label audit pending",
+  "dataset card not published"
+ ],
+ "passes": false,
+ "concentration": {
+  "lm_abu_simbel_great_temple": {
+   "wikimedia_commons:chabe01": 22,
+   "wikimedia_commons:holger uwe schmitt": 10,
+   "wikimedia_commons:diego tirira from quito, ecuador": 5,
+   "wikimedia_commons:gerd eichmann": 3,
+   "wikimedia_commons:gary todd from xinzheng, china": 3,
+   "wikimedia_commons:anoldent from asheville, nc, usa": 1,
+   "wikimedia_commons:faris afifi": 1,
+   "wikimedia_commons:diego delso": 1,
+   "wikimedia_commons:lbm1948": 1,
+   "wikimedia_commons:hossam.amer.eg": 1
+  },
+  "lm_great_sphinx": {
+   "wikimedia_commons:warren lemay from chicago, il, united states": 16,
+   "wikimedia_commons:bilal detailz": 3,
+   "wikimedia_commons:habib m'henni": 2,
+   "wikimedia_commons:mohammed fayez aldalou": 2,
+   "wikimedia_commons:hesham ebaid": 2,
+   "wikimedia_commons:gary todd from xinzheng, china": 2,
+   "wikimedia_commons:fora do eixo": 2,
+   "wikimedia_commons:jorge l\u00e1scar from melbourne, australia": 2,
+   "wikimedia_commons:marwa elchazly": 1,
+   "wikimedia_commons:amiraadel93": 1,
+   "wikimedia_commons:sphinx and the great pyramid of giza panorama.jpg : user:kallerna derivative work: a. parrot ( talk )": 1,
+   "wikimedia_commons:lumoplank": 1,
+   "wikimedia_commons:faris knight": 1,
+   "wikimedia_commons:shd": 1,
+   "wikimedia_commons:\u0625\u0633\u0631\u0627\u0621 \u0623\u0634\u0631\u0641 \u0639\u0635\u0645\u062a": 1,
+   "wikimedia_commons:hamerani": 1,
+   "wikimedia_commons:l-bbe": 1,
+   "wikimedia_commons:sattaher": 1,
+   "wikimedia_commons:fidodidomido": 1,
+   "wikimedia_commons:ismaiel": 1,
+   "wikimedia_commons:yiizo": 1,
+   "wikimedia_commons:onceinawhile": 1,
+   "wikimedia_commons:diego tirira from quito, ecuador": 1,
+   "wikimedia_commons:dakstor": 1,
+   "wikimedia_commons:dmitri tissot": 1,
+   "wikimedia_commons:muhamed ayman": 1,
+   "wikimedia_commons:mohamed ahmed yousry": 1,
+   "wikimedia_commons:dee1990": 1,
+   "wikimedia_commons:\u6797\u9ad8\u5fd7": 1
+  },
+  "lm_hatshepsut_temple": {
+   "wikimedia_commons:holger uwe schmitt": 21,
+   "wikimedia_commons:chabe01": 11,
+   "wikimedia_commons:matja\u017e mirt from kr\u0161ko, slovenia": 6,
+   "wikimedia_commons:lienyuan lee": 4,
+   "wikimedia_commons:djehouty": 4,
+   "wikimedia_commons:flemming ubbesen": 1,
+   "wikimedia_commons:\u0435\u0432\u0433\u0435\u043d\u0438\u0439 \u0438\u0437\u043c\u0430\u0439\u043b\u043e\u0432": 1,
+   "wikimedia_commons:christopher steinle": 1,
+   "wikimedia_commons:elizir": 1,
+   "wikimedia_commons:\u0432\u043b\u0430\u0434\u0438\u043c\u0438\u0440 \u043a\u043e\u0447\u0430\u0434\u044b\u043a\u043e\u0432": 1,
+   "wikimedia_commons:marie th\u00e9r\u00e8se h\u00e9bert & jean robert thibault from qu\u00e9bec, canada": 1,
+   "wikimedia_commons:vyacheslav argenberg": 1,
+   "wikimedia_commons:harby6020": 1,
+   "wikimedia_commons:\u0432\u0432\u043b\u0430\u0441\u0435\u043d\u043a\u043e": 1,
+   "wikimedia_commons:imen marzouk mhenni": 1
+  },
+  "lm_qaitbay_citadel": {
+   "wikimedia_commons:sohilaali869": 15,
+   "wikimedia_commons:amel esmail": 12,
+   "wikimedia_commons:slyronit": 9,
+   "wikimedia_commons:abdallah khader": 8,
+   "wikimedia_commons:aimty17": 4,
+   "wikimedia_commons:mosaid14284": 3,
+   "wikimedia_commons:hmkree": 2,
+   "wikimedia_commons:mona hassan abo-abda": 2,
+   "wikimedia_commons:jessicaleigh23": 2,
+   "wikimedia_commons:amira ezz el-din sayed": 1,
+   "wikimedia_commons:mayar elhefny": 1,
+   "wikimedia_commons:mbody048": 1,
+   "wikimedia_commons:yuardateta": 1,
+   "wikimedia_commons:summering2018": 1,
+   "wikimedia_commons:ahmedbeltagy9090": 1,
+   "wikimedia_commons:ashraf f. bakry": 1,
+   "wikimedia_commons:ahmedelnag5": 1,
+   "wikimedia_commons:ziad osman": 1
+  }
+ },
+ "manifest_sha256": "cf0cad0979205c781ffb3b09dc7197d7d011e743c04e1359cb9263244f5f926f"
+}
