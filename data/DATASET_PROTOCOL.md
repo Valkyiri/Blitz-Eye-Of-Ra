@@ -78,16 +78,17 @@ A second labeller independently labels a random 10% of admitted images per ident
 | `val` | Model and hyper-parameter selection | Primary images; a small ambiguous subset for policy tuning |
 | `calib` | Threshold calibration for abstention (D-006) | Primary images plus half of the distractors |
 | `test` | Frozen evaluation | Primary images, the ambiguous subset, the other half of the distractors |
+| `holdout` | Frozen evaluation reserved for a later gate (added with dataset 0.2.0, Milestone 5): never used for selection, calibration or interim reporting, so one evaluation set stays genuinely untouched after a milestone has published test numbers | New photographer groups only (primary, distractor and ambiguous); roughly 10% of new identity groups, 15% of new distractor groups, 20% of new ambiguous groups |
 
 Rules:
 
 1. Unit of assignment is `source_group_id`. All images of a group go to one split, **across the whole dataset**: a photographer who shot several identities, distractors or ambiguous scenes keeps the split of the first identity that placed the group. Identities are placed most-constrained first (fewest distinct groups). Distractor or ambiguous images of a group already pinned to a split those labels may not use (gallery or val) stay `unassigned`. Sessions are checked afterwards (§5.3).
 2. Per identity, groups are shuffled with a recorded seed and assigned greedily to reach image-share targets of gallery 50%, val 15%, calib 15%, test 20%. The shuffle is drawn 32 times from the seed and the assignment with the smallest shortfall against the §6 minimums (then the fewest `unassigned` images, then the closest shares) is kept, so the result stays deterministic for the seed. The seed, protocol version and resulting assignment form `split_version`.
 3. Minimum distinct groups per identity: test ≥ 3, val ≥ 2, calib ≥ 2, total ≥ 8. If unreachable, the identity fails Gate B (§6).
-4. No single group may supply more than 40% of an identity's gallery images; the surplus is set to `unassigned` (kept for later releases).
+4. No single group may supply more than 40% of an identity's gallery images, measured on the gallery that remains after the surplus is parked (not on the pre-parking pool); the surplus is set to `unassigned` (kept for later releases). The cap can be unsatisfiable (fewer than three gallery groups, or images frozen by a previous version above the cap, rule 7); the assignment then parks nothing further, records the violation in the split report (`gallery_cap_violations`), and Gate B fails on it (§6).
 5. Distractors are split by group 50/50 between `calib` and `test`; never in gallery or val. Near- and far-OOD are tracked separately.
 6. Ambiguous images go to `test` (and up to 20% to `val`), never to gallery or calib.
-7. Splits are frozen per dataset version. A new version may add groups to existing splits but never moves a group between splits.
+7. Splits are frozen per dataset version. A new version may add groups to existing splits but never moves a group between splits: when a new version is assigned, every group already placed by the previous version is pinned to its split and only new groups are shuffled (`assign-splits --freeze-from <previous manifest>`); images the previous version placed are never parked by the gallery cap (they come first), while images the previous version left `unassigned` are free to be placed by the new version. Adding the reserved `holdout` split counts as a minor version because no existing assignment changes.
 
 ## 5. Near-duplicate and leakage prevention
 

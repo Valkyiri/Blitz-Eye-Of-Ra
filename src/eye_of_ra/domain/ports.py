@@ -33,6 +33,22 @@ class GalleryIndex(Protocol):
     def search(self, vector: Sequence[float], k: int) -> list[GalleryHit]: ...
 
 
+class Recognizer(Protocol):
+    """Identity scorer fitted on gallery embeddings: one score per identity, higher = more likely. Scores of
+    one recognizer are comparable across identities; ``score_floor`` is the value a missing runner-up takes
+    (-1 for cosine similarities, 0 for probabilities)."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def score_floor(self) -> float: ...
+
+    def fit(self, vectors: Sequence[Sequence[float]], landmark_ids: Sequence[str]) -> None: ...
+
+    def scores(self, vector: Sequence[float]) -> dict[str, float]: ...
+
+
 class TextRetriever(Protocol):
     """Passage retrieval restricted to the given landmark ids (ARCHITECTURE.md §5.4 baseline)."""
 

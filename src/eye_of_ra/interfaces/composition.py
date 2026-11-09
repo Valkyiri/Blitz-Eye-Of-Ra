@@ -14,13 +14,16 @@ from eye_of_ra.adapters.corpus import read_corpus
 from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.adapters.recognizers import make_recognizer
 from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.slice_loader import load_slice_spec
 from eye_of_ra.application.build_gallery import gallery_records
 from eye_of_ra.application.pipeline import GalleryProvenance, SlicePipeline
 from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.ports import Recognizer
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import ViewType
+from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.domain.slice import SliceSpec
 
 CALIBRATION_FILE = "calibration.json"
@@ -75,11 +78,42 @@ def provenance_from_records(records: list[dict[str, Any]]) -> dict[str, GalleryP
     }
 
 
-def load_policy(path: Path) -> AbstentionPolicy:
+@dataclass(frozen=True, slots=True)
+class LoadedPolicy:
+    """A calibration file: the Milestone 4 format (two thresholds over nearest-neighbour hits) or format
+    version 2 (named recognizer, score rule, thresholds and dataset identifiers)."""
+
+    policy: AbstentionPolicy | RecognitionPolicy
+    recognizer_name: str | None
+    metadata: dict[str, Any]
+
+
+def load_policy(path: Path) -> LoadedPolicy:
     data = json.loads(path.read_text(encoding="utf-8"))
-    return AbstentionPolicy(
+    if data.get("format_version", 1) >= 2:  # noqa: PLR2004 - calibration format version
+        policy = RecognitionPolicy(
+            rule=ScoreRule(data["rule"]),
+            threshold=float(data["threshold"]),
+            min_margin=float(data.get("min_margin", 0.0)),
+            score_floor=float(data.get("score_floor", -1.0)),
+        )
+        metadata = {
+            "encoder": data.get("encoder"),
+            "frr_target": data.get("frr_target"),
+            "calibrated_at": data.get("calibrated_at"),
+            **{f"dataset_{key}": value for key, value in dict(data.get("dataset") or {}).items()},
+        }
+        return LoadedPolicy(policy, str(data["recognizer"]), metadata)
+    legacy = AbstentionPolicy(
         min_similarity=float(data["min_similarity"]), min_margin=float(data["min_margin"])
     )
+    return LoadedPolicy(legacy, None, {"format_version": 1})
+
+
+def fitted_recognizer(name: str, index: NumpyGalleryIndex) -> Recognizer:
+    recognizer = make_recognizer(name)
+    recognizer.fit(index.vectors, index.landmark_ids)
+    return recognizer
 
 
 class PipelineUnavailableError(RuntimeError):
@@ -100,13 +134,24 @@ def build_pipeline(settings: Settings) -> SlicePipeline:
         raise PipelineUnavailableError("missing slice artifacts: " + ", ".join(missing))
     registry = load_registry(settings.registry_path)
     records = read_manifest_records(paths.manifest)
+    index = NumpyGalleryIndex.load(paths.gallery_dir)
+    loaded = load_policy(paths.calibration)
+    encoder_name, image_size = settings.encoder_model, settings.encoder_image_size
+    configured = loaded.metadata.get("encoder")
+    if configured and configured != f"timm:{encoder_name}@{image_size}":
+        raise PipelineUnavailableError(
+            f"calibration was fitted with encoder {configured}; settings select "
+            f"timm:{encoder_name}@{image_size}"
+        )
     return SlicePipeline(
         registry=registry,
-        encoder=TimmEncoder(settings.encoder_model, settings.encoder_image_size),
-        index=NumpyGalleryIndex.load(paths.gallery_dir),
+        encoder=TimmEncoder(encoder_name, image_size),
+        index=index,
         retriever=Bm25Retriever(read_corpus(paths.corpus_dir)),
-        policy=load_policy(paths.calibration),
+        policy=loaded.policy,
         provenance=provenance_from_records(records),
+        recognizer=fitted_recognizer(loaded.recognizer_name, index) if loaded.recognizer_name else None,
+        policy_metadata=loaded.metadata,
     )
 
 

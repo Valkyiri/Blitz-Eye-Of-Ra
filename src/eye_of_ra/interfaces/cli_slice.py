@@ -19,24 +19,35 @@ from eye_of_ra.adapters.corpus import WikipediaClient, write_corpus
 from eye_of_ra.adapters.image_store import ImageInputError
 from eye_of_ra.adapters.manifest_io import read_manifest_lines, read_manifest_records, write_manifest
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.adapters.recognizers import make_recognizer
 from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.schema_checker import JsonSchemaChecker
 from eye_of_ra.adapters.slice_loader import load_slice_spec
-from eye_of_ra.application.assign_splits import assign_splits
+from eye_of_ra.application.assign_splits import (
+    DEFAULT_MIN_GROUPS,
+    GATE_B_MIN_GROUPS,
+    GATE_B_MINIMUM_IMAGES,
+    M4_MINIMUM_IMAGES,
+    assign_splits,
+    frozen_assignment,
+)
 from eye_of_ra.application.build_corpus import build_corpus
 from eye_of_ra.application.build_gallery import build_gallery
-from eye_of_ra.application.calibrate import calibrate
+from eye_of_ra.application.calibrate import calibrate_policy
 from eye_of_ra.application.collect_slice import collect_slice
-from eye_of_ra.application.evaluate_slice import evaluate_slice
+from eye_of_ra.application.evaluate_slice import evaluate_policy, evaluate_slice
 from eye_of_ra.application.normalize_urls import normalize_manifest_urls
 from eye_of_ra.application.review import apply_review, parse_review
 from eye_of_ra.application.validate_manifest import validate_manifest
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.licensing import LicenseTable
+from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import RecordStage
+from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.interfaces.composition import (
     PipelineUnavailableError,
     build_pipeline,
+    fitted_recognizer,
     load_policy,
     make_decoder,
     make_store,
@@ -70,7 +81,23 @@ def register(commands: Any, settings: Settings) -> None:
     review.add_argument(
         "--review", type=Path, default=None, help="review JSON (default: <manifest dir>/review.json)"
     )
-    add("assign-splits", "deduplicate and assign source-grouped splits, then validate", cmd_assign_splits)
+    splits = add(
+        "assign-splits", "deduplicate and assign source-grouped splits, then validate", cmd_assign_splits
+    )
+    splits.add_argument(
+        "--gate-b", action="store_true", help="use the Gate B minimums (protocol §4 rule 3, §6) instead of M4"
+    )
+    splits.add_argument(
+        "--freeze-from",
+        type=Path,
+        default=None,
+        help="previous dataset version's manifest: its groups keep their splits (protocol §4 rule 7)",
+    )
+    splits.add_argument(
+        "--holdout",
+        action="store_true",
+        help="route a share of newly placed groups into the reserved holdout",
+    )
     add(
         "normalize-urls",
         "rewrite manifest URL fields as RFC 3986 URIs (no other field changes), then validate",
@@ -78,7 +105,19 @@ def register(commands: Any, settings: Settings) -> None:
     )
     add("build-gallery", "embed gallery images and write the index", cmd_build_gallery)
     add("build-corpus", "fetch and chunk the slice text corpus", cmd_build_corpus)
-    add("calibrate", "fit abstention thresholds on the calib split", cmd_calibrate)
+    calibrate_cmd = add("calibrate", "fit abstention thresholds on the calib split", cmd_calibrate)
+    calibrate_cmd.add_argument(
+        "--recognizer",
+        default="nearest_neighbour",
+        help="recognizer name (default: the Milestone 4 baseline)",
+    )
+    calibrate_cmd.add_argument(
+        "--rule",
+        default=ScoreRule.SIMILARITY_AND_MARGIN.value,
+        choices=[rule.value for rule in ScoreRule],
+        help="unknown-detection score rule (default: the Milestone 4 two-threshold rule)",
+    )
+    calibrate_cmd.add_argument("--frr-target", type=float, default=0.05, help="known false-rejection target")
     evaluate = add("evaluate-slice", "baseline numbers on the test split", cmd_evaluate)
     evaluate.add_argument("--out", type=Path, default=None, help="write the evaluation JSON here")
     ask = add("ask", "identify a landmark in an image and answer with citations", cmd_ask)
@@ -176,7 +215,18 @@ def cmd_normalize_urls(args: argparse.Namespace, settings: Settings) -> int:
 
 def cmd_assign_splits(args: argparse.Namespace, settings: Settings) -> int:
     spec, paths, registry = _context(args, settings)
-    records, report = assign_splits(read_manifest_records(paths.manifest), spec)
+    frozen, frozen_images = (
+        frozen_assignment(read_manifest_records(args.freeze_from)) if args.freeze_from else ({}, set())
+    )
+    records, report = assign_splits(
+        read_manifest_records(paths.manifest),
+        spec,
+        min_groups=GATE_B_MIN_GROUPS if args.gate_b else DEFAULT_MIN_GROUPS,
+        minimum_images=GATE_B_MINIMUM_IMAGES if args.gate_b else M4_MINIMUM_IMAGES,
+        frozen=frozen,
+        frozen_images=frozen_images,
+        holdout=args.holdout,
+    )
     write_manifest(paths.manifest, records)
     (paths.manifest_dir / "split_report.json").write_text(
         json.dumps(report.to_dict(), indent=1), encoding="utf-8"
@@ -236,33 +286,65 @@ def cmd_build_corpus(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
 
-    _spec, paths, registry = _context(args, settings)
+    spec, paths, registry = _context(args, settings)
     sites = {landmark.id: landmark.site_id for landmark in registry.landmarks}
-    policy, report = calibrate(
+    index = NumpyGalleryIndex.load(paths.gallery_dir)
+    digest_file = paths.manifest_dir / "MANIFEST_SHA256"
+    policy, report = calibrate_policy(
         read_manifest_records(paths.manifest),
         make_store(settings),
         TimmEncoder(settings.encoder_model, settings.encoder_image_size),
-        NumpyGalleryIndex.load(paths.gallery_dir),
+        dict(zip(index.image_ids, index.vectors, strict=True)),
+        make_recognizer(args.recognizer),
+        ScoreRule(args.rule),
+        spec.landmark_ids,
         sites,
+        frr_target=args.frr_target,
+        dataset={
+            "slice_id": spec.slice_id,
+            "dataset_version": spec.dataset_version,
+            "split_version": spec.split_version,
+            "manifest_sha256": digest_file.read_text(encoding="utf-8").split()[0]
+            if digest_file.exists()
+            else None,
+        },
     )
     paths.calibration.write_text(json.dumps(report, indent=1), encoding="utf-8")
-    print(json.dumps(report, indent=1))
-    print(f"policy: min_similarity={policy.min_similarity:.4f} min_margin={policy.min_margin:.4f}")
+    calib = report["calib"]
+    print(
+        f"recognizer {report['recognizer']} rule {report['rule']} threshold {policy.threshold:.4f} "
+        f"min_margin {policy.min_margin:.4f}; calib known FRR {calib['false_rejection_rate']}; "
+        f"near FAR {calib['near_ood']['false_acceptance_rate']}; "
+        f"far FAR {calib['far_ood']['false_acceptance_rate']}"
+    )
+    print(f"written {paths.calibration}")
     return EXIT_OK
 
 
 def cmd_evaluate(args: argparse.Namespace, settings: Settings) -> int:
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
 
-    _spec, paths, registry = _context(args, settings)
-    report = evaluate_slice(
-        read_manifest_records(paths.manifest),
-        make_store(settings),
-        TimmEncoder(settings.encoder_model, settings.encoder_image_size),
-        NumpyGalleryIndex.load(paths.gallery_dir),
-        load_policy(paths.calibration),
-        registry,
-    )
+    spec, paths, registry = _context(args, settings)
+    loaded = load_policy(paths.calibration)
+    index = NumpyGalleryIndex.load(paths.gallery_dir)
+    encoder = TimmEncoder(settings.encoder_model, settings.encoder_image_size)
+    records = read_manifest_records(paths.manifest)
+    if loaded.recognizer_name is None:
+        assert isinstance(loaded.policy, AbstentionPolicy)  # noqa: S101 - legacy format guarantees this
+        report = evaluate_slice(records, make_store(settings), encoder, index, loaded.policy, registry)
+    else:
+        assert isinstance(loaded.policy, RecognitionPolicy)  # noqa: S101 - format version 2 guarantees this
+        report = evaluate_policy(
+            records,
+            make_store(settings),
+            encoder,
+            dict(zip(index.image_ids, index.vectors, strict=True)),
+            fitted_recognizer(loaded.recognizer_name, index),
+            loaded.policy,
+            registry,
+            spec.landmark_ids,
+            calibration=loaded.metadata,
+        )
     out = args.out or (paths.artifacts_dir / "slice_eval.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1), encoding="utf-8")

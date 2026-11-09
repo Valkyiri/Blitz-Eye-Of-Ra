@@ -8,7 +8,12 @@ import pytest
 
 from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.records import Split
-from eye_of_ra.domain.splits import SplitItem, assign_distractor_splits, assign_identity_splits
+from eye_of_ra.domain.splits import (
+    SplitItem,
+    assign_distractor_splits,
+    assign_identity_splits,
+    gallery_cap_sizes,
+)
 
 
 def _items(groups: dict[str, int]) -> list[SplitItem]:
@@ -38,17 +43,35 @@ def test_minimum_groups_are_repaired_from_the_gallery() -> None:
     assert groups_in[Split.GALLERY]
 
 
-def test_gallery_cap_parks_surplus_images_of_a_dominant_group() -> None:
-    items = _items({"dominant": 40, "x": 2, "y": 2, "z": 2})
-    result = assign_identity_splits(items, seed=3)
-    dominant_splits = Counter(result[item.key] for item in items if item.group_id == "dominant")
-    if Split.GALLERY in dominant_splits:
-        gallery_total = sum(1 for key, split in result.items() if split == Split.GALLERY)
-        assert (
-            dominant_splits[Split.GALLERY]
-            <= int(0.4 * (gallery_total + dominant_splits[Split.UNASSIGNED])) + 1
-        )
-        assert dominant_splits[Split.UNASSIGNED] > 0
+def test_gallery_cap_keeps_every_group_at_or_below_40_percent_of_the_final_gallery() -> None:
+    groups = {"dominant": 40, "x": 6, "y": 6, "z": 6, "w": 6}
+    items = _items(groups)
+    result = assign_identity_splits(items, seed=3, pinned=dict.fromkeys(groups, Split.GALLERY))
+    gallery = Counter(item.group_id for item in items if result[item.key] is Split.GALLERY)
+    total = sum(gallery.values())
+    assert gallery["dominant"] <= int(0.4 * total), gallery  # 16 of 40, not int(0.4 * 64) = 25 of 49
+    parked = [item for item in items if result[item.key] is Split.UNASSIGNED]
+    assert len(parked) == 40 - gallery["dominant"] and all(item.group_id == "dominant" for item in parked)
+
+
+def test_gallery_cap_sizes_is_the_fixed_point_against_the_final_total() -> None:
+    assert gallery_cap_sizes([76, 10, 9]) == ([12, 10, 9], 12)  # the old rule kept int(0.4 * 95) = 38
+    assert gallery_cap_sizes([10, 10, 10]) == ([10, 10, 10], 12)
+    assert gallery_cap_sizes([20, 10]) == ([20, 10], 12)  # two groups: unsatisfiable, nothing trimmed
+    trimmed, cap = gallery_cap_sizes([61, 14, 10], floors=[22, 0, 0])
+    assert trimmed == [22, 14, 10] and cap == 18 and trimmed[0] > cap  # frozen images exceed the cap
+
+
+def test_frozen_gallery_images_are_never_parked_even_when_they_alone_exceed_the_cap() -> None:
+    groups = {"dominant": 30, "x": 4, "y": 4, "z": 4}
+    items = _items(groups)
+    frozen = [f"dominant-{n}" for n in range(20)]
+    result = assign_identity_splits(
+        items, seed=3, pinned=dict.fromkeys(groups, Split.GALLERY), keep_first=frozen
+    )
+    assert all(result[key] is Split.GALLERY for key in frozen)  # rule 7 wins over the cap
+    parked = [item.key for item in items if result[item.key] is Split.UNASSIGNED]
+    assert len(parked) == 10 and not set(parked) & set(frozen)  # only the new images of the group are parked
 
 
 def test_impossible_minimum_groups_raise() -> None:
@@ -124,3 +147,30 @@ def test_restarts_pick_the_shuffle_that_meets_the_image_minimums() -> None:
         restarts=32,
     )
     assert repeat == result
+
+
+def test_image_minimum_repair_fills_a_capped_gallery_from_movable_groups() -> None:
+    # A pinned dominant photographer sits in the gallery; after the 40% cap it yields far fewer images
+    # than the minimum, so free groups must move into the gallery although the uncapped count looks fine.
+    items = _items({"dominant": 57, **{f"n{i}": 6 for i in range(12)}})
+    result = assign_identity_splits(
+        items,
+        seed=4,
+        shares={
+            Split.GALLERY: 0.45,
+            Split.VAL: 0.15,
+            Split.CALIB: 0.15,
+            Split.TEST: 0.15,
+            Split.HOLDOUT: 0.10,
+        },
+        min_groups={Split.TEST: 3, Split.VAL: 2, Split.CALIB: 2},
+        pinned={"dominant": Split.GALLERY},
+        minimum_images={Split.GALLERY: 40, Split.VAL: 10, Split.CALIB: 10, Split.TEST: 20},
+        restarts=8,
+    )
+    counts = Counter(result.values())
+    assert counts[Split.GALLERY] >= 40, counts
+    assert {result[item.key] for item in items if item.group_id == "dominant"} <= {
+        Split.GALLERY,
+        Split.UNASSIGNED,
+    }

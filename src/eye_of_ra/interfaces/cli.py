@@ -20,7 +20,7 @@ from eye_of_ra.application.validate_manifest import ManifestReport, validate_man
 from eye_of_ra.application.validate_registry import RegistryReport, validate_registry
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.errors import DomainError, ValidationIssue
-from eye_of_ra.interfaces import cli_slice
+from eye_of_ra.interfaces import cli_research, cli_slice
 
 EXIT_OK = 0
 EXIT_VALIDATION_FAILED = 1
@@ -48,6 +48,7 @@ def build_parser(settings: Settings) -> argparse.ArgumentParser:
     manifest.set_defaults(handler=_run_validate_manifest)
 
     cli_slice.register(commands, settings)
+    cli_research.register(commands, settings)
     return parser
 
 

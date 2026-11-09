@@ -11,7 +11,7 @@ import pytest
 
 from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
 from eye_of_ra.adapters.schema_checker import JsonSchemaChecker
-from eye_of_ra.application.assign_splits import assign_splits
+from eye_of_ra.application.assign_splits import assign_splits, frozen_assignment
 from eye_of_ra.application.collect_slice import collect_slice, collection_targets
 from eye_of_ra.application.review import ReviewDecision, apply_review, parse_review
 from eye_of_ra.application.validate_manifest import validate_manifest
@@ -260,6 +260,41 @@ def _minimal_record(image_id: str, group: str, status: str, landmark_id: str | N
     }
 
 
+def test_frozen_dominant_gallery_group_is_kept_and_reported_as_a_cap_violation() -> None:
+    """Rule 7 (frozen images never move) can conflict with rule 4 (40 % cap); the assignment then keeps the
+    frozen images and the report names the violation so Gate B fails on it instead of hiding it."""
+    records: list[dict[str, Any]] = []
+    counter = 0
+
+    def add(group: str, split: str, count: int) -> None:
+        nonlocal counter
+        for _ in range(count):
+            counter += 1
+            record = _minimal_record(f"img_{counter:016x}", group, "primary", LANDMARK)
+            record["split"] = split
+            records.append(record)
+
+    add("big", "gallery", 20)  # a previous version placed 20 of its 26 gallery images from one group
+    for name in ("a", "b", "c"):
+        add(name, "gallery", 2)
+    for split in ("val", "calib"):
+        for n in range(2):
+            add(f"{split}{n}", split, 3)
+    for n in range(3):
+        add(f"test{n}", "test", 4)
+    frozen, frozen_images = frozen_assignment(records)
+    counter = 1000
+    for n in range(4):
+        add(f"new{n}", "unassigned", 3)
+    second, report = assign_splits(records, SPEC, frozen=frozen, frozen_images=frozen_images, holdout=True)
+    assert all(r["split"] == "gallery" for r in second if r["source_group_id"] == "big")
+    assert len(report.gallery_cap_violations) == 1
+    violation = report.gallery_cap_violations[0]
+    assert violation["landmark_id"] == LANDMARK and violation["group"] == "big"
+    assert violation["images"] == 20 and violation["gallery"] >= 26 and violation["share"] > 0.4
+    assert "gallery_cap_violations" in report.to_dict()
+
+
 def test_a_group_shared_across_identities_distractors_and_ambiguous_never_straddles_splits() -> None:
     spec = replace(
         SPEC,
@@ -311,3 +346,120 @@ def test_a_group_shared_across_identities_distractors_and_ambiguous_never_stradd
     assert shared_ambiguous == ({"test"} if shared_split == "test" else {"unassigned"})
     assert report.groups_per_landmark[LANDMARK]["test"] >= 2
     assert set(report.shortfalls) <= {"lm_great_sphinx", LANDMARK}  # tiny synthetic set is below M4 minimums
+
+
+def test_frozen_extension_never_moves_old_groups_and_holdout_takes_only_new_groups() -> None:
+    spec = replace(
+        SPEC,
+        landmarks=(
+            SliceLandmark("lm_great_sphinx", ("Category:A",), "Great Sphinx of Giza", "synthetic"),
+            SliceLandmark(LANDMARK, ("Category:Fort",), "Citadel of Qaitbay", "synthetic"),
+        ),
+    )
+    records: list[dict[str, Any]] = []
+    counter = 0
+
+    def add(group: str, status: str, landmark_id: str | None, count: int) -> None:
+        nonlocal counter
+        for _ in range(count):
+            counter += 1
+            records.append(_minimal_record(f"img_{counter:016x}", group, status, landmark_id))
+
+    for landmark_id in ("lm_great_sphinx", LANDMARK):
+        for index in range(8):
+            add(f"{landmark_id}-old{index}", "primary", landmark_id, 4)
+    for index in range(6):
+        add(f"near-old{index}", "distractor_near", None, 3)
+    add("amb-old", "ambiguous", None, 3)
+    first, _ = assign_splits(records, spec)
+    old_split = {r["source_group_id"]: r["split"] for r in first if r["split"] != "unassigned"}
+    assert old_split and "holdout" not in old_split.values()
+
+    extended = [dict(r) for r in first]
+    records = extended
+    counter = 10_000
+    for landmark_id in ("lm_great_sphinx", LANDMARK):
+        for index in range(10):
+            add(f"{landmark_id}-new{index}", "primary", landmark_id, 4)
+    for index in range(10):
+        add(f"near-new{index}", "distractor_near", None, 3)
+    for index in range(5):
+        add(f"amb-new{index}", "ambiguous", None, 2)
+    frozen, frozen_images = frozen_assignment(first)
+    second, report = assign_splits(records, spec, frozen=frozen, frozen_images=frozen_images, holdout=True)
+    for record in first:
+        if record["split"] != "unassigned":
+            assert next(r for r in second if r["image_id"] == record["image_id"])["split"] == record["split"]
+
+    new_split = {r["source_group_id"]: r["split"] for r in second if r["split"] != "unassigned"}
+    for group, split in old_split.items():
+        assert new_split[group] == split, group  # rule 7: no group moves
+    assert report.frozen_groups == len(old_split)
+    holdout_groups = {r["source_group_id"] for r in second if r["split"] == "holdout"}
+    assert holdout_groups and all("new" in group for group in holdout_groups)
+    assert {r["split"] for r in second if r["label_status"] == "distractor_near"} <= {
+        "calib",
+        "test",
+        "holdout",
+        "unassigned",
+    }
+    assert {r["split"] for r in second if r["label_status"] == "ambiguous"} <= {
+        "test",
+        "holdout",
+        "unassigned",
+    }
+    by_group: dict[str, set[str]] = {}
+    for r in second:
+        if r["split"] != "unassigned":
+            by_group.setdefault(r["source_group_id"], set()).add(r["split"])
+    assert all(len(s) == 1 for s in by_group.values())
+
+
+def test_unreachable_gate_b_groups_fall_back_and_are_reported() -> None:
+    spec = replace(
+        SPEC, landmarks=(SliceLandmark(LANDMARK, ("Category:Fort",), "Citadel of Qaitbay", "synthetic"),)
+    )
+    records = [_minimal_record(f"img_{i:016x}", f"g{i % 5}", "primary", LANDMARK) for i in range(1, 21)]
+    _, report = assign_splits(records, spec, min_groups={Split.TEST: 3, Split.VAL: 2, Split.CALIB: 2})
+    assert report.min_groups_unmet == [LANDMARK]
+
+
+def test_ambiguous_sources_of_one_site_share_a_single_target(registry: LandmarkRegistry) -> None:
+    spec = replace(
+        SPEC,
+        ambiguous=(
+            AmbiguousSource("Category:Giza pyramid complex", "site_giza_necropolis", 5),
+            AmbiguousSource("Category:Panoramics of Giza pyramid complex", "site_giza_necropolis", 3),
+        ),
+    )
+    targets = [t for t in collection_targets(spec, registry) if t.key.startswith("ambiguous:")]
+    assert len(targets) == 1
+    assert targets[0].categories == (
+        "Category:Giza pyramid complex",
+        "Category:Panoramics of Giza pyramid complex",
+    )
+    assert targets[0].target == 8
+
+
+def test_cross_split_near_duplicate_from_the_older_version_survives() -> None:
+    spec = replace(
+        SPEC, landmarks=(SliceLandmark(LANDMARK, ("Category:Fort",), "Citadel of Qaitbay", "synthetic"),)
+    )
+    records = [_minimal_record(f"img_{i:016x}", f"g{i % 6}", "primary", LANDMARK) for i in range(1, 25)]
+    for record in records:
+        record["phash"] = (
+            "0" * 16 if record["image_id"].endswith("1") else None
+        )  # only the twins carry a hash
+    twins = [r for r in records if r["phash"] == "0" * 16]
+    assert len(twins) >= 2
+    twins[0]["dataset_version"], twins[0]["image_id"] = "0.2.0", "img_ffffffffffffff01"
+    twins[1]["dataset_version"], twins[1]["image_id"] = "0.1.0", "img_ffffffffffffff11"
+    twins[0]["source_group_id"], twins[1]["source_group_id"] = "new-group", "old-group"
+    twins[0]["split"], twins[1]["split"] = "unassigned", "unassigned"
+    old_id, new_id = twins[1]["image_id"], twins[0]["image_id"]
+    # Both twins sit outside the gallery (pinned to different splits), so only the version tie-break decides.
+    frozen = {"old-group": Split.TEST, "new-group": Split.CALIB}
+    assigned, report = assign_splits(records, spec, frozen=frozen, frozen_images={old_id})
+    survivors = {r["image_id"] for r in assigned if r.get("record_stage") == "admitted"}
+    assert report.near_duplicates_excluded == 1
+    assert old_id in survivors and new_id not in survivors

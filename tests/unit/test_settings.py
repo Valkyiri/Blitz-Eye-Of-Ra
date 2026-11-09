@@ -63,3 +63,8 @@ def test_unknown_prefixed_variables_are_rejected_to_catch_typos(monkeypatch: pyt
     monkeypatch.setenv("EYE_OF_RA_PERSIST_USER_IMAGE", "true")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_the_model_test_gate_variable_is_not_an_unknown_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_RUN_MODEL_TESTS", "1")
+    assert Settings(_env_file=None).encoder_image_size == 224

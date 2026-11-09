@@ -2,7 +2,7 @@
 
 Egyptian tourism intelligence engine: identify the landmark in a tourist photograph, retrieve visual and textual evidence, and answer with citations or abstain. Independently developed; see [PROJECT_SPEC.md](PROJECT_SPEC.md) for scope, [ARCHITECTURE.md](ARCHITECTURE.md) for structure, [DECISIONS.md](DECISIONS.md) for the decision log and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for where the work stands.
 
-**Current state:** Milestone 4 (thin end-to-end vertical slice). Four landmarks (Great Sphinx, Mortuary Temple of Hatshepsut, Great Temple of Abu Simbel, Citadel of Qaitbay) run through the whole pipeline on a small real dataset collected from Wikimedia Commons under [data/DATASET_PROTOCOL.md](data/DATASET_PROTOCOL.md): image → frozen DINOv2 embedding → gallery nearest neighbour with abstention → visual and text evidence with provenance → template answer with citations, exposed as a CLI and a versioned HTTP API. Numbers in [reports/milestone_04_vertical_slice.md](reports/milestone_04_vertical_slice.md) are the baseline to beat, not benchmarks.
+**Current state:** Milestone 5 (visual recognition and unknown detection, Gate B inside). Four landmarks (Great Sphinx, Mortuary Temple of Hatshepsut, Great Temple of Abu Simbel, Citadel of Qaitbay) run through the whole pipeline: image → frozen DINOv2 embedding → gallery nearest neighbour with abstention → visual and text evidence with provenance → template answer with citations, exposed as a CLI and a versioned HTTP API. Dataset 0.2.0 extends the Milestone 4 slice to 1405 admitted Wikimedia Commons images under [data/DATASET_PROTOCOL.md](data/DATASET_PROTOCOL.md), adds a reserved `holdout` split and meets the Gate B image, group, set and license minimums; three galleries still exceed the 40 % single-photographer cap and the human label audit is pending, so Gate B is not met. Five frozen encoders, four recognizers and four abstention scores were compared under a pre-registered selection rule; none beat the Milestone 4 nearest-neighbour baseline on near-OOD false accepts on the frozen test split, so that baseline is retained and recalibrated on dataset 0.2.0. Numbers in [reports/milestone_05_recognition_ood.md](reports/milestone_05_recognition_ood.md) are evidence against the Milestone 4 baseline, not benchmarks.
 
 ## Setup
 
@@ -24,13 +24,13 @@ Without uv (unpinned, for reference only): `python -m venv .venv`, activate it, 
 | Tests with coverage | `uv run pytest --cov --cov-report=term-missing` |
 | Dependency vulnerability audit | `uv run pip-audit` |
 | Validate the landmark registry | `uv run eye-of-ra validate-registry` |
-| Validate a manifest | `uv run eye-of-ra validate-manifest data/manifests/slice-0.1.0/manifest.jsonl` |
+| Validate a manifest | `uv run eye-of-ra validate-manifest data/manifests/slice-0.2.0/manifest.jsonl` |
 
-All five checks must pass before a milestone acceptance artifact is written; CI runs the same commands. The real-encoder smoke test runs only with `EYE_OF_RA_RUN_MODEL_TESTS=1` (it needs the cached weights).
+All five checks must pass before a milestone acceptance artifact is written; CI runs the same commands. The real-encoder smoke test and the real-pipeline regression test (`tests/integration/test_pipeline_real.py`, needs the built slice-0.2.0 gallery and calibration) run only with `EYE_OF_RA_RUN_MODEL_TESTS=1`.
 
 ## Slice workflow
 
-Every command takes `--spec` (default `data/slice/slice-0.1.0.json`); paths derive from the slice id. Steps 1–3 talk to Wikimedia and are run only when a milestone authorizes collection; the rest work offline once the data exists. Images live in the git-ignored `data/store/`, build outputs in `artifacts/`.
+Every command takes `--spec` (default `data/slice/slice-0.2.0.json`, the current dataset version; `EYE_OF_RA_SLICE_SPEC_PATH` sets it for `ask` and `serve`); paths derive from the slice id. Steps 1–3 talk to Wikimedia and are run only when a milestone authorizes collection; the rest work offline once the data exists. Images live in the git-ignored `data/store/`, build outputs in `artifacts/`.
 
 | Step | Command | Output |
 |---|---|---|
@@ -39,10 +39,15 @@ Every command takes `--spec` (default `data/slice/slice-0.1.0.json`); paths deri
 | 3. Apply label review decisions (cumulative `review.json`) | `uv run eye-of-ra apply-review [--review file]` | reviewed manifest |
 | 4. Deduplicate and assign source-grouped splits, then validate | `uv run eye-of-ra assign-splits` | manifest with splits, `split_report.json` |
 | 4b. Repair URL fields of an existing manifest as RFC 3986 URIs (idempotent; nothing else changes), then validate | `uv run eye-of-ra normalize-urls` | manifest + `MANIFEST_SHA256` |
+| 4c. Extend a frozen dataset version: pin every previously placed group, route new groups into the reserved `holdout` split, use the Gate B minimums | `uv run eye-of-ra assign-splits --spec data/slice/slice-0.2.0.json --gate-b --holdout --freeze-from data/manifests/slice-0.1.0/manifest.jsonl` | manifest with splits, `split_report.json` |
+| 4d. Gate B readiness report (per-identity minimums, groups, concentration, sets, license census, leaks, human-audit status) | `uv run eye-of-ra gate-b` | `data/manifests/<slice>/gate_b_report.json` |
+| 4e. Human label-audit package: blind contact sheets, answer template, instructions (status stays pending until a person answers) | `uv run eye-of-ra audit-package` then `uv run eye-of-ra audit-agreement --answers answers.json [--apply]` | `artifacts/<slice>/audit/`, `data/manifests/<slice>/audit/` |
 | 5. Fetch and chunk the Wikipedia articles | `uv run eye-of-ra build-corpus` | `data/corpus/<slice>/chunks.jsonl`, `corpus.json` |
 | 6. Embed the gallery split (downloads the pinned DINOv2 weights on first run) | `uv run eye-of-ra build-gallery` | `artifacts/<slice>/gallery/` (vectors, metadata, build record with weight SHA-256) |
-| 7. Fit the abstention thresholds on the calib split | `uv run eye-of-ra calibrate` | `artifacts/<slice>/calibration.json` |
-| 8. Evaluate the frozen test split | `uv run eye-of-ra evaluate-slice [--out file]` | evaluation JSON (accuracy, abstention, near/far-OOD false accepts, ambiguous handling) |
+| 6b. Cache embeddings of every admitted image for one encoder (research) | `uv run eye-of-ra embed-splits [--encoder NAME --image-size N]` | `artifacts/<slice>/embeddings/` |
+| 6c. Compare recognizers and abstention rules on cached embeddings; selection uses val and calib only, the final phase touches the frozen test split once | `uv run eye-of-ra benchmark --phase select` then `--phase final --final-candidates "enc \| rec \| rule;..."` | `artifacts/<slice>/benchmark_<phase>.json` |
+| 7. Fit the abstention policy on the calib split (recognizer and score rule selectable; defaults reproduce the Milestone 4 baseline) | `uv run eye-of-ra calibrate [--recognizer NAME --rule RULE --frr-target 0.05]` | `artifacts/<slice>/calibration.json` (format version 2 with dataset and encoder identifiers) |
+| 8. Evaluate the frozen test split under the stored calibration | `uv run eye-of-ra evaluate-slice [--out file]` | evaluation JSON (false rejection, near/far-OOD false accepts, accuracy, per-landmark errors, intervals, ambiguous handling) |
 | 9. Ask about one image | `uv run eye-of-ra ask photo.jpg [--question "..."] [--json]` | decision, evidence ids, cited answer or abstention |
 | 10. Serve the API | `uv run eye-of-ra serve [--host 127.0.0.1] [--port 8000]` | `GET /v1/health`, `GET /v1/version`, `POST /v1/identify`, `POST /v1/ask` (multipart `image`, optional `question`) |
 

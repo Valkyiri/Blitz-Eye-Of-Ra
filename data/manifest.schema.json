@@ -120,8 +120,8 @@
     "height": { "type": "integer", "minimum": 1 },
     "mime": { "enum": ["image/jpeg", "image/png", "image/webp"] },
     "split": {
-      "enum": ["gallery", "val", "calib", "test", "unassigned"],
-      "description": "gallery = reference/prototype set (admitted primary images with certain labels only); val = model selection; calib = threshold calibration (includes distractors); test = frozen evaluation (includes distractors and ambiguous). Candidates are always unassigned."
+      "enum": ["gallery", "val", "calib", "test", "holdout", "unassigned"],
+      "description": "gallery = reference/prototype set (admitted primary images with certain labels only); val = model selection; calib = threshold calibration (includes distractors); test = frozen evaluation (includes distractors and ambiguous); holdout = frozen evaluation reserved for a later gate, never evaluated during method selection (added with dataset 0.2.0). Candidates are always unassigned."
     },
     "split_version": {
       "type": ["string", "null"],
@@ -192,7 +192,7 @@
       "if": { "properties": { "label_status": { "enum": ["distractor_near", "distractor_far"] } } },
       "then": {
         "required": ["distractor_category"],
-        "properties": { "landmark_id": { "type": "null" }, "distractor_category": { "type": "string" }, "split": { "enum": ["calib", "test", "unassigned"] } }
+        "properties": { "landmark_id": { "type": "null" }, "distractor_category": { "type": "string" }, "split": { "enum": ["calib", "test", "holdout", "unassigned"] } }
       }
     },
     {

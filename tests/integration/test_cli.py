@@ -194,8 +194,9 @@ def test_normalize_urls_repairs_a_manifest_in_place_and_validates(
     manifest_dir.mkdir()
     synthetic.write_jsonl(manifest_dir / "manifest.jsonl", [twin, record])
     monkeypatch.setenv("EYE_OF_RA_MANIFESTS_DIR", str(tmp_path))
+    spec = "data/slice/slice-0.1.0.json"  # the manifest directory above is named after this slice id
 
-    code, out, err = run_cli("normalize-urls")
+    code, out, err = run_cli("normalize-urls", "--spec", spec)
     assert code == cli.EXIT_OK, out + err
     assert '"records_changed": 2' in out and "manifest validation: OK (2 records)" in out
     repaired = [
@@ -211,5 +212,5 @@ def test_normalize_urls_repairs_a_manifest_in_place_and_validates(
             k: v for k, v in old.items() if k != "source_url"
         }
     assert (manifest_dir / "MANIFEST_SHA256").exists()
-    again, out, _ = run_cli("normalize-urls")
+    again, out, _ = run_cli("normalize-urls", "--spec", spec)
     assert again == cli.EXIT_OK and '"records_changed": 0' in out

@@ -42,6 +42,9 @@ class Split(StrEnum):
     VAL = "val"
     CALIB = "calib"
     TEST = "test"
+    HOLDOUT = "holdout"
+    """Frozen evaluation images reserved for a later gate; never used for selection, calibration or
+    Milestone 5 reporting (DATASET_PROTOCOL.md §4)."""
     UNASSIGNED = "unassigned"
 
 

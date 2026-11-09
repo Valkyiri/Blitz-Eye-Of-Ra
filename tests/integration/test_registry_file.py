@@ -18,7 +18,7 @@ pytestmark = pytest.mark.integration
 def test_committed_registry_is_internally_consistent(registry: LandmarkRegistry) -> None:
     report = validate_registry(registry)
     assert report.ok, [issue.render() for issue in report.issues]
-    assert (report.regions, report.sites, report.confusable_groups, report.landmarks) == (10, 29, 7, 37)
+    assert (report.regions, report.sites, report.confusable_groups, report.landmarks) == (10, 29, 8, 37)
     assert (report.recognition_targets, report.reserve) == (28, 9)
 
 

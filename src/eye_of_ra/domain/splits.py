@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -35,6 +35,7 @@ def assign_identity_splits(
     pinned: Mapping[str, Split] | None = None,
     minimum_images: Mapping[Split, int] | None = None,
     restarts: int = 1,
+    keep_first: Collection[str] = (),
 ) -> dict[str, Split]:
     """Greedy group assignment toward image-share targets, then minimum-group repair and the gallery cap.
 
@@ -69,7 +70,9 @@ def assign_identity_splits(
         order = list(free)
         rng.shuffle(order)
         try:
-            candidate = _assign_once(order, fixed, groups, shares, min_groups or {})
+            candidate = _assign_once(
+                order, fixed, groups, shares, min_groups or {}, minimum_images or {}, keep_first
+            )
         except DomainError as error:
             failure = error
             continue
@@ -89,6 +92,8 @@ def _assign_once(
     groups: Mapping[str, list[str]],
     shares: Mapping[Split, float],
     min_groups: Mapping[Split, int],
+    minimum_images: Mapping[Split, int],
+    keep_first: Collection[str] = (),
 ) -> dict[str, Split]:
     assigned: dict[Split, list[str]] = {split: list(group_ids) for split, group_ids in fixed.items()}
     locked = {group_id for group_ids in fixed.values() for group_id in group_ids}
@@ -102,13 +107,86 @@ def _assign_once(
         assigned[target].append(group_id)
         counts[target] += len(groups[group_id])
     _repair_minimum_groups(assigned, groups, min_groups, locked)
+    _repair_minimum_images(assigned, groups, minimum_images, min_groups, locked)
     result: dict[str, Split] = {}
     for split, group_ids in assigned.items():
         for group_id in group_ids:
             for key in groups[group_id]:
                 result[key] = split
-    _apply_gallery_cap(result, groups, assigned.get(Split.GALLERY, []))
+    _apply_gallery_cap(result, groups, assigned.get(Split.GALLERY, []), keep_first)
     return result
+
+
+def gallery_cap_sizes(sizes: Sequence[int], floors: Sequence[int] | None = None) -> tuple[list[int], int]:
+    """Images each gallery group may keep so that no group supplies more than ``GALLERY_GROUP_CAP`` of the
+    *final* gallery (§4 rule 4). The cap is ``int(share x final total)`` and the total shrinks as groups are
+    trimmed, so the answer is the fixed point of that recurrence; measuring the share against the pre-trim
+    total, as earlier versions did, left a dominant group at up to two thirds of the gallery. ``floors`` are
+    images a group must keep (those a previous dataset version already placed, rule 7); a floor above the
+    cap is a violation the caller must report. With fewer than three groups no trimming can satisfy the rule
+    (two groups cannot both stay at or below 40 %), so nothing is trimmed and the caller reports the
+    concentration instead of emptying the gallery. Returns the sizes to keep and the cap they were held to."""
+    current = list(sizes)
+    kept = list(floors) if floors is not None else [0] * len(current)
+    if len(current) < 3:  # noqa: PLR2004 - three groups is the smallest set that can satisfy a 40 % cap
+        return current, int(GALLERY_GROUP_CAP * sum(current))
+    while True:
+        cap = int(GALLERY_GROUP_CAP * sum(current))
+        proposed = [max(floor, min(size, cap)) for size, floor in zip(current, kept, strict=True)]
+        if proposed == current:
+            return current, cap
+        current = proposed
+
+
+def _effective_count(split: Split, group_ids: Sequence[str], groups: Mapping[str, list[str]]) -> int:
+    """Images a split will hold after the gallery cap (§4 rule 4) is applied."""
+    sizes = [len(groups[group_id]) for group_id in group_ids]
+    if split is not Split.GALLERY:
+        return sum(sizes)
+    return sum(gallery_cap_sizes(sizes)[0])
+
+
+def _repair_minimum_images(
+    assigned: dict[Split, list[str]],
+    groups: Mapping[str, list[str]],
+    minimum_images: Mapping[Split, int],
+    min_groups: Mapping[Split, int],
+    locked: set[str],
+) -> None:
+    """Move movable groups into splits that are below their image minimum, taking them from splits that
+    stay above their own image and group minimums. A pinned (locked) group never moves; a gallery group
+    counts after the 40% cap, so a dominant pinned photographer cannot satisfy the gallery minimum alone."""
+    for _ in range(len(groups)):
+        counts = {split: _effective_count(split, ids, groups) for split, ids in assigned.items()}
+        short = [
+            (split, minimum - counts[split])
+            for split, minimum in minimum_images.items()
+            if counts[split] < minimum
+        ]
+        if not short:
+            return
+        split, gap = max(short, key=lambda item: item[1])
+        best: tuple[tuple[int, int], Split, str] | None = None
+        for donor_split, ids in assigned.items():
+            if donor_split is split or len(ids) <= max(1, min_groups.get(donor_split, 0)):
+                continue
+            for group_id in ids:
+                if group_id in locked:
+                    continue
+                remaining = [other for other in ids if other != group_id]
+                if _effective_count(donor_split, remaining, groups) < minimum_images.get(donor_split, 0):
+                    continue
+                size = len(groups[group_id])
+                key = (
+                    (0, size) if size >= gap else (1, -size)
+                )  # smallest group that closes the gap, else largest
+                if best is None or key < best[0]:
+                    best = (key, donor_split, group_id)
+        if best is None:
+            return
+        _, donor_split, group_id = best
+        assigned[donor_split].remove(group_id)
+        assigned.setdefault(split, []).append(group_id)
 
 
 def _score(
@@ -162,21 +240,40 @@ def _donor(
 
 
 def _apply_gallery_cap(
-    result: dict[str, Split], groups: Mapping[str, list[str]], gallery_groups: Sequence[str]
+    result: dict[str, Split],
+    groups: Mapping[str, list[str]],
+    gallery_groups: Sequence[str],
+    keep_first: Collection[str] = (),
 ) -> None:
-    gallery_total = sum(len(groups[group_id]) for group_id in gallery_groups)
-    cap = int(GALLERY_GROUP_CAP * gallery_total)
-    for group_id in gallery_groups:
-        keys = sorted(groups[group_id])
-        for key in keys[cap:] if len(keys) > cap else []:
+    """Park the surplus of an over-large gallery group (§4 rule 4) so that no group exceeds the cap of the
+    gallery that remains (``gallery_cap_sizes``). Images named in ``keep_first`` (those a previous dataset
+    version already placed) are never parked (rule 7); when they alone exceed the cap, the cap is exceeded
+    and the application layer reports the violation (``SplitReport.gallery_cap_violations``)."""
+    kept = set(keep_first)
+    ordered = list(gallery_groups)
+    sizes = [len(groups[group_id]) for group_id in ordered]
+    floors = [sum(1 for key in groups[group_id] if key in kept) for group_id in ordered]
+    allowed, _cap = gallery_cap_sizes(sizes, floors)
+    for group_id, keep in zip(ordered, allowed, strict=True):
+        keys = sorted(groups[group_id], key=lambda key: (key not in kept, key))
+        for key in keys[keep:]:
             result[key] = Split.UNASSIGNED
 
 
+DISTRACTOR_SHARES: Final[Mapping[Split, float]] = {Split.CALIB: 0.5, Split.TEST: 0.5}
+
+
 def assign_distractor_splits(
-    items: Sequence[SplitItem], seed: int, pinned: Mapping[str, Split] | None = None, restarts: int = 1
+    items: Sequence[SplitItem],
+    seed: int,
+    pinned: Mapping[str, Split] | None = None,
+    restarts: int = 1,
+    shares: Mapping[Split, float] = DISTRACTOR_SHARES,
+    keep_first: Collection[str] = (),
 ) -> dict[str, Split]:
-    """Distractors go 50/50 by group into calib and test (never gallery or val); a group pinned to gallery
-    or val by an identity leaves its distractor images unassigned."""
+    """Distractors go by group into calib and test (never gallery or val), or into the shares given (which
+    may include holdout); a group pinned to gallery or val by an identity leaves its distractor images
+    unassigned."""
     return assign_identity_splits(
-        items, seed, shares={Split.CALIB: 0.5, Split.TEST: 0.5}, pinned=pinned, restarts=restarts
+        items, seed, shares=shares, pinned=pinned, restarts=restarts, keep_first=keep_first
     )

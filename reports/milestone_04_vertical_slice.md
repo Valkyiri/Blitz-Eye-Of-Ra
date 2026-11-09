@@ -207,3 +207,7 @@ Field-by-field comparison against the pre-repair copy (SHA-256 `98dcfddae4d878dd
 **Checks after the fix** (`artifacts/slice-0.1.0/checks_log.txt`, `artifacts/slice-0.1.0/checksum_fix_log.txt`): `ruff format --check` 91 files already formatted; `ruff check` all checks passed; `mypy` no issues in 80 source files; `lint-imports` 4 kept, 0 broken; `pytest --cov` 245 passed, 1 skipped, coverage 89.73%; `pip-audit` no known vulnerabilities; `validate-registry` OK; `validate-manifest` 1091 records OK.
 
 **Note.** The other generated text files (`review.json`, `split_report.json`, `data/corpus/slice-0.1.0/*`) also carry CRLF on this machine; they have no checksum file, `.gitattributes` normalizes them to LF on commit, and they were not changed here.
+
+## 11. Erratum (2026-11-09, found in the Milestone 5 independent review)
+
+The statement in §7 that Abu Simbel's gallery was "capped at 40%" is wrong. The cap routine measured a group's share against the pre-parking pool (the gallery plus the group's own parked surplus), so the 0.1.0 galleries as built were: Sphinx 16/31 = 51.6 %, Hatshepsut 11/24 = 45.8 %, Abu Simbel 22/22 = 100 % (a single photographer), Qaitbay 12/31 = 38.7 %. Protocol §4 rule 4 was not met for three identities in dataset 0.1.0. The numbers and splits in this report are unchanged (splits are frozen per version); the corrected cap, the dry run and the consequences are in reports/milestone_05_recognition_ood.md §9 and DECISIONS.md D-026.

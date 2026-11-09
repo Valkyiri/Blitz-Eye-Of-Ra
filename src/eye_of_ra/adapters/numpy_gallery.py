@@ -38,6 +38,18 @@ class NumpyGalleryIndex:
     def dimension(self) -> int:
         return int(self._vectors.shape[1]) if self.size else 0
 
+    @property
+    def vectors(self) -> list[tuple[float, ...]]:
+        return [tuple(row) for row in self._vectors.tolist()]
+
+    @property
+    def image_ids(self) -> list[str]:
+        return list(self._image_ids)
+
+    @property
+    def landmark_ids(self) -> list[str]:
+        return list(self._landmark_ids)
+
     def search(self, vector: Sequence[float], k: int) -> list[GalleryHit]:
         if self.size == 0:
             return []

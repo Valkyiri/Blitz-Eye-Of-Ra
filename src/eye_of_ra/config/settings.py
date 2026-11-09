@@ -16,6 +16,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[3]
 ENV_PREFIX: Final = "EYE_OF_RA_"
+# Variables that gate optional test runs (README); the tests read them, Settings never does.
+TEST_GATE_VARIABLES: Final = frozenset({f"{ENV_PREFIX}RUN_MODEL_TESTS"})
 IGNORED_BINARY_DIRS: Final = (REPOSITORY_ROOT / "data" / "store", REPOSITORY_ROOT / "artifacts")
 _LOG_LEVELS: Final = frozenset({"DEBUG", "INFO", "WARNING", "ERROR"})
 _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
@@ -29,7 +31,7 @@ class Settings(BaseSettings):
 
     registry_path: Path = Path("data/landmarks.json")
     manifest_schema_path: Path = Path("data/manifest.schema.json")
-    slice_spec_path: Path = Path("data/slice/slice-0.1.0.json")
+    slice_spec_path: Path = Path("data/slice/slice-0.2.0.json")
     manifests_dir: Path = Path("data/manifests")
     corpus_dir: Path = Path("data/corpus")
     image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
@@ -70,8 +72,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _reject_unknown_prefixed_variables(self) -> Settings:
-        """pydantic-settings ignores unrecognised ``EYE_OF_RA_*`` variables; a typo must not pass silently."""
-        known = {f"{ENV_PREFIX}{name}".upper() for name in type(self).model_fields}
+        """pydantic-settings ignores unrecognised ``EYE_OF_RA_*`` variables; a typo must not pass silently.
+        The documented test-gate variables are not settings and are exempt."""
+        known = {f"{ENV_PREFIX}{name}".upper() for name in type(self).model_fields} | TEST_GATE_VARIABLES
         unknown = sorted(
             key for key in os.environ if key.upper().startswith(ENV_PREFIX) and key.upper() not in known
         )

@@ -80,6 +80,14 @@ class VersionsOut(BaseModel):
     model_id: str
     gallery_size: int
     license_table: str
+    recognizer: str | None = None
+    rule: str | None = None
+    threshold: float | None = None
+    min_margin: float | None = None
+    dataset_version: str | None = None
+    split_version: str | None = None
+    manifest_sha256: str | None = None
+    calibrated_at: str | None = None
 
 
 class IdentifyResponse(BaseModel):
@@ -158,12 +166,21 @@ async def _read_image(upload: UploadFile, decoder: PillowDecoder, settings: Sett
 
 
 def _versions(active: SlicePipeline) -> VersionsOut:
+    meta = active.policy_metadata
     return VersionsOut(
         api="v1",
         package=__version__,
         model_id=active.model_id,
         gallery_size=active.gallery_size,
         license_table=LicenseTable.VERSION,
+        recognizer=meta.get("recognizer"),
+        rule=meta.get("rule"),
+        threshold=meta.get("threshold"),
+        min_margin=meta.get("min_margin"),
+        dataset_version=meta.get("dataset_dataset_version"),
+        split_version=meta.get("dataset_split_version"),
+        manifest_sha256=meta.get("dataset_manifest_sha256"),
+        calibrated_at=meta.get("calibrated_at"),
     )
 
 

@@ -8,14 +8,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from eye_of_ra.domain.answers import GroundedAnswer, compose_answer, verify_citations
 from eye_of_ra.domain.errors import ValidationIssue
 from eye_of_ra.domain.evidence import EvidencePack, ImageEvidence, TextEvidence
 from eye_of_ra.domain.images import DecodedImage
-from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, TextRetriever
+from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy, GalleryHit, Identified, RecognitionDecision
 from eye_of_ra.domain.records import ViewType
+from eye_of_ra.domain.scoring import RecognitionPolicy
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
 NO_PASSAGE_FOR_QUESTION = "no_passage_for_question"
@@ -49,18 +51,24 @@ class SlicePipeline:
         encoder: ImageEncoder,
         index: GalleryIndex,
         retriever: TextRetriever,
-        policy: AbstentionPolicy,
+        policy: AbstentionPolicy | RecognitionPolicy,
         provenance: Mapping[str, GalleryProvenance],
         *,
+        recognizer: Recognizer | None = None,
+        policy_metadata: Mapping[str, Any] | None = None,
         search_k: int = 20,
         visual_k: int = 5,
         text_k: int = 3,
     ) -> None:
+        if isinstance(policy, RecognitionPolicy) and recognizer is None:
+            raise ValueError("a RecognitionPolicy needs a fitted recognizer")
         self._registry = registry
         self._encoder = encoder
         self._index = index
         self._retriever = retriever
         self._policy = policy
+        self._recognizer = recognizer
+        self._policy_metadata = dict(policy_metadata or {})
         self._provenance = provenance
         self._sites = {landmark.id: landmark.site_id for landmark in registry.landmarks}
         self._search_k = search_k
@@ -75,10 +83,33 @@ class SlicePipeline:
     def gallery_size(self) -> int:
         return self._index.size
 
+    @property
+    def policy_metadata(self) -> dict[str, Any]:
+        """Recognizer, rule, thresholds, dataset and calibration identifiers exposed by ``/v1/version``."""
+        if isinstance(self._policy, RecognitionPolicy):
+            base: dict[str, Any] = {
+                "recognizer": self._recognizer.name if self._recognizer else None,
+                "rule": self._policy.rule.value,
+                "threshold": self._policy.threshold,
+                "min_margin": self._policy.min_margin,
+            }
+        else:
+            base = {
+                "recognizer": "nearest_neighbour",
+                "rule": "similarity_and_margin",
+                "threshold": self._policy.min_similarity,
+                "min_margin": self._policy.min_margin,
+            }
+        return {**base, **self._policy_metadata}
+
     def identify(self, image: DecodedImage) -> tuple[RecognitionDecision, tuple[GalleryHit, ...]]:
         vector = self._encoder.encode([image])[0]
         hits = tuple(self._index.search(vector, self._search_k))
-        return self._policy.decide(hits, self._sites), hits
+        if isinstance(self._policy, RecognitionPolicy) and self._recognizer is not None:
+            return self._policy.decide(self._recognizer.scores(vector), self._sites), hits
+        if isinstance(self._policy, AbstentionPolicy):
+            return self._policy.decide(hits, self._sites), hits
+        raise ValueError("unsupported policy configuration")  # pragma: no cover - guarded in __init__
 
     def answer(self, image: DecodedImage, question: str | None = None) -> PipelineResult:
         decision, hits = self.identify(image)

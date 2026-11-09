@@ -205,7 +205,7 @@ Licenses below are from general knowledge and are **unverified**; each is confir
 | HTTP API | FastAPI + uvicorn | MIT / BSD | Decided M4 for the slice (`/v1/health`, `/v1/version`, `/v1/identify`, `/v1/ask`; D-023); hardened in M10 |
 | CLI | argparse (standard library) | PSF | Decided M3 (D-021) |
 | ML runtime | PyTorch (CPU build) | BSD-3 | Decided M4 (D-023) |
-| Vision encoders | DINOv2; SigLIP / SigLIP 2; OpenAI CLIP / OpenCLIP | Apache-2.0; Apache-2.0; MIT | Slice pick M4: DINOv2 ViT-S/14 via timm, frozen, 224 px (D-023); benchmark M5 |
+| Vision encoders | DINOv2; SigLIP / SigLIP 2; OpenAI CLIP / OpenCLIP | Apache-2.0; Apache-2.0; MIT | Slice pick M4: DINOv2 ViT-S/14 via timm, frozen, 224 px (D-023). M5 benchmark (D-025): DINOv2 S/14 at 224 and 448 px, S/14 with registers, B/14 and SigLIP B/16 compared on dataset 0.2.0; the 224 px S/14 nearest-neighbour baseline is retained and recalibrated |
 | Local features, *if justified* | DISK; ALIKED; SIFT (OpenCV); LightGlue matcher | Apache-2.0; BSD-3; Apache-2.0; Apache-2.0 | M7 |
 | Vector index | FAISS; hnswlib; LanceDB; plain NumPy exact search | MIT; Apache-2.0; Apache-2.0; BSD | Decided M4: NumPy exact cosine search (D-023); approximate indexes only if M5/M7 scale requires |
 | Text embeddings | bge-m3; multilingual-e5 | MIT | M6 (the slice uses lexical retrieval, see next row) |

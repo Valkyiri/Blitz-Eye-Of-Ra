@@ -21,10 +21,10 @@ Working agreement for AI-assisted work in this repository. Specifications live i
 
 | Path | Purpose |
 |---|---|
-| `src/eye_of_ra/domain/` | Taxonomy, license table, manifest records and rules, split assignment, recognition (abstention policy), evidence pack, grounded answer and citation verifier, corpus chunking, slice spec, ports (Protocols) |
-| `src/eye_of_ra/application/` | Use cases: validate registry and manifest; collect slice, apply review, assign splits, build corpus and gallery, calibrate, evaluate slice; `pipeline.py` runs image → decision → evidence → answer |
-| `src/eye_of_ra/adapters/` | Registry loader, JSONL manifest I/O, JSON Schema checker, Commons and Wikipedia clients, Pillow decoder and image store, timm DINOv2 encoder, NumPy gallery index, BM25 retriever, contact sheets |
-| `src/eye_of_ra/interfaces/` | `cli.py` (`eye-of-ra`, composition root), `cli_slice.py` (slice commands), `api.py` (FastAPI v1), `composition.py` (wiring, paths, cached pipeline) |
+| `src/eye_of_ra/domain/` | Taxonomy, license table, manifest records and rules, split assignment, recognition (baseline abstention policy), `scoring.py` (score rules and the generalised recognition policy), `metrics.py` (AUROC, macro-F1, risk–coverage, group bootstrap, reliability), `agreement.py` (Cohen's κ), evidence pack, grounded answer and citation verifier, corpus chunking, slice spec, embeddings, ports (Protocols incl. `Recognizer`) |
+| `src/eye_of_ra/application/` | Use cases: validate registry and manifest; collect slice, apply review, assign splits (frozen extension, holdout), normalize URLs, build corpus and gallery, embed splits, benchmark recognizers and abstention rules, calibrate (versioned policy), evaluate slice, Gate B report, human-audit package; `pipeline.py` runs image → decision → evidence → answer |
+| `src/eye_of_ra/adapters/` | Registry loader, JSONL manifest I/O, JSON Schema checker, Commons and Wikipedia clients, Pillow decoder and image store, timm encoders, NumPy gallery index, recognizers (nearest neighbour, prototype, top-k mean, linear probe), embedding cache, BM25 retriever, contact sheets |
+| `src/eye_of_ra/interfaces/` | `cli.py` (`eye-of-ra`, composition root), `cli_slice.py` (slice workflow), `cli_research.py` (embed, benchmark, gate-b, audit), `api.py` (FastAPI v1), `composition.py` (wiring, paths, calibration loading, cached pipeline) |
 | `src/eye_of_ra/config/settings.py` | Typed settings, secure defaults, `EYE_OF_RA_*` variables; binaries only under git-ignored `data/store`, `artifacts` or outside the repo |
 | `data/` | `landmarks.json` registry, `manifest.schema.json`, data protocol, source inventory, `slice/` specs, `manifests/<slice>/` (manifest, review, split report), `corpus/<slice>/` (text chunks); `store/` holds images and is git-ignored |
 | `artifacts/` | Git-ignored build outputs per slice: gallery index, calibration, contact sheets, logs |
@@ -33,7 +33,7 @@ Working agreement for AI-assisted work in this repository. Specifications live i
 
 ## Commands
 
-`uv sync` installs everything from the lock file. Each check runs as `uv run <tool>`; the full list is in [README.md](README.md). CI (`.github/workflows/ci.yml`) runs the same commands. The slice workflow (`collect-slice`, `contact-sheets`, `apply-review`, `assign-splits`, `normalize-urls`, `build-corpus`, `build-gallery`, `calibrate`, `evaluate-slice`, `ask`, `serve`) is documented in README.md; collection and model downloads happen only when a milestone authorizes them. If `uv run` fails because `eye-of-ra.exe` is in use, call `.venv\Scripts\python.exe -m <tool>` directly.
+`uv sync` installs everything from the lock file. Each check runs as `uv run <tool>`; the full list is in [README.md](README.md). CI (`.github/workflows/ci.yml`) runs the same commands. The slice workflow (`collect-slice`, `contact-sheets`, `apply-review`, `assign-splits`, `normalize-urls`, `build-corpus`, `build-gallery`, `calibrate`, `evaluate-slice`, `ask`, `serve`) is documented in README.md; collection and model downloads happen only when a milestone authorizes them. If `uv run` fails because `eye-of-ra.exe` is in use, call `.venv\Scripts\python.exe -m <tool>` directly. `EYE_OF_RA_RUN_MODEL_TESTS=1` enables the real-encoder and real-pipeline tests (cached weights and built slice artifacts required). The default slice specification is the current dataset version (`data/slice/slice-0.2.0.json`); its `holdout` split is reserved and is never scored.
 
 ## Milestone workflow
 

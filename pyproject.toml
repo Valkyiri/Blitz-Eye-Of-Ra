@@ -59,6 +59,7 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "ANN401"]
 "tests/**" = ["S101", "ANN", "PLR2004", "S603", "S607"]
 "src/eye_of_ra/interfaces/cli.py" = ["T201"]
 "src/eye_of_ra/interfaces/cli_slice.py" = ["T201"]
+"src/eye_of_ra/interfaces/cli_research.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.12"

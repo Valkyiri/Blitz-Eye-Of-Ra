@@ -9,9 +9,12 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, ImageSink
+from eye_of_ra.application.benchmark import abstention_metrics, fit_and_score
+from eye_of_ra.application.calibrate import embeddings_for_splits
+from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, ImageSink, Recognizer
 from eye_of_ra.domain.recognition import AbstentionPolicy, Identified, Unknown
 from eye_of_ra.domain.records import LabelStatus, RecordStage, Split
+from eye_of_ra.domain.scoring import RecognitionPolicy
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
 _RECALL_K = 5
@@ -31,6 +34,8 @@ def evaluate_slice(
     registry: LandmarkRegistry,
     split: Split = Split.TEST,
 ) -> dict[str, Any]:
+    if split is Split.HOLDOUT:
+        raise ValueError("the holdout split is reserved and is never scored")
     sites: Mapping[str, str] = {landmark.id: landmark.site_id for landmark in registry.landmarks}
     selected = [
         record
@@ -104,4 +109,44 @@ def evaluate_slice(
             "site_or_abstain_rate": _rate(ambiguous["site_or_abstain_correct"], ambiguous["n"]),
         },
         "note": "Baseline on the slice test split; not a benchmark (PROJECT_SPEC.md §8 M4).",
+    }
+
+
+def evaluate_policy(
+    records: Sequence[dict[str, Any]],
+    sink: ImageSink,
+    encoder: ImageEncoder,
+    gallery_vectors: Mapping[str, Sequence[float]],
+    recognizer: Recognizer,
+    policy: RecognitionPolicy,
+    registry: LandmarkRegistry,
+    labels: Sequence[str],
+    split: Split = Split.TEST,
+    *,
+    calibration: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Frozen-split evaluation of a versioned recognizer + policy (Milestone 5): open-set metrics with
+    group-aware intervals, per-landmark errors, per-category false accepts and the ambiguous check."""
+    if split is Split.HOLDOUT:
+        raise ValueError("the holdout split is reserved and is never scored")
+    sites: Mapping[str, str] = {landmark.id: landmark.site_id for landmark in registry.landmarks}
+    selected, embeddings = embeddings_for_splits(records, sink, encoder, gallery_vectors, [split])
+    scored, timing = fit_and_score(selected, embeddings, recognizer, splits=(split,))
+    metrics = abstention_metrics(scored, split, policy, labels, sites, with_intervals=True)
+    return {
+        "split": split.value,
+        "recognizer": recognizer.name,
+        "policy": {
+            "rule": policy.rule.value,
+            "threshold": policy.threshold,
+            "min_margin": policy.min_margin,
+            "score_floor": policy.score_floor,
+        },
+        "encoder": encoder.model_id,
+        "gallery_size": len([r for r in selected if r["split"] == Split.GALLERY.value]),
+        "calibration": dict(calibration or {}),
+        "timing": timing,
+        **metrics,
+        "note": "Frozen-split evaluation under a calibration fitted on calib only; thresholds were not tuned "
+        "on this split.",
     }

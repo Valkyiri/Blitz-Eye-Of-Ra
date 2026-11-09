@@ -24,7 +24,7 @@ from eye_of_ra.domain.records import (
     Split,
     candidate_id_for,
 )
-from eye_of_ra.domain.slice import SliceSpec
+from eye_of_ra.domain.slice import AmbiguousSource, SliceSpec
 from eye_of_ra.domain.sources import SourceFile
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
@@ -88,15 +88,20 @@ def collection_targets(spec: SliceSpec, registry: LandmarkRegistry) -> list[Coll
                 distractor_category=distractor.category,
             )
         )
+    by_site: dict[str, list[AmbiguousSource]] = {}
     for ambiguous in spec.ambiguous:
-        site = registry.site(ambiguous.site_id)
+        by_site.setdefault(ambiguous.site_id, []).append(ambiguous)
+    for site_id, sources in by_site.items():
+        site = registry.site(site_id)
         if site is None:
-            raise ValueError(f"ambiguous source site {ambiguous.site_id} is not in the registry")
+            raise ValueError(f"ambiguous source site {site_id} is not in the registry")
+        # Ambiguous records carry the site, not the category, so all categories of one site share one target
+        # (their targets add up) and are listed in order until it is met.
         targets.append(
             CollectionTarget(
-                key=f"ambiguous:{ambiguous.site_id}",
-                categories=(ambiguous.category,),
-                target=ambiguous.target,
+                key=f"ambiguous:{site_id}",
+                categories=tuple(source.category for source in sources),
+                target=sum(source.target for source in sources),
                 label_status=LabelStatus.AMBIGUOUS,
                 site_id=site.id,
                 region_id=site.region_id,
