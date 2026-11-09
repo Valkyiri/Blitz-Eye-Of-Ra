@@ -1,0 +1,229 @@
+# Blitz: Eye of Ra — Architecture
+
+**Status:** Milestone 1 — review corrections applied; every technology choice is provisional until benchmarked · **Updated:** 2026-11-09
+Requirements, acceptance criteria, risks, and the milestone plan live in [PROJECT_SPEC.md](PROJECT_SPEC.md); rationale and open decisions in [DECISIONS.md](DECISIONS.md). Nothing described here exists as code yet.
+
+## 1. Architectural style
+
+A modular monolith with one dependency rule, in the spirit of Clean Architecture without ceremony:
+
+```
+interfaces ──► application ──► domain ◄── adapters
+                   ▲
+               evaluation
+```
+
+| Layer | Contains | May import |
+|---|---|---|
+| `domain` | Entities, value objects, typed ports (`Protocol`s), domain errors | Standard library only |
+| `application` | Use cases that orchestrate ports; pipeline policy (ordering, abstention, fallback) | `domain` |
+| `adapters` | Port implementations: encoders, indexes, corpus loaders, generators, verifiers, storage | `domain`, third-party libraries |
+| `interfaces` | HTTP API, CLI, and the composition root (the only place adapters are instantiated) | `application`; `adapters` for wiring only |
+| `evaluation` | Metrics, benchmark runners, report writers | `application`, `domain` |
+
+Enforced by an import-boundary linter in CI from Milestone 3. One process, one deployable, explicit seams. Microservices are deferred until a measured need appears (D-001). Ports exist only where a second implementation or a test double is needed; a port with one implementation and no test seam is removed rather than kept for later (D-016).
+
+## 2. Proposed package layout (provisional)
+
+```
+eye_of_ra/
+  domain/
+    landmarks.py       Landmark, LandmarkRegistry, taxonomy
+    queries.py         ImageQuery, Question
+    recognition.py     Hypothesis, RecognitionDecision
+    evidence.py        VisualEvidence, TextEvidence, EvidencePack, Citation
+    answers.py         GroundedAnswer
+    ports.py           ImageEncoder, VectorIndex, TextRetriever, AbstentionPolicy,
+                       Generator, CitationVerifier, ArtifactStore
+                       (Reranker, LocalFeatureMatcher only once an ablation justifies an adapter)
+  application/
+    identify_landmark.py
+    retrieve_evidence.py
+    answer_question.py   full pipeline
+    build_indexes.py
+    evaluate.py
+  adapters/
+    vision/        encoders, local features, preprocessing, EXIF handling
+    index/         vector index; sparse index only if an M6 ablation justifies it
+    knowledge/     corpus loaders, chunkers, normalizers (Arabic hooks)
+    generation/    VLM/LLM clients, prompt templates, structured output, template fallback
+    verification/  citation and attribution verifier
+    storage/       artifact store, manifests, checksums
+  interfaces/
+    api/           HTTP app, schemas, auth, rate limiting, composition root
+    cli/           indexing, evaluation, manifest validation
+    demo/          single-page demonstration UI calling the v1 API (M10, demo only)
+  evaluation/
+    metrics/       classification, OOD, retrieval, attribution
+    runners/       benchmark orchestration, report writer
+configs/           runtime and experiment configs (versioned)
+data/manifests/    CSV/JSONL manifests only; binaries live outside git (D-008)
+reports/           milestone gate artifacts
+tests/             unit, integration, architecture-boundary tests
+```
+
+## 3. Runtime pipeline
+
+| Step | Stage | Behaviour |
+|---|---|---|
+| 1 | Ingress | Validate content type by sniffing, size, dimensions, decompression-bomb limit; decode; strip EXIF; read GPS prior only if enabled (D-Q6); normalize. |
+| 2 | Encode | Global embedding. Local features only if Milestone 5 error analysis justifies geometric re-ranking. |
+| 3 | Recognize | kNN over the gallery index → per-identity aggregated scores; prototype classifier; abstention policy → `identified(landmark, confidence)` or `unknown(reason)`. |
+| 4 | Visual evidence | Top-k reference images for the leading hypotheses, with provenance (source, license, view type) and similarity. |
+| 5 | Text evidence | Query = user question or "overview", expanded with landmark name and aliases; retrieval filtered by landmark id(s). Baseline is dense retrieval; sparse/hybrid and reranking enter only if Milestone 6 ablations justify them. |
+| 6 | Fusion | Typed `EvidencePack`: decision, confidence, visual evidence, text evidence, coverage flags (e.g., `no_passage_for_question`). |
+| 7 | Generate | Grounded draft with inline citation markers and structured output; citation presence and validity enforced by schema; an automatic claim-support filter (fallible, §5.6) drops unsupported sentences; abstain if nothing survives; template fallback when the generator is unavailable (NFR-4). |
+| 8 | Respond | Request id, component versions, timings. No user-supplied bytes are persisted (NFR-5). |
+
+Recognition-only requests stop after step 4. Retrieval use cases (steps 4–5) take a landmark id as input, so evaluation can run them with gold ids (oracle mode) independently of the recognizer (FR-10, AC-6, AC-7).
+
+Milestone 4 builds this pipeline end to end for 3–5 identities with the simplest adapter per port: frozen encoder plus nearest neighbour, dense text retrieval, one generator or the template. Its report is the baseline every later component must beat (D-016).
+
+## 4. Core types and ports (sketch)
+
+```
+Region(id, name_en, name_ar)                                  # grouping and reporting only
+Site(id, name_en, name_ar, region_id)                         # physical complex
+Landmark(id, name_en, name_ar, aliases: {lang: [str]}, site_id, coordinates?, era, kind)
+ImageQuery(request_id, pixels [memory only], width, height, gps_prior?)
+Hypothesis(landmark_id, score, confidence)
+RecognitionDecision = Identified(hypotheses, top, confidence, level: monument | site) | Unknown(reason, hypotheses)
+VisualEvidence(ref_image_id, landmark_id, similarity, view_type, source_url, license, thumbnail_ref)
+TextEvidence(chunk_id, doc_id, landmark_id, text, span, source_url, license, lang, score)
+EvidencePack(decision, visual: [VisualEvidence], text: [TextEvidence], coverage_flags)
+Citation(evidence_id, sentence_index)
+GroundedAnswer(text, lang, citations, abstained, abstain_reason?, dropped_claims, versions, timings)
+
+ImageEncoder.embed(images) -> vectors
+VectorIndex.add / search(vector, k, filter) / save / load
+TextRetriever.search(query, landmark_ids, k) -> hits   # dense baseline; hybrid behind the same port only if justified
+AbstentionPolicy.decide(scores) -> RecognitionDecision
+# optional, introduced only with a justified adapter (D-016):
+#   Reranker.rerank(query, passages) -> ordered passages
+#   LocalFeatureMatcher.verify(query, candidate) -> inliers
+Generator.generate(image?, evidence_pack, question?, lang) -> draft
+CitationVerifier.verify(draft, evidence_pack) -> GroundedAnswer
+ArtifactStore.get(uri) / put(uri, bytes)
+```
+
+## 5. Approach evaluation (provisional)
+
+Each subsection names the milestone whose evidence confirms or replaces the choice.
+
+### 5.1 Visual recognition
+
+Retrieval-first is the working hypothesis, not a settled choice (D-003). The Milestone 4 slice uses option B in its simplest form; Milestone 5 benchmarks it against option A on the same splits.
+
+| Option | Pros | Cons | Verdict |
+|---|---|---|---|
+| A. Fine-tuned closed-set classifier (ConvNeXt / ViT) | Simple, fast, strong in-distribution | Closed set; weak on unknowns; retrain to add an identity; needs more labelled data | Comparison baseline |
+| B. Frozen foundation encoder + gallery kNN / prototypes | Open-set friendly; add an identity by adding images; shares the index with visual retrieval; strong instance features | Threshold calibration; domain shift (night, interiors, crowds) | **Primary (D-003)** |
+| C. Zero-shot image–text prompts | No training data | Weak fine-grained discrimination between similar temples | Diagnostic only |
+| D. B + linear/prototype head + local-feature geometric re-ranking | Best fine-grained separation in the landmark-retrieval literature | More moving parts; local-feature licensing (R-9) | Not in the baseline; considered only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate |
+
+Encoder candidates for the M5 benchmark: DINOv2, SigLIP / SigLIP 2, OpenAI CLIP / OpenCLIP. Same source-grouped splits, same metrics, CPU latency measured alongside accuracy. If option A wins on monument-level accuracy without worsening unknown handling, D-003 is superseded. Confirmed in M5.
+
+### 5.2 Unknown detection and abstention
+
+| Option | Notes | Verdict |
+|---|---|---|
+| Max-softmax / energy score on a classifier | Needs option A; known to be over-confident on near-OOD | Baseline |
+| kNN distance to gallery + top-1/top-2 margin | Consistent with B; no extra training; interpretable reason codes | **Primary (D-006)** |
+| Mahalanobis / relative Mahalanobis on features | Cheap add-on; assumes Gaussian class clusters | Ablation |
+| Threshold selection on a calibration split (plain validation thresholds or conformal risk control) | Produces thresholds for a chosen false-acceptance target; limitations below | Threshold method |
+
+Calibration-based risk control offers no unconditional guarantee. Any bound holds only in expectation, only under exchangeability between the calibration distractors and what the service meets in deployment, and only for the risk definition chosen; it says nothing about distractor types absent from calibration. Thresholds and calibrated confidences are therefore empirical results, validated on held-out distractors, never assumed.
+
+Distractor sets are built and evaluated separately: **near-OOD** (other countries' temples, pyramids, and mosques; Egyptian monuments outside the set) and **far-OOD** (generic outdoor scenes, interiors, people, food, documents). Metrics per set: false-acceptance rate at a fixed in-distribution false-rejection rate, false-rejection rate, AUROC, risk–coverage curve; plus a reliability diagram and expected calibration error for confidence (AC-4, AC-5). Confirmed in M5.
+
+### 5.3 Visual retrieval
+
+Curated gallery per identity with view-type tags (exterior wide, facade, interior, detail, night). Expected size 5–20k vectors: exact search is sufficient; approximate indexes only if the gallery grows. Retrieval quality is measured on all in-distribution test images against ground-truth identity, independent of the recognizer's decision (AC-6). Geometric verification is not in the baseline; it is added only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate, using permissively licensed local features (DISK, ALIKED, SIFT) and a matcher; non-commercial models are excluded (R-9). Index candidates behind the `VectorIndex` port: FAISS, hnswlib, LanceDB, or plain exact search; chosen in M3 on simplicity, confirmed in M7.
+
+### 5.4 Text retrieval
+
+- Corpus: per-landmark documents from licensed sources (Wikipedia and Wikivoyage under the reciprocal CC BY-SA, with attribution and share-alike review; public-domain Egyptology texts; official descriptions where license permits). Provenance, license class, and obligations per document (D-008). The template fallback renders facts only from this reviewed corpus and the registry.
+- Chunking: structure-aware, roughly 200–400 tokens, tagged with landmark id, section, and `lang`.
+- Retrieval baseline: dense retrieval with a multilingual embedder (bge-m3 or multilingual-e5 candidates), filtered by landmark id. Sparse BM25 and reciprocal-rank fusion are added only if an ablation on the gold QA set shows a gain; a cross-encoder reranker (bge-reranker-v2-m3 candidate) only if the result still misses AC-7.
+- Evaluation: Recall@k with the oracle landmark id and with the predicted id, reported separately, so retrieval quality is not conflated with recognition errors (AC-7).
+- Arabic readiness: multilingual embedder from the start; Arabic normalization (alef variants, hamza, taa marbuta, diacritics) implemented behind the normalizer interface and exercised by tests until an Arabic corpus exists.
+- Confirmed in M6.
+
+### 5.5 Multimodal fusion
+
+| Option | Verdict |
+|---|---|
+| (a) Late fusion: recognition constrains text retrieval; evidence pack carries both streams with ids | **Primary (D-004)** |
+| (b) Joint image–text embedding retrieval (image query → passages) | Diagnostic only; long passages embed poorly in image–text spaces |
+| (c) VLM caption of the query image → query expansion | Supplementary when recognition confidence is low; also yields explainable abstention reasons |
+
+Fusion produces a typed `EvidencePack`, never a free-form concatenation. Fusion must earn its place: AC-14 compares the full multimodal pipeline against recognition plus text-only retrieval on claim support, correctness, and completeness; if fusion is worse on any or better on none, the simpler pipeline ships. Confirmed in M7 and M9.
+
+### 5.6 Grounded generation
+
+| Option | Pros | Cons | Verdict |
+|---|---|---|---|
+| Hosted vision-language model API (sees query image, reference images, passages) | Highest expected quality; genuine multimodal grounding | Per-query cost; user image leaves the host (D-Q3); vendor dependence | Candidate for the single M8 model adapter |
+| Open-weights VLM run locally | Data stays on host; no per-query fee | GPU needed; license per variant; quality gap to be measured | Candidate if D-Q3 rules out hosted use |
+| Text-only LLM over the evidence pack | Cheap; image never leaves host | Not multimodal at generation time | Candidate if AC-14 shows the image adds nothing measurable |
+| Deterministic template from registry facts and top passages | Always available; no generative step, so it cannot invent claims | Not conversational; only as correct as the validated registry and corpus it renders | Mandatory fallback (D-007) |
+
+The MVP ships one model adapter plus the template (D-007); further adapters enter only on a measured cost, privacy, or quality need.
+
+Prompting: evidence-only instructions; numbered evidence ids; citation required per sentence; JSON-schema output.
+
+Grounding is evaluated as five distinct properties: **citation presence** (every factual sentence cites), **citation validity** (every citation resolves to an evidence id in the pack), **claim support** (the cited evidence entails the claim), **factual correctness** (the claim is true against gold answers), and **answer completeness** (the gold answer elements are covered). Presence and validity are enforced by schema at runtime (AC-8, AC-9). Claim support is filtered at runtime by an automatic verifier (natural-language-inference cross-encoder or LLM judge); that verifier is fallible, its agreement with human judgement is measured, and acceptance of AC-10..12 rests on human-audited samples, never on the verifier alone. Confirmed in M8 and M9.
+
+## 6. Cross-cutting concerns
+
+- **Evaluation and reproducibility** (NFR-8, D-011): source-grouped frozen splits in manifests with checksums; separate near- and far-OOD sets; versioned configs; seeds; each report bundles metrics JSON, markdown summary, config hash, manifest hash, and commit; bootstrap confidence intervals; human-audited grounding samples; experiment records as versioned report files, with a tracking server only if run volume justifies it (D-012).
+- **Security and privacy** (NFR-5, NFR-6): pixel-count and byte limits on decode; content-type sniffing; EXIF stripping on ingress; no face processing; API-key auth and rate limiting; strict instruction/evidence separation in prompts; structured-output validation; safetensors-only weights with pinned revisions and checksums; dependency audit in CI; secrets only from the environment.
+- **Observability** (NFR-7): structured JSON logs keyed by request id with stage timings, top-k scores, decision and reason, generator tokens and cost; metrics endpoint; optional OpenTelemetry tracing; configurable redaction of question text; image bytes never logged.
+- **Configuration**: typed runtime settings plus versioned experiment configs; one composition root; environment overrides; no configuration read inside `domain` or `application`.
+- **Internationalization** (NFR-12, D-010): `lang` on every text object; NFC normalization; registry holds Arabic names and aliases; generator receives a target-language parameter.
+
+## 7. API contract (v1, provisional)
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/v1/identify` | Image → hypotheses, decision, visual evidence, versions, timings |
+| POST | `/v1/ask` | Image + optional question → grounded answer, citations, evidence pack, decision |
+| GET | `/v1/landmarks`, `/v1/landmarks/{id}` | Registry |
+| GET | `/v1/health`, `/v1/version` | Liveness; model and index versions |
+
+Schemas are defined once as typed models mapped from domain types; the OpenAPI document is generated and contract-tested in Milestone 10. A single-page demonstration UI that calls these endpoints ships in Milestone 10 for demos only. Indexing and evaluation are CLI-only.
+
+## 8. Provisional technology stack
+
+Licenses below are from general knowledge and are **unverified**; each is confirmed and recorded with its license class when adopted (NFR-11). No item has been installed. Rows marked *if justified* are outside the baseline and enter only through an ablation (D-016).
+
+| Component | Candidates | Expected license | Decided in |
+|---|---|---|---|
+| Language | Python 3.11+ | PSF | M3 (D-Q11) |
+| Packaging | uv or Poetry | MIT | M3 |
+| Typing and validation | pydantic v2; mypy or pyright | MIT | M3 |
+| HTTP API | FastAPI + uvicorn | MIT / BSD | M3 |
+| CLI | Typer | MIT | M3 |
+| ML runtime | PyTorch | BSD-3 | M3 |
+| Vision encoders | DINOv2; SigLIP / SigLIP 2; OpenAI CLIP / OpenCLIP | Apache-2.0; Apache-2.0; MIT | M4 (slice pick), M5 (benchmark) |
+| Local features, *if justified* | DISK; ALIKED; SIFT (OpenCV); LightGlue matcher | Apache-2.0; BSD-3; Apache-2.0; Apache-2.0 | M7 |
+| Vector index | FAISS; hnswlib; LanceDB; plain NumPy exact search | MIT; Apache-2.0; Apache-2.0; BSD | M3 |
+| Text embeddings | bge-m3; multilingual-e5 | MIT | M4 (slice pick), M6 |
+| Sparse retrieval, *if justified* | bm25s or rank-bm25 | MIT | M6 |
+| Reranker, *if justified* | bge-reranker-v2-m3 | Apache-2.0 | M6 |
+| Generator (one adapter) | Hosted VLM API; open-weights VLM (Qwen2.5-VL, InternVL class); template | Provider terms; per variant | M8 (D-Q3) |
+| Claim-support verifier | NLI cross-encoder (DeBERTa class) or LLM judge | MIT; provider terms | M8 |
+| Configuration | pydantic-settings + YAML | MIT | M3 |
+| Experiment records | Versioned report files under `reports/`; tracking server (MLflow, local backend) *if justified* | — ; Apache-2.0 | M4; reviewed at M5 |
+| Data versioning | Manifests + checksums; DVC *if justified* | — ; Apache-2.0 | M5 |
+| Quality tooling | pytest, ruff, mypy, import-linter, pre-commit, pip-audit | MIT / BSD | M3 |
+| CI | GitHub Actions | — | M3 (D-Q8) |
+| Container | Docker | — | M11 |
+
+## 9. Portability plan
+
+- One container image; all wiring via environment and config files.
+- Ports isolate what changes between environments: storage (local filesystem now, S3-compatible later), index (in-process now, server later), generator (hosted or local).
+- No cloud-vendor SDK is imported by `domain` or `application`.
+- Data and weights are referenced by manifests with checksums, so a new environment rebuilds every index from manifests.
+- Milestone 12 performs a fresh-machine reproduction (AC-16) and ships a handover note mapping each port to the target infrastructure. The repository stays personally owned; company systems are never an implementation dependency.
