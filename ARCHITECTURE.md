@@ -147,7 +147,7 @@ Curated gallery per identity with view-type tags (exterior wide, facade, interio
 - Retrieval baseline: dense retrieval with a multilingual embedder (bge-m3 or multilingual-e5 candidates), filtered by landmark id. Sparse BM25 and reciprocal-rank fusion are added only if an ablation on the gold QA set shows a gain; a cross-encoder reranker (bge-reranker-v2-m3 candidate) only if the result still misses AC-7.
 - Evaluation: Recall@k with the oracle landmark id and with the predicted id, reported separately, so retrieval quality is not conflated with recognition errors (AC-7).
 - Arabic readiness: multilingual embedder from the start; Arabic normalization (alef variants, hamza, taa marbuta, diacritics) implemented behind the normalizer interface and exercised by tests until an Arabic corpus exists.
-- Confirmed in M6.
+- **Milestone 6 outcome (D-027, D-028):** the corpus is built from a per-landmark source catalogue (Wikipedia, Wikivoyage, Wikidata) with scopes that keep other monuments out, licenses read from the publishers' declarations, section-aware chunks with stable ids, de-duplication and conflict detection. The production retriever is lexical: reciprocal-rank fusion of normalised BM25 (scoped IDF, fallback alias expansion) and character n-gram TF-IDF, chosen by ablation against the Milestone 4 BM25 (oracle Recall@5 0.861 vs 0.797 on a 90-question development set). The dense baseline planned above was not run: it needs a model download and a new dependency, and the remaining misses that motivate it are recorded in D-Q22. Arabic normalisation exists behind the tokenizer and is exercised by tests and four Arabic questions.
 
 ### 5.5 Multimodal fusion
 
@@ -208,9 +208,9 @@ Licenses below are from general knowledge and are **unverified**; each is confir
 | Vision encoders | DINOv2; SigLIP / SigLIP 2; OpenAI CLIP / OpenCLIP | Apache-2.0; Apache-2.0; MIT | Slice pick M4: DINOv2 ViT-S/14 via timm, frozen, 224 px (D-023). M5 benchmark (D-025): DINOv2 S/14 at 224 and 448 px, S/14 with registers, B/14 and SigLIP B/16 compared on dataset 0.2.0; the 224 px S/14 nearest-neighbour baseline is retained and recalibrated |
 | Local features, *if justified* | DISK; ALIKED; SIFT (OpenCV); LightGlue matcher | Apache-2.0; BSD-3; Apache-2.0; Apache-2.0 | M7 |
 | Vector index | FAISS; hnswlib; LanceDB; plain NumPy exact search | MIT; Apache-2.0; Apache-2.0; BSD | Decided M4: NumPy exact cosine search (D-023); approximate indexes only if M5/M7 scale requires |
-| Text embeddings | bge-m3; multilingual-e5 | MIT | M6 (the slice uses lexical retrieval, see next row) |
-| Sparse retrieval | in-repo BM25 over Wikipedia extract chunks (slice baseline, D-023); bm25s or rank-bm25 *if justified* | — ; MIT | Slice baseline M4; dense retrieval benchmarked against it in M6 |
-| Reranker, *if justified* | bge-reranker-v2-m3 | Apache-2.0 | M6 |
+| Text embeddings | bge-m3; multilingual-e5; bge-small-en | MIT | Not adopted in M6 (no model dependency; lexical hybrid retained, D-028); revisited under D-Q22 with the lexical-gap evidence |
+| Sparse retrieval | in-repo BM25 (M4 baseline) and the M6 variants: Unicode/Arabic-normalised BM25 with scoped IDF and fallback alias expansion, character n-gram TF-IDF, reciprocal-rank fusion (`adapters/retrievers.py`); bm25s or rank-bm25 *if justified* | — ; MIT | Decided M6: `hybrid` is the production retriever (D-028, Provisional) |
+| Reranker, *if justified* | bge-reranker-v2-m3 | Apache-2.0 | Not run in M6; conditional on D-Q22 |
 | Generator (one adapter) | Hosted VLM API; open-weights VLM (Qwen2.5-VL, InternVL class); template | Provider terms; per variant | Slice M4: deterministic template with `[V#]`/`[T#]` citations and a citation verifier (D-023); model adapter M8 (D-Q3) |
 | Claim-support verifier | NLI cross-encoder (DeBERTa class) or LLM judge | MIT; provider terms | M8 |
 | Configuration | pydantic-settings (runtime); YAML experiment configs from M4 | MIT | Decided M3 (D-021) |

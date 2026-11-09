@@ -33,7 +33,8 @@ class ImageEvidence:
 
 @dataclass(frozen=True, slots=True)
 class TextEvidence:
-    """One corpus chunk with provenance. ``position`` is the chunk's order inside its document."""
+    """One corpus chunk with provenance. ``position`` is the chunk's order inside its document, ``section``
+    its heading path and ``scope`` how its source relates to the landmark (landmark, site or mention)."""
 
     chunk_id: str
     doc_id: str
@@ -45,12 +46,18 @@ class TextEvidence:
     lang: str
     score: float
     position: int
+    section: str = ""
+    scope: str = "landmark"
+    support: float | None = None
+    """Share of the question's content tokens the passage contains (``None`` for overview passages)."""
 
     def __post_init__(self) -> None:
         if not self.text.strip():
             raise DomainError(f"text evidence {self.chunk_id} is empty")
         if not self.attribution_text:
             raise DomainError(f"text evidence {self.chunk_id} requires attribution text")
+        if self.support is not None and not 0.0 <= self.support <= 1.0:
+            raise DomainError(f"support of {self.chunk_id} must lie in [0, 1], got {self.support}")
 
 
 @dataclass(frozen=True, slots=True)

@@ -112,3 +112,26 @@ def test_unavailable_pipeline_returns_503(registry: LandmarkRegistry) -> None:
     assert client.get("/v1/version").status_code == 503
     response = client.post("/v1/ask", files={"image": ("q.jpg", fakes.distractor_jpeg(1), "image/jpeg")})
     assert response.status_code == 503
+
+
+def test_ask_text_evidence_carries_section_scope_and_support_and_rejects_over_long_questions(
+    client: TestClient,
+) -> None:
+    payload = fakes.landmark_jpeg("lm_great_sphinx", 11)
+    response = client.post(
+        "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": "About the sphinx?"}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    for item in body["text_evidence"]:
+        assert {"section", "scope", "support"} <= set(item)
+        assert item["scope"] == "landmark" and 0.0 <= item["support"] <= 1.0
+    assert body["versions"]["text_retriever"] is None  # the synthetic pipeline has no configured retriever
+    too_long = client.post(
+        "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": "x" * 501}
+    )
+    assert too_long.status_code == 422 and "exceeds" in too_long.json()["detail"]
+    control = client.post(
+        "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": "sphinx\u200b?"}
+    )
+    assert control.status_code == 200

@@ -1,0 +1,884 @@
+[
+ {
+  "landmark_id": "lm_khufu_pyramid",
+  "text": "Great Pyramid of Giza (Pyramid of Khufu)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khufu_pyramid",
+  "text": "الهرم الأكبر (هرم خوفو)",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khufu_pyramid",
+  "text": "Pyramid of Cheops",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khufu_pyramid",
+  "text": "Great Pyramid",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khafre_pyramid",
+  "text": "Pyramid of Khafre",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khafre_pyramid",
+  "text": "هرم خفرع",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khafre_pyramid",
+  "text": "Pyramid of Chephren",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khafre_pyramid",
+  "text": "Pyramid of Khafra",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_menkaure_pyramid",
+  "text": "Pyramid of Menkaure",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_menkaure_pyramid",
+  "text": "هرم منقرع",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_menkaure_pyramid",
+  "text": "Pyramid of Mykerinos",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Great Sphinx of Giza",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "أبو الهول",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Sphinx",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Great Sphinx",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Sphinx of Giza",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Abu al-Hawl",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "Abu el-Hol",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_djoser_step_pyramid",
+  "text": "Step Pyramid of Djoser",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_djoser_step_pyramid",
+  "text": "هرم زوسر المدرج",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_djoser_step_pyramid",
+  "text": "Pyramid of Djoser",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_djoser_step_pyramid",
+  "text": "Step Pyramid",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bent_pyramid",
+  "text": "Bent Pyramid",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bent_pyramid",
+  "text": "الهرم المنحني",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bent_pyramid",
+  "text": "Bent Pyramid of Sneferu",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_red_pyramid",
+  "text": "Red Pyramid",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_red_pyramid",
+  "text": "الهرم الأحمر",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_red_pyramid",
+  "text": "North Pyramid of Dahshur",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_karnak_temple",
+  "text": "Karnak Temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_karnak_temple",
+  "text": "معبد الكرنك",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_karnak_temple",
+  "text": "Karnak Temple Complex",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_karnak_temple",
+  "text": "Precinct of Amun-Re",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_luxor_temple",
+  "text": "Luxor Temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_luxor_temple",
+  "text": "معبد الأقصر",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Mortuary Temple of Hatshepsut",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "معبد حتشبسوت",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Deir el-Bahari temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Djeser-Djeseru",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Temple of Hatshepsut",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Hatshepsut Temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Hatshepsut's temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Deir el-Bahri temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "Temple of Deir el-Bahari",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_colossi_of_memnon",
+  "text": "Colossi of Memnon",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_colossi_of_memnon",
+  "text": "تمثالا ممنون",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_medinet_habu",
+  "text": "Medinet Habu (Mortuary Temple of Ramesses III)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_medinet_habu",
+  "text": "مدينة هابو",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_medinet_habu",
+  "text": "Temple of Ramesses III",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_ramesseum",
+  "text": "Ramesseum",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_ramesseum",
+  "text": "الرامسيوم",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_ramesseum",
+  "text": "Mortuary Temple of Ramesses II",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_edfu_temple",
+  "text": "Temple of Edfu",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_edfu_temple",
+  "text": "معبد إدفو",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_edfu_temple",
+  "text": "Temple of Horus at Edfu",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_kom_ombo_temple",
+  "text": "Temple of Kom Ombo",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_kom_ombo_temple",
+  "text": "معبد كوم أمبو",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_dendera_temple",
+  "text": "Temple of Hathor at Dendera",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_dendera_temple",
+  "text": "معبد دندرة",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_dendera_temple",
+  "text": "Dendera Temple complex",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_philae_isis_temple",
+  "text": "Temple of Isis at Philae",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_philae_isis_temple",
+  "text": "معبد فيلة",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_philae_isis_temple",
+  "text": "Philae Temple",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_philae_isis_temple",
+  "text": "Philae",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_unfinished_obelisk",
+  "text": "Unfinished Obelisk",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_unfinished_obelisk",
+  "text": "المسلة الناقصة",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_unfinished_obelisk",
+  "text": "Unfinished obelisk of Aswan",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Great Temple of Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "معبد أبو سمبل الكبير",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Temple of Ramesses II at Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Great Temple of Ramesses II",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Great Temple of Ramses II",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Temple of Ramses II at Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_nefertari_temple",
+  "text": "Temple of Hathor and Nefertari (Small Temple of Abu Simbel)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_nefertari_temple",
+  "text": "معبد نفرتاري (أبو سمبل الصغير)",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_nefertari_temple",
+  "text": "Little Temple of Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_nefertari_temple",
+  "text": "Small Temple of Abu Simbel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_muhammad_ali_mosque",
+  "text": "Mosque of Muhammad Ali",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_muhammad_ali_mosque",
+  "text": "مسجد محمد علي",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_muhammad_ali_mosque",
+  "text": "Alabaster Mosque",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_muhammad_ali_mosque",
+  "text": "Citadel mosque",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_sultan_hassan_mosque",
+  "text": "Mosque-Madrasa of Sultan Hassan",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_sultan_hassan_mosque",
+  "text": "مسجد السلطان حسن",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_sultan_hassan_mosque",
+  "text": "Sultan Hassan Mosque",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_al_azhar_mosque",
+  "text": "Al-Azhar Mosque",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_al_azhar_mosque",
+  "text": "الجامع الأزهر",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_ibn_tulun_mosque",
+  "text": "Mosque of Ibn Tulun",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_ibn_tulun_mosque",
+  "text": "مسجد أحمد بن طولون",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khan_el_khalili",
+  "text": "Khan el-Khalili",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_khan_el_khalili",
+  "text": "خان الخليلي",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hanging_church",
+  "text": "Hanging Church (Saint Virgin Mary's Coptic Orthodox Church)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hanging_church",
+  "text": "الكنيسة المعلقة",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_hanging_church",
+  "text": "Al-Muallaqa",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_egyptian_museum",
+  "text": "Egyptian Museum (Tahrir)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_egyptian_museum",
+  "text": "المتحف المصري",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_egyptian_museum",
+  "text": "Egyptian Museum of Antiquities",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_egyptian_museum",
+  "text": "Cairo Museum",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_grand_egyptian_museum",
+  "text": "Grand Egyptian Museum",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_grand_egyptian_museum",
+  "text": "المتحف المصري الكبير",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_grand_egyptian_museum",
+  "text": "GEM",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_cairo_tower",
+  "text": "Cairo Tower",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_cairo_tower",
+  "text": "برج القاهرة",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_baron_empain_palace",
+  "text": "Baron Empain Palace",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_baron_empain_palace",
+  "text": "قصر البارون إمبان",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_baron_empain_palace",
+  "text": "Le Palais Hindou",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_baron_empain_palace",
+  "text": "Qasr al-Baron",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Citadel of Qaitbay",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "قلعة قايتباي",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Fort Qaitbey",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Qaitbay Citadel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Citadel of Qaitbey",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Qaitbey Citadel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Fort Qaitbay",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Fort of Qaitbay",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Qait Bey Citadel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "Qa'it Bay Citadel",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bibliotheca_alexandrina",
+  "text": "Bibliotheca Alexandrina",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bibliotheca_alexandrina",
+  "text": "مكتبة الإسكندرية",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_bibliotheca_alexandrina",
+  "text": "Library of Alexandria (modern)",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_pompeys_pillar",
+  "text": "Pompey's Pillar",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_pompeys_pillar",
+  "text": "عمود السواري",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_pompeys_pillar",
+  "text": "Serapeum column",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_montaza_palace",
+  "text": "Montaza Palace",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_montaza_palace",
+  "text": "قصر المنتزه",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_montaza_palace",
+  "text": "Al-Haramlik Palace",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_st_catherine_monastery",
+  "text": "Saint Catherine's Monastery",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_st_catherine_monastery",
+  "text": "دير سانت كاترين",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_st_catherine_monastery",
+  "text": "Monastery of Saint Catherine, Mount Sinai",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_shali_fortress",
+  "text": "Shali Fortress",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_shali_fortress",
+  "text": "قلعة شالي",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_shali_fortress",
+  "text": "Shali, Siwa",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_shali_fortress",
+  "text": "Old Shali",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_white_desert",
+  "text": "White Desert",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_white_desert",
+  "text": "الصحراء البيضاء",
+  "lang": "ar",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_white_desert",
+  "text": "White Desert National Park",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_white_desert",
+  "text": "Sahara el Beyda",
+  "lang": "en",
+  "source": "registry"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Great and Small Temples of Abu Simbel",
+  "lang": "en",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Temples at Abu Simbel",
+  "lang": "en",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "Abu Simbel temples",
+  "lang": "en",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "أبو سمبل",
+  "lang": "ar",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "أبوسمبل",
+  "lang": "ar",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "معبد أبوسمبل",
+  "lang": "ar",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_abu_simbel_great_temple",
+  "text": "معبد أبو سمبل",
+  "lang": "ar",
+  "source": "wikidata:Q134140"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "The Great Sphinx",
+  "lang": "en",
+  "source": "wikidata:Q130958"
+ },
+ {
+  "landmark_id": "lm_great_sphinx",
+  "text": "أبو الهول العظيم في الجيزه",
+  "lang": "ar",
+  "source": "wikidata:Q130958"
+ },
+ {
+  "landmark_id": "lm_hatshepsut_temple",
+  "text": "معبدحتشبسوت",
+  "lang": "ar",
+  "source": "wikidata:Q660692"
+ },
+ {
+  "landmark_id": "lm_qaitbay_citadel",
+  "text": "قلعة قيتباي",
+  "lang": "ar",
+  "source": "wikidata:Q1938065"
+ }
+]

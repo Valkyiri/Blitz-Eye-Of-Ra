@@ -13,6 +13,7 @@ from typing import Final
 
 from eye_of_ra.domain.errors import DomainError, ValidationIssue
 from eye_of_ra.domain.evidence import EvidencePack, TextEvidence
+from eye_of_ra.domain.queries import PARTIAL_SUPPORT
 from eye_of_ra.domain.recognition import Identified, Unknown, UnknownReason
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
@@ -55,9 +56,17 @@ ABSTAIN_MESSAGES: Final = {
 
 
 def compose_answer(
-    pack: EvidencePack, registry: LandmarkRegistry, question: str | None = None, max_passages: int = 3
+    pack: EvidencePack,
+    registry: LandmarkRegistry,
+    question: str | None = None,
+    max_passages: int = 3,
+    min_support: float = PARTIAL_SUPPORT,
 ) -> GroundedAnswer:
-    """Build an answer from the pack alone; abstain on ``Unknown`` or when no reference image supports it."""
+    """Build an answer from the pack alone; abstain on ``Unknown`` or when no reference image supports it.
+
+    With a question, only passages whose ``support`` reaches ``min_support`` are quoted: a passage that was
+    merely returned by search does not count as evidence for the question (Milestone 6 brief §5).
+    """
     if isinstance(pack.decision, Unknown):
         return GroundedAnswer((), (), abstained=True, abstain_reason=ABSTAIN_MESSAGES[pack.decision.reason])
     decision: Identified = pack.decision
@@ -82,7 +91,12 @@ def compose_answer(
     marks = "".join(f"[{label}]" for label in visual_labels)
     sentences.append(f"This photograph shows the {landmark.name_en} ({landmark.name_ar}){where} {marks}.")
 
-    passages = [item for item in pack.text if item.landmark_id == landmark.id][:max_passages]
+    passages = [
+        item
+        for item in pack.text
+        if item.landmark_id == landmark.id
+        and (question is None or item.support is None or item.support >= min_support)
+    ][:max_passages]
     for offset, passage in enumerate(passages, start=1):
         quote = _lead_sentences(passage)
         if not quote:
@@ -91,8 +105,8 @@ def compose_answer(
         index = len(sentences)
         sentences.append(f"{quote} [{label}]")
         citations.append(Citation(label, passage.chunk_id, index))
-    if question and not passages:
-        pass  # coverage flag no_passage_for_question travels in the pack; nothing uncited is added here
+    # With a question and no supporting passage, the answer stays identification-only: the pack's coverage
+    # flags (no_passage_for_question, low_support) say why, and nothing uncited is added here.
     return GroundedAnswer(tuple(sentences), tuple(citations), abstained=False)
 
 

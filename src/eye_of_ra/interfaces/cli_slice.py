@@ -15,7 +15,7 @@ from typing import Any
 
 from eye_of_ra.adapters.commons_client import CommonsClient
 from eye_of_ra.adapters.contact_sheets import write_contact_sheets
-from eye_of_ra.adapters.corpus import WikipediaClient, write_corpus
+from eye_of_ra.adapters.corpus import CatalogueFetcher, CorpusError, load_source_catalogue, write_corpus
 from eye_of_ra.adapters.image_store import ImageInputError
 from eye_of_ra.adapters.manifest_io import read_manifest_lines, read_manifest_records, write_manifest
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
@@ -31,7 +31,7 @@ from eye_of_ra.application.assign_splits import (
     assign_splits,
     frozen_assignment,
 )
-from eye_of_ra.application.build_corpus import build_corpus
+from eye_of_ra.application.build_corpus import build_corpus, corpus_metadata, sources_for_slice
 from eye_of_ra.application.build_gallery import build_gallery
 from eye_of_ra.application.calibrate import calibrate_policy
 from eye_of_ra.application.collect_slice import collect_slice
@@ -40,6 +40,7 @@ from eye_of_ra.application.normalize_urls import normalize_manifest_urls
 from eye_of_ra.application.review import apply_review, parse_review
 from eye_of_ra.application.validate_manifest import validate_manifest
 from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import RecordStage
@@ -104,7 +105,12 @@ def register(commands: Any, settings: Settings) -> None:
         cmd_normalize_urls,
     )
     add("build-gallery", "embed gallery images and write the index", cmd_build_gallery)
-    add("build-corpus", "fetch and chunk the slice text corpus", cmd_build_corpus)
+    corpus = add(
+        "build-corpus", "fetch and chunk the slice text corpus from its source catalogue", cmd_build_corpus
+    )
+    corpus.add_argument(
+        "--sources", type=Path, default=settings.corpus_sources_path, help="source catalogue JSON"
+    )
     calibrate_cmd = add("calibrate", "fit abstention thresholds on the calib split", cmd_calibrate)
     calibrate_cmd.add_argument(
         "--recognizer",
@@ -273,14 +279,30 @@ def cmd_build_gallery(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_build_corpus(args: argparse.Namespace, settings: Settings) -> int:
-    spec, paths, _registry = _context(args, settings)
-    chunks, documents = build_corpus(spec, WikipediaClient(settings.commons_user_agent))
-    write_corpus(paths.corpus_dir, chunks, documents, spec.slice_id)
-    for document in documents:
-        count = sum(1 for chunk in chunks if chunk.doc_id == document.doc_id)
-        print(f"{document.title} rev {document.revision_id}: {count} chunks")
-    print(f"{len(chunks)} chunks written to {paths.corpus_dir}")
-    return EXIT_OK
+    spec, paths, registry = _context(args, settings)
+    try:
+        catalogue = load_source_catalogue(args.sources)
+    except CorpusError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    sources = sources_for_slice(spec, catalogue)
+    build = build_corpus(
+        spec.slice_id,
+        sources,
+        CatalogueFetcher(settings.commons_user_agent),
+        AliasTable.from_registry(registry),
+    )
+    write_corpus(paths.corpus_dir, build.chunks, corpus_metadata(build), build.aliases)
+    for status in build.statuses:
+        detail = (
+            f"rev {status.revision_id}: {status.chunks} chunks" if status.status == "ok" else status.error
+        )
+        print(f"[{status.status}] {status.source.key} ({status.source.scope.value}) {detail}")
+    print(
+        f"{len(build.chunks)} chunks ({len(build.duplicates)} duplicates removed, {len(build.conflicts)} "
+        f"conflicts recorded, {len(build.aliases.aliases)} aliases) written to {paths.corpus_dir}"
+    )
+    return EXIT_OK if not build.unavailable else EXIT_FAILED
 
 
 def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from eye_of_ra.adapters.bm25 import Bm25Retriever, tokenize
 from eye_of_ra.adapters.corpus import read_corpus, write_corpus
+from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.corpus import SourceDocument, chunk_document
 from tests import fakes
 
@@ -66,8 +67,9 @@ def test_tokenizer_drops_stopwords_and_punctuation() -> None:
 def test_corpus_round_trip(tmp_path: Path) -> None:
     document = _document("Body text for the synthetic temple. " * 5)
     chunks = chunk_document(document, "lm_x")
-    write_corpus(tmp_path, chunks, [document], "slice-test")
+    meta = {"slice_id": "slice-test", "licenses": {"CC-BY-SA-4.0": {"chunks": len(chunks)}}, "documents": []}
+    write_corpus(tmp_path, chunks, meta, AliasTable([]))
     loaded = read_corpus(tmp_path)
     assert loaded == chunks
-    meta = (tmp_path / "corpus.json").read_text(encoding="utf-8")
-    assert "CC-BY-SA-4.0" in meta and "slice-test" in meta
+    written = (tmp_path / "corpus.json").read_text(encoding="utf-8")
+    assert "CC-BY-SA-4.0" in written and "slice-test" in written

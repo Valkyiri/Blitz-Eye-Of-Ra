@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Protocol
 
-from eye_of_ra.domain.corpus import SourceDocument
+from eye_of_ra.domain.corpus import SourceDocument, SourceSpec
 from eye_of_ra.domain.evidence import TextEvidence
 from eye_of_ra.domain.images import DecodedImage, StoredImage
 from eye_of_ra.domain.recognition import GalleryHit
@@ -81,7 +81,9 @@ class ImageSink(Protocol):
     def exists(self, image_id: str) -> bool: ...
 
 
-class DocumentSource(Protocol):
-    """Fetches one provenanced source document by title."""
+class DocumentFetcher(Protocol):
+    """Fetches one provenanced source document described by a ``SourceSpec``. Raises
+    ``SourceUnavailableError`` when the source cannot be read and ``SourceIneligibleError`` when its declared
+    license is not admissible; it never returns substitute text."""
 
-    def fetch_document(self, title: str) -> SourceDocument: ...
+    def fetch(self, source: SourceSpec) -> SourceDocument: ...

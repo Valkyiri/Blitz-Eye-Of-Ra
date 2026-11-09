@@ -9,22 +9,26 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from eye_of_ra.adapters.bm25 import Bm25Retriever
-from eye_of_ra.adapters.corpus import read_corpus
+from eye_of_ra.adapters.corpus import read_aliases, read_conflicts, read_corpus, read_corpus_metadata
 from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
 from eye_of_ra.adapters.recognizers import make_recognizer
 from eye_of_ra.adapters.registry_loader import load_registry
+from eye_of_ra.adapters.retrievers import make_text_retriever
 from eye_of_ra.adapters.slice_loader import load_slice_spec
 from eye_of_ra.application.build_gallery import gallery_records
 from eye_of_ra.application.pipeline import GalleryProvenance, SlicePipeline
 from eye_of_ra.config.settings import Settings
-from eye_of_ra.domain.ports import Recognizer
+from eye_of_ra.domain.aliases import AliasTable
+from eye_of_ra.domain.claims import Conflict
+from eye_of_ra.domain.corpus import CorpusChunk
+from eye_of_ra.domain.ports import Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.domain.slice import SliceSpec
+from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
 CALIBRATION_FILE = "calibration.json"
 
@@ -120,6 +124,26 @@ class PipelineUnavailableError(RuntimeError):
     """Slice artifacts (manifest, gallery index, corpus or calibration) are missing; run the build steps."""
 
 
+@dataclass(frozen=True, slots=True)
+class TextEvidenceStack:
+    """Everything the pipeline needs from one corpus directory."""
+
+    chunks: tuple[CorpusChunk, ...]
+    retriever: TextRetriever
+    aliases: AliasTable
+    conflicts: tuple[Conflict, ...]
+
+
+def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkRegistry) -> TextEvidenceStack:
+    """Validated chunks, the configured retriever variant, the alias table (built aliases or registry only)
+    and recorded conflicts. Any corpus defect raises ``CorpusError`` (fail closed)."""
+    chunks = read_corpus(corpus_dir)
+    aliases = read_aliases(corpus_dir) or AliasTable.from_registry(registry)
+    conflicts = tuple(read_conflicts(read_corpus_metadata(corpus_dir)))
+    retriever = make_text_retriever(settings.text_retriever, chunks, aliases)
+    return TextEvidenceStack(tuple(chunks), retriever, aliases, conflicts)
+
+
 def build_pipeline(settings: Settings) -> SlicePipeline:
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to first use
 
@@ -143,15 +167,19 @@ def build_pipeline(settings: Settings) -> SlicePipeline:
             f"calibration was fitted with encoder {configured}; settings select "
             f"timm:{encoder_name}@{image_size}"
         )
+    text = load_text_evidence(settings, paths.corpus_dir, registry)
     return SlicePipeline(
         registry=registry,
         encoder=TimmEncoder(encoder_name, image_size),
         index=index,
-        retriever=Bm25Retriever(read_corpus(paths.corpus_dir)),
+        retriever=text.retriever,
         policy=loaded.policy,
         provenance=provenance_from_records(records),
         recognizer=fitted_recognizer(loaded.recognizer_name, index) if loaded.recognizer_name else None,
-        policy_metadata=loaded.metadata,
+        policy_metadata={**loaded.metadata, "text_retriever": settings.text_retriever},
+        aliases=text.aliases,
+        conflicts=text.conflicts,
+        max_question_chars=settings.max_question_chars,
     )
 
 

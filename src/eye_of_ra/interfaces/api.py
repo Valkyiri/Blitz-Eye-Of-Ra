@@ -17,6 +17,7 @@ from eye_of_ra import __version__
 from eye_of_ra.adapters.image_store import ImageInputError, PillowDecoder
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
 from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder
@@ -57,6 +58,9 @@ class TextEvidenceOut(BaseModel):
     attribution_text: str
     lang: str
     score: float
+    section: str | None = None
+    scope: str | None = None
+    support: float | None = None
 
 
 class CitationOut(BaseModel):
@@ -88,6 +92,7 @@ class VersionsOut(BaseModel):
     split_version: str | None = None
     manifest_sha256: str | None = None
     calibrated_at: str | None = None
+    text_retriever: str | None = None
 
 
 class IdentifyResponse(BaseModel):
@@ -143,7 +148,10 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
         started = time.perf_counter()
         decoded = await _read_image(image, decoder, settings)
         active = pipeline()
-        result = active.answer(decoded, question)
+        try:
+            result = active.answer(decoded, question)
+        except DomainError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
         return _ask_response(result, active, (time.perf_counter() - started) * 1000)
 
     return app
@@ -181,6 +189,7 @@ def _versions(active: SlicePipeline) -> VersionsOut:
         split_version=meta.get("dataset_split_version"),
         manifest_sha256=meta.get("dataset_manifest_sha256"),
         calibrated_at=meta.get("calibrated_at"),
+        text_retriever=meta.get("text_retriever"),
     )
 
 
@@ -232,6 +241,9 @@ def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: flo
                 attribution_text=item.attribution_text,
                 lang=item.lang,
                 score=item.score,
+                section=item.section or None,
+                scope=item.scope,
+                support=item.support,
             )
             for item in result.pack.text
         ],

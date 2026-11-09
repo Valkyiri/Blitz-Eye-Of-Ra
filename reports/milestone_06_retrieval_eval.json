@@ -1,0 +1,7621 @@
+{
+ "generated_at": "2026-11-09T21:16:47Z",
+ "package_version": "0.4.0.dev0",
+ "git_commit": "d6ceec1ae2a78c9567013f41c974add4005c6dd1",
+ "slice_id": "slice-0.2.0",
+ "corpus": {
+  "slice_id": "slice-0.2.0",
+  "built_at": "2026-11-09T20:51:51Z",
+  "chunk_count": 205,
+  "chunks_sha256": "bcc7e2209b122e1290654ef920edd8a4b46069d7474afd56a6fb7e7e56e74525",
+  "documents": [
+   {
+    "doc_id": "wikidata:Q134140@2566065082",
+    "revision_id": 2566065082,
+    "license": "CC0-1.0"
+   },
+   {
+    "doc_id": "wiki:Abu Simbel@1383453582",
+    "revision_id": 1383453582,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:International Campaign to Save the Monuments of Nubia@1377298310",
+    "revision_id": 1377298310,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Ramesses II@1384515902",
+    "revision_id": 1384515902,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikivoyage:Abu Simbel@5424427",
+    "revision_id": 5424427,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikidata:Q130958@2563567121",
+    "revision_id": 2563567121,
+    "license": "CC0-1.0"
+   },
+   {
+    "doc_id": "wiki:Great Sphinx of Giza@1383390047",
+    "revision_id": 1383390047,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Dream Stele@1375939109",
+    "revision_id": 1375939109,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Giza pyramid complex@1378290137",
+    "revision_id": 1378290137,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikivoyage:Cairo/Giza@5396337",
+    "revision_id": 5396337,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikidata:Q660692@2550115718",
+    "revision_id": 2550115718,
+    "license": "CC0-1.0"
+   },
+   {
+    "doc_id": "wiki:Mortuary temple of Hatshepsut@1376924354",
+    "revision_id": 1376924354,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Deir el-Bahari@1375857320",
+    "revision_id": 1375857320,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Hatshepsut@1378704249",
+    "revision_id": 1378704249,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikivoyage:Luxor/West Bank@5409938",
+    "revision_id": 5409938,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikidata:Q1938065@2541791577",
+    "revision_id": 2541791577,
+    "license": "CC0-1.0"
+   },
+   {
+    "doc_id": "wiki:Citadel of Qaitbay@1378664517",
+    "revision_id": 1378664517,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Lighthouse of Alexandria@1379999225",
+    "revision_id": 1379999225,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wiki:Qaitbay@1384654219",
+    "revision_id": 1384654219,
+    "license": "CC-BY-SA-4.0"
+   },
+   {
+    "doc_id": "wikivoyage:Alexandria@5423927",
+    "revision_id": 5423927,
+    "license": "CC-BY-SA-4.0"
+   }
+  ]
+ },
+ "question_set": {
+  "path": "data\\corpus\\eval\\questions-0.1.0.json",
+  "sha256": "c6e760d05ca286afd311bb934147fcd162503269bf130a6ea9b449066aa28145",
+  "header": {
+   "version": "questions-0.1.0",
+   "created": "2026-11-09",
+   "corpus": "data/corpus/slice-0.2.0 (built 2026-11-09T20:51:51Z, 205 chunks)",
+   "method": "Agent-authored (Claude, Milestone 6) by reading every corpus chunk once and writing questions per coverage dimension BEFORE any retrieval variant was run on them; gold passages are the chunk ids whose text states the answer. No independent human relevance judgement exists for this set (disclosed in reports/milestone_06_text_retrieval.md); 'notes' records traps and expected limitations. Chunk ids are stable per source revision, so a corpus rebuild on new revisions invalidates this file (check-corpus --questions reports missing ids).",
+   "categories": {
+    "identity": "what the monument is",
+    "description": "physical facts: dimensions, layout, dedications",
+    "location": "site, city, region, neighbours",
+    "history": "builder, dates, later events, rediscovery, restoration",
+    "visitor": "access, hours, tickets, practical advice",
+    "alias": "historical names, other-language names, transliteration variants",
+    "ambiguous": "related or visually similar monuments and difficult negatives",
+    "premise": "questions carrying an incorrect premise; the gold passage addresses or contradicts the premise",
+    "conflict": "facts on which the sources disagree or carry different values",
+    "unsupported": "not answerable from the corpus; the expected behaviour is abstention"
+   }
+  },
+  "questions": 90,
+  "answerable": 79,
+  "abstain": 11,
+  "by_category": {
+   "alias": 10,
+   "ambiguous": 4,
+   "conflict": 3,
+   "description": 6,
+   "history": 33,
+   "identity": 4,
+   "location": 4,
+   "premise": 4,
+   "unsupported": 11,
+   "visitor": 11
+  }
+ },
+ "k": 5,
+ "retrievers": [
+  "bm25",
+  "bm25_norm",
+  "bm25_scoped",
+  "bm25_alias",
+  "char_ngram",
+  "hybrid"
+ ],
+ "modes": [
+  "oracle",
+  "detected",
+  "unfiltered",
+  "predicted"
+ ],
+ "predicted_condition": {
+  "split": "val",
+  "images": 63,
+  "identified_correct": 58,
+  "identified_wrong": 0,
+  "unknown": 5,
+  "per_landmark": {
+   "lm_great_sphinx": 18,
+   "lm_hatshepsut_temple": 16,
+   "lm_abu_simbel_great_temple": 14,
+   "lm_qaitbay_citadel": 15
+  }
+ },
+ "results": [
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.7975,
+    "ci95": [
+     0.7089,
+     0.8734
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.443,
+    "ci95": [
+     0.3291,
+     0.5443
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6612,
+   "mrr": {
+    "mean": 0.5878,
+    "ci95": [
+     0.4977,
+     0.6724
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5595,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 4,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 1,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.514,
+    "p95": 0.963,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.6,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.8182,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 428,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 6,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 13,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 23,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 30,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-01",
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-14",
+    "abu-24",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-22",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "qai-14",
+    "sph-03",
+    "sph-11"
+   ]
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.7848,
+    "ci95": [
+     0.6835,
+     0.8734
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.4304,
+    "ci95": [
+     0.3291,
+     0.5443
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6454,
+   "mrr": {
+    "mean": 0.5757,
+    "ci95": [
+     0.4825,
+     0.6586
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5461,
+   "contamination_rate": 0.0481,
+   "false_abstentions": {
+    "count": 4,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 1,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.563,
+    "p95": 1.424,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.6,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7879,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.6818,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 430,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 6,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 13,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 23,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 30,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-01",
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-13",
+    "abu-14",
+    "abu-24",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-22",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "qai-14",
+    "sph-03",
+    "sph-11"
+   ]
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.7848,
+    "ci95": [
+     0.6835,
+     0.8734
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.4304,
+    "ci95": [
+     0.3291,
+     0.5443
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6327,
+   "mrr": {
+    "mean": 0.5747,
+    "ci95": [
+     0.4819,
+     0.658
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5392,
+   "contamination_rate": 0.0911,
+   "false_abstentions": {
+    "count": 4,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 1,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.242,
+    "p95": 1.532,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.6,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7879,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.6818,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 430,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 6,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 13,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 23,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 30,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-01",
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-13",
+    "abu-14",
+    "abu-24",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-22",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "qai-14",
+    "sph-03",
+    "sph-11"
+   ]
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.7411,
+    "ci95": [
+     0.7161,
+     0.7645
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.4137,
+    "ci95": [
+     0.3847,
+     0.4427
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.6197,
+   "mrr": {
+    "mean": 0.5474,
+    "ci95": [
+     0.5224,
+     0.5708
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.5233,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 153,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 0.343,
+    "p95": 0.589,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.5535,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.751,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.845,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.7,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.6741,
+     "n": 270
+    }
+   },
+   "method": "bm25",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 5981,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 153,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 153,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 179,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 27,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 281,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 54,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 427,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 68,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 535,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-01#0",
+    "abu-01#1",
+    "abu-01#10",
+    "abu-01#11",
+    "abu-01#12",
+    "abu-01#13",
+    "abu-01#2",
+    "abu-01#3",
+    "abu-01#4",
+    "abu-01#5",
+    "abu-01#6",
+    "abu-01#7",
+    "abu-01#8",
+    "abu-01#9",
+    "abu-03#0",
+    "abu-03#1",
+    "abu-03#10",
+    "abu-03#11",
+    "abu-03#12",
+    "abu-03#13",
+    "abu-03#2",
+    "abu-03#3",
+    "abu-03#4",
+    "abu-03#5",
+    "abu-03#6",
+    "abu-03#7",
+    "abu-03#8",
+    "abu-03#9",
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-14#0",
+    "abu-14#1",
+    "abu-14#10",
+    "abu-14#11",
+    "abu-14#12",
+    "abu-14#13",
+    "abu-14#2",
+    "abu-14#3",
+    "abu-14#4",
+    "abu-14#5",
+    "abu-14#6",
+    "abu-14#7",
+    "abu-14#8",
+    "abu-14#9",
+    "abu-24#0",
+    "abu-24#1",
+    "abu-24#10",
+    "abu-24#11",
+    "abu-24#12",
+    "abu-24#13",
+    "abu-24#2",
+    "abu-24#3",
+    "abu-24#4",
+    "abu-24#5",
+    "abu-24#6",
+    "abu-24#7",
+    "abu-24#8",
+    "abu-24#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#0",
+    "hat-03#1",
+    "hat-03#10",
+    "hat-03#11",
+    "hat-03#12",
+    "hat-03#13",
+    "hat-03#14",
+    "hat-03#15",
+    "hat-03#2",
+    "hat-03#3",
+    "hat-03#4",
+    "hat-03#5",
+    "hat-03#6",
+    "hat-03#7",
+    "hat-03#8",
+    "hat-03#9",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#15",
+    "hat-17#5",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#15",
+    "hat-19#5",
+    "hat-22#0",
+    "hat-22#1",
+    "hat-22#10",
+    "hat-22#11",
+    "hat-22#12",
+    "hat-22#13",
+    "hat-22#14",
+    "hat-22#15",
+    "hat-22#2",
+    "hat-22#3",
+    "hat-22#4",
+    "hat-22#5",
+    "hat-22#6",
+    "hat-22#7",
+    "hat-22#8",
+    "hat-22#9",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#7",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#1",
+    "qai-14#10",
+    "qai-14#11",
+    "qai-14#12",
+    "qai-14#13",
+    "qai-14#14",
+    "qai-14#2",
+    "qai-14#3",
+    "qai-14#4",
+    "qai-14#5",
+    "qai-14#6",
+    "qai-14#7",
+    "qai-14#8",
+    "qai-14#9",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#3",
+    "sph-02#3",
+    "sph-03#0",
+    "sph-03#1",
+    "sph-03#10",
+    "sph-03#11",
+    "sph-03#12",
+    "sph-03#13",
+    "sph-03#14",
+    "sph-03#15",
+    "sph-03#16",
+    "sph-03#17",
+    "sph-03#2",
+    "sph-03#3",
+    "sph-03#4",
+    "sph-03#5",
+    "sph-03#6",
+    "sph-03#7",
+    "sph-03#8",
+    "sph-03#9",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#0",
+    "sph-11#1",
+    "sph-11#10",
+    "sph-11#11",
+    "sph-11#12",
+    "sph-11#13",
+    "sph-11#14",
+    "sph-11#15",
+    "sph-11#16",
+    "sph-11#17",
+    "sph-11#2",
+    "sph-11#3",
+    "sph-11#4",
+    "sph-11#5",
+    "sph-11#6",
+    "sph-11#7",
+    "sph-11#8",
+    "sph-11#9",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ]
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8354,
+    "ci95": [
+     0.7595,
+     0.9114
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6865,
+   "mrr": {
+    "mean": 0.631,
+    "ci95": [
+     0.5492,
+     0.7116
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5925,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.355,
+    "p95": 0.633,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7879,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7727,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.8333,
+     "n": 18
+    }
+   },
+   "method": "bm25_norm",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 432,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-13",
+    "abu-14",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 2,
+    "recall@5_ties": 72,
+    "recall@5_difference": {
+     "mean": 0.038,
+     "ci95": [
+      -0.0253,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0432,
+     "ci95": [
+      0.0017,
+      0.0916
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8101,
+    "ci95": [
+     0.7215,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.677,
+   "mrr": {
+    "mean": 0.6232,
+    "ci95": [
+     0.5392,
+     0.7065
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5857,
+   "contamination_rate": 0.0405,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.552,
+    "p95": 1.754,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_norm",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 432,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "abu-14",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 3,
+    "recall@5_ties": 71,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.0506,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0475,
+     "ci95": [
+      0.0036,
+      0.0989
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8101,
+    "ci95": [
+     0.7215,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.677,
+   "mrr": {
+    "mean": 0.6232,
+    "ci95": [
+     0.5392,
+     0.7065
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5857,
+   "contamination_rate": 0.0937,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.377,
+    "p95": 2.075,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_norm",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 436,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "abu-14",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 3,
+    "recall@5_ties": 71,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.0506,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0485,
+     "ci95": [
+      0.0042,
+      0.1002
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.7766,
+    "ci95": [
+     0.7508,
+     0.7984
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.4468,
+    "ci95": [
+     0.4185,
+     0.475
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.6438,
+   "mrr": {
+    "mean": 0.5867,
+    "ci95": [
+     0.5628,
+     0.6083
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.5535,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 109,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 0.334,
+    "p95": 0.56,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.8302,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.7237,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7727,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.7,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7222,
+     "n": 270
+    }
+   },
+   "method": "bm25_norm",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 6039,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 135,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 251,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 37,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 410,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 68,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 518,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03#0",
+    "abu-03#1",
+    "abu-03#10",
+    "abu-03#11",
+    "abu-03#12",
+    "abu-03#13",
+    "abu-03#2",
+    "abu-03#3",
+    "abu-03#4",
+    "abu-03#5",
+    "abu-03#6",
+    "abu-03#7",
+    "abu-03#8",
+    "abu-03#9",
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-13#0",
+    "abu-13#1",
+    "abu-13#10",
+    "abu-13#11",
+    "abu-13#12",
+    "abu-13#13",
+    "abu-13#2",
+    "abu-13#3",
+    "abu-13#4",
+    "abu-13#5",
+    "abu-13#6",
+    "abu-13#7",
+    "abu-13#8",
+    "abu-13#9",
+    "abu-14#0",
+    "abu-14#1",
+    "abu-14#10",
+    "abu-14#11",
+    "abu-14#12",
+    "abu-14#13",
+    "abu-14#2",
+    "abu-14#3",
+    "abu-14#4",
+    "abu-14#5",
+    "abu-14#6",
+    "abu-14#7",
+    "abu-14#8",
+    "abu-14#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#15",
+    "hat-03#5",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#15",
+    "hat-17#5",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#0",
+    "hat-19#1",
+    "hat-19#10",
+    "hat-19#11",
+    "hat-19#12",
+    "hat-19#13",
+    "hat-19#14",
+    "hat-19#15",
+    "hat-19#2",
+    "hat-19#3",
+    "hat-19#4",
+    "hat-19#5",
+    "hat-19#6",
+    "hat-19#7",
+    "hat-19#8",
+    "hat-19#9",
+    "hat-22#0",
+    "hat-22#1",
+    "hat-22#10",
+    "hat-22#11",
+    "hat-22#12",
+    "hat-22#13",
+    "hat-22#14",
+    "hat-22#15",
+    "hat-22#2",
+    "hat-22#3",
+    "hat-22#4",
+    "hat-22#5",
+    "hat-22#6",
+    "hat-22#7",
+    "hat-22#8",
+    "hat-22#9",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#7",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#7",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#3",
+    "sph-02#3",
+    "sph-03#0",
+    "sph-03#1",
+    "sph-03#10",
+    "sph-03#11",
+    "sph-03#12",
+    "sph-03#13",
+    "sph-03#14",
+    "sph-03#15",
+    "sph-03#16",
+    "sph-03#17",
+    "sph-03#2",
+    "sph-03#3",
+    "sph-03#4",
+    "sph-03#5",
+    "sph-03#6",
+    "sph-03#7",
+    "sph-03#8",
+    "sph-03#9",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#3",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 1240,
+    "recall@5_wins": 72,
+    "recall@5_losses": 28,
+    "recall@5_ties": 1140,
+    "recall@5_difference": {
+     "mean": 0.0355,
+     "ci95": [
+      0.0177,
+      0.05
+     ],
+     "n": 1240
+    },
+    "mrr_difference": {
+     "mean": 0.0393,
+     "ci95": [
+      0.0273,
+      0.0518
+     ],
+     "n": 1240
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8228,
+    "ci95": [
+     0.7342,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.519,
+    "ci95": [
+     0.4051,
+     0.6203
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6795,
+   "mrr": {
+    "mean": 0.6479,
+    "ci95": [
+     0.5586,
+     0.7323
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5953,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.531,
+    "p95": 0.887,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7879,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8182,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.8333,
+     "n": 18
+    }
+   },
+   "method": "bm25_scoped",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 432,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-13",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-01",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 3,
+    "recall@5_ties": 71,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.038,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0601,
+     "ci95": [
+      0.0021,
+      0.1213
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.7975,
+    "ci95": [
+     0.6962,
+     0.8861
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.519,
+    "ci95": [
+     0.4051,
+     0.6203
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.67,
+   "mrr": {
+    "mean": 0.639,
+    "ci95": [
+     0.5458,
+     0.7234
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5908,
+   "contamination_rate": 0.0405,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.784,
+    "p95": 2.001,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7727,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_scoped",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 432,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-01",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 4,
+    "recall@5_ties": 70,
+    "recall@5_difference": {
+     "mean": 0.0127,
+     "ci95": [
+      -0.0633,
+      0.0886
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0633,
+     "ci95": [
+      0.0059,
+      0.1278
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8101,
+    "ci95": [
+     0.7215,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.677,
+   "mrr": {
+    "mean": 0.6232,
+    "ci95": [
+     0.5392,
+     0.7065
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5857,
+   "contamination_rate": 0.0937,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 2.046,
+    "p95": 3.218,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_scoped",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 436,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "abu-14",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 3,
+    "recall@5_ties": 71,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.0506,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0485,
+     "ci95": [
+      0.0042,
+      0.1002
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.7629,
+    "ci95": [
+     0.7371,
+     0.7847
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.479,
+    "ci95": [
+     0.4508,
+     0.5073
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.6337,
+   "mrr": {
+    "mean": 0.6005,
+    "ci95": [
+     0.5763,
+     0.6225
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.5539,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 109,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 0.513,
+    "p95": 0.88,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.8302,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.7237,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.6508,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8182,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.845,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.6562,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7222,
+     "n": 270
+    }
+   },
+   "method": "bm25_scoped",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 6039,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 135,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 251,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 37,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 410,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 68,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 518,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03#0",
+    "abu-03#1",
+    "abu-03#10",
+    "abu-03#11",
+    "abu-03#12",
+    "abu-03#13",
+    "abu-03#2",
+    "abu-03#3",
+    "abu-03#4",
+    "abu-03#5",
+    "abu-03#6",
+    "abu-03#7",
+    "abu-03#8",
+    "abu-03#9",
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-13#0",
+    "abu-13#1",
+    "abu-13#10",
+    "abu-13#11",
+    "abu-13#12",
+    "abu-13#13",
+    "abu-13#2",
+    "abu-13#3",
+    "abu-13#4",
+    "abu-13#5",
+    "abu-13#6",
+    "abu-13#7",
+    "abu-13#8",
+    "abu-13#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#0",
+    "hat-03#1",
+    "hat-03#10",
+    "hat-03#11",
+    "hat-03#12",
+    "hat-03#13",
+    "hat-03#14",
+    "hat-03#15",
+    "hat-03#2",
+    "hat-03#3",
+    "hat-03#4",
+    "hat-03#5",
+    "hat-03#6",
+    "hat-03#7",
+    "hat-03#8",
+    "hat-03#9",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#15",
+    "hat-17#5",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#0",
+    "hat-19#1",
+    "hat-19#10",
+    "hat-19#11",
+    "hat-19#12",
+    "hat-19#13",
+    "hat-19#14",
+    "hat-19#15",
+    "hat-19#2",
+    "hat-19#3",
+    "hat-19#4",
+    "hat-19#5",
+    "hat-19#6",
+    "hat-19#7",
+    "hat-19#8",
+    "hat-19#9",
+    "hat-22#0",
+    "hat-22#1",
+    "hat-22#10",
+    "hat-22#11",
+    "hat-22#12",
+    "hat-22#13",
+    "hat-22#14",
+    "hat-22#15",
+    "hat-22#2",
+    "hat-22#3",
+    "hat-22#4",
+    "hat-22#5",
+    "hat-22#6",
+    "hat-22#7",
+    "hat-22#8",
+    "hat-22#9",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#7",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#7",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#0",
+    "sph-01#1",
+    "sph-01#10",
+    "sph-01#11",
+    "sph-01#12",
+    "sph-01#13",
+    "sph-01#14",
+    "sph-01#15",
+    "sph-01#16",
+    "sph-01#17",
+    "sph-01#2",
+    "sph-01#3",
+    "sph-01#4",
+    "sph-01#5",
+    "sph-01#6",
+    "sph-01#7",
+    "sph-01#8",
+    "sph-01#9",
+    "sph-02#3",
+    "sph-03#0",
+    "sph-03#1",
+    "sph-03#10",
+    "sph-03#11",
+    "sph-03#12",
+    "sph-03#13",
+    "sph-03#14",
+    "sph-03#15",
+    "sph-03#16",
+    "sph-03#17",
+    "sph-03#2",
+    "sph-03#3",
+    "sph-03#4",
+    "sph-03#5",
+    "sph-03#6",
+    "sph-03#7",
+    "sph-03#8",
+    "sph-03#9",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#3",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 1240,
+    "recall@5_wins": 72,
+    "recall@5_losses": 45,
+    "recall@5_ties": 1123,
+    "recall@5_difference": {
+     "mean": 0.0218,
+     "ci95": [
+      0.004,
+      0.0379
+     ],
+     "n": 1240
+    },
+    "mrr_difference": {
+     "mean": 0.053,
+     "ci95": [
+      0.0381,
+      0.0691
+     ],
+     "n": 1240
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8354,
+    "ci95": [
+     0.7468,
+     0.9114
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.5316,
+    "ci95": [
+     0.4177,
+     0.6329
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6838,
+   "mrr": {
+    "mean": 0.6605,
+    "ci95": [
+     0.5713,
+     0.7435
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.6013,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.527,
+    "p95": 0.887,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 1.0,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7879,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8182,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.8333,
+     "n": 18
+    }
+   },
+   "method": "bm25_alias",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 437,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-13",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-01",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 6,
+    "recall@5_losses": 3,
+    "recall@5_ties": 70,
+    "recall@5_difference": {
+     "mean": 0.038,
+     "ci95": [
+      -0.038,
+      0.1139
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0728,
+     "ci95": [
+      0.0082,
+      0.1371
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8101,
+    "ci95": [
+     0.7089,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.5316,
+    "ci95": [
+     0.4177,
+     0.6329
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6743,
+   "mrr": {
+    "mean": 0.6517,
+    "ci95": [
+     0.5616,
+     0.735
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5968,
+   "contamination_rate": 0.0405,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.806,
+    "p95": 1.937,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 1.0,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7727,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_alias",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 437,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "hat-03",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-01",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 6,
+    "recall@5_losses": 4,
+    "recall@5_ties": 69,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.0506,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0759,
+     "ci95": [
+      0.0124,
+      0.1443
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8101,
+    "ci95": [
+     0.7215,
+     0.8987
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.677,
+   "mrr": {
+    "mean": 0.6232,
+    "ci95": [
+     0.5392,
+     0.7065
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5857,
+   "contamination_rate": 0.1063,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.901,
+    "p95": 2.33,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7273,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.7273,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "bm25_alias",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 441,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 3,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03",
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "abu-14",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 5,
+    "recall@5_losses": 3,
+    "recall@5_ties": 71,
+    "recall@5_difference": {
+     "mean": 0.0253,
+     "ci95": [
+      -0.0506,
+      0.1013
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0485,
+     "ci95": [
+      0.0042,
+      0.1002
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.7742,
+    "ci95": [
+     0.7484,
+     0.796
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.4903,
+    "ci95": [
+     0.4613,
+     0.5194
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.6375,
+   "mrr": {
+    "mean": 0.6117,
+    "ci95": [
+     0.5883,
+     0.634
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.5592,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 109,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 0.512,
+    "p95": 0.921,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9182,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.7237,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.6508,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8182,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.845,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.7,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7222,
+     "n": 270
+    }
+   },
+   "method": "bm25_alias",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 6109,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 135,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 251,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 37,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 410,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 68,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 518,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-03#0",
+    "abu-03#1",
+    "abu-03#10",
+    "abu-03#11",
+    "abu-03#12",
+    "abu-03#13",
+    "abu-03#2",
+    "abu-03#3",
+    "abu-03#4",
+    "abu-03#5",
+    "abu-03#6",
+    "abu-03#7",
+    "abu-03#8",
+    "abu-03#9",
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-13#0",
+    "abu-13#1",
+    "abu-13#10",
+    "abu-13#11",
+    "abu-13#12",
+    "abu-13#13",
+    "abu-13#2",
+    "abu-13#3",
+    "abu-13#4",
+    "abu-13#5",
+    "abu-13#6",
+    "abu-13#7",
+    "abu-13#8",
+    "abu-13#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#0",
+    "hat-03#1",
+    "hat-03#10",
+    "hat-03#11",
+    "hat-03#12",
+    "hat-03#13",
+    "hat-03#14",
+    "hat-03#15",
+    "hat-03#2",
+    "hat-03#3",
+    "hat-03#4",
+    "hat-03#5",
+    "hat-03#6",
+    "hat-03#7",
+    "hat-03#8",
+    "hat-03#9",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#15",
+    "hat-17#5",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#0",
+    "hat-19#1",
+    "hat-19#10",
+    "hat-19#11",
+    "hat-19#12",
+    "hat-19#13",
+    "hat-19#14",
+    "hat-19#15",
+    "hat-19#2",
+    "hat-19#3",
+    "hat-19#4",
+    "hat-19#5",
+    "hat-19#6",
+    "hat-19#7",
+    "hat-19#8",
+    "hat-19#9",
+    "hat-22#15",
+    "hat-22#5",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#7",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#7",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#0",
+    "sph-01#1",
+    "sph-01#10",
+    "sph-01#11",
+    "sph-01#12",
+    "sph-01#13",
+    "sph-01#14",
+    "sph-01#15",
+    "sph-01#16",
+    "sph-01#17",
+    "sph-01#2",
+    "sph-01#3",
+    "sph-01#4",
+    "sph-01#5",
+    "sph-01#6",
+    "sph-01#7",
+    "sph-01#8",
+    "sph-01#9",
+    "sph-02#3",
+    "sph-03#0",
+    "sph-03#1",
+    "sph-03#10",
+    "sph-03#11",
+    "sph-03#12",
+    "sph-03#13",
+    "sph-03#14",
+    "sph-03#15",
+    "sph-03#16",
+    "sph-03#17",
+    "sph-03#2",
+    "sph-03#3",
+    "sph-03#4",
+    "sph-03#5",
+    "sph-03#6",
+    "sph-03#7",
+    "sph-03#8",
+    "sph-03#9",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#3",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 1240,
+    "recall@5_wins": 86,
+    "recall@5_losses": 45,
+    "recall@5_ties": 1109,
+    "recall@5_difference": {
+     "mean": 0.0331,
+     "ci95": [
+      0.0137,
+      0.0508
+     ],
+     "n": 1240
+    },
+    "mrr_difference": {
+     "mean": 0.0643,
+     "ci95": [
+      0.0488,
+      0.081
+     ],
+     "n": 1240
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8481,
+    "ci95": [
+     0.7595,
+     0.9241
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.481,
+    "ci95": [
+     0.3671,
+     0.5949
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6981,
+   "mrr": {
+    "mean": 0.6348,
+    "ci95": [
+     0.5492,
+     0.7167
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5994,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.482,
+    "p95": 0.899,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.8182,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 1.0,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "char_ngram",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 435,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 14,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 24,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 7,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "hat-13",
+    "hat-15",
+    "hat-17",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 8,
+    "recall@5_losses": 4,
+    "recall@5_ties": 67,
+    "recall@5_difference": {
+     "mean": 0.0506,
+     "ci95": [
+      -0.038,
+      0.1392
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.047,
+     "ci95": [
+      -0.0291,
+      0.1255
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8481,
+    "ci95": [
+     0.7595,
+     0.9241
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.4684,
+    "ci95": [
+     0.3671,
+     0.5823
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6918,
+   "mrr": {
+    "mean": 0.6285,
+    "ci95": [
+     0.5454,
+     0.7118
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5932,
+   "contamination_rate": 0.043,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 0.788,
+    "p95": 3.062,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.8182,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 1.0,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "char_ngram",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 435,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 2,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 14,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 24,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 7,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "hat-13",
+    "hat-15",
+    "hat-17",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 9,
+    "recall@5_losses": 4,
+    "recall@5_ties": 66,
+    "recall@5_difference": {
+     "mean": 0.0633,
+     "ci95": [
+      -0.0253,
+      0.1519
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0527,
+     "ci95": [
+      -0.0259,
+      0.1308
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8481,
+    "ci95": [
+     0.7595,
+     0.9241
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.4557,
+    "ci95": [
+     0.3544,
+     0.5696
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6918,
+   "mrr": {
+    "mean": 0.6215,
+    "ci95": [
+     0.5376,
+     0.7023
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.5899,
+   "contamination_rate": 0.1063,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.662,
+    "p95": 2.642,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.8182,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 1.0,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "char_ngram",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 441,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 4,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 14,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 5,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 24,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 7,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "hat-13",
+    "hat-15",
+    "hat-17",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 9,
+    "recall@5_losses": 4,
+    "recall@5_ties": 66,
+    "recall@5_difference": {
+     "mean": 0.0633,
+     "ci95": [
+      -0.0253,
+      0.1519
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0468,
+     "ci95": [
+      -0.0346,
+      0.1259
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.7911,
+    "ci95": [
+     0.7677,
+     0.8121
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.446,
+    "ci95": [
+     0.4194,
+     0.475
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.653,
+   "mrr": {
+    "mean": 0.5903,
+    "ci95": [
+     0.5669,
+     0.6137
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.5588,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 109,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 0.386,
+    "p95": 0.81,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.8302,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.7588,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9444,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.6562,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.6741,
+     "n": 270
+    }
+   },
+   "method": "char_ngram",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 6090,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 148,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 27,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 290,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 67,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 436,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 81,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 518,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-10#0",
+    "abu-10#1",
+    "abu-10#10",
+    "abu-10#11",
+    "abu-10#12",
+    "abu-10#13",
+    "abu-10#2",
+    "abu-10#3",
+    "abu-10#4",
+    "abu-10#5",
+    "abu-10#6",
+    "abu-10#7",
+    "abu-10#8",
+    "abu-10#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#15",
+    "hat-03#5",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#0",
+    "hat-17#1",
+    "hat-17#10",
+    "hat-17#11",
+    "hat-17#12",
+    "hat-17#13",
+    "hat-17#14",
+    "hat-17#15",
+    "hat-17#2",
+    "hat-17#3",
+    "hat-17#4",
+    "hat-17#5",
+    "hat-17#6",
+    "hat-17#7",
+    "hat-17#8",
+    "hat-17#9",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#0",
+    "hat-19#1",
+    "hat-19#10",
+    "hat-19#11",
+    "hat-19#12",
+    "hat-19#13",
+    "hat-19#14",
+    "hat-19#15",
+    "hat-19#2",
+    "hat-19#3",
+    "hat-19#4",
+    "hat-19#5",
+    "hat-19#6",
+    "hat-19#7",
+    "hat-19#8",
+    "hat-19#9",
+    "hat-22#0",
+    "hat-22#1",
+    "hat-22#10",
+    "hat-22#11",
+    "hat-22#12",
+    "hat-22#13",
+    "hat-22#14",
+    "hat-22#15",
+    "hat-22#2",
+    "hat-22#3",
+    "hat-22#4",
+    "hat-22#5",
+    "hat-22#6",
+    "hat-22#7",
+    "hat-22#8",
+    "hat-22#9",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#1",
+    "qai-04#10",
+    "qai-04#11",
+    "qai-04#12",
+    "qai-04#13",
+    "qai-04#14",
+    "qai-04#2",
+    "qai-04#3",
+    "qai-04#4",
+    "qai-04#5",
+    "qai-04#6",
+    "qai-04#7",
+    "qai-04#8",
+    "qai-04#9",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#7",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#3",
+    "sph-02#3",
+    "sph-03#3",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#3",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 1240,
+    "recall@5_wins": 117,
+    "recall@5_losses": 55,
+    "recall@5_ties": 1068,
+    "recall@5_difference": {
+     "mean": 0.05,
+     "ci95": [
+      0.029,
+      0.071
+     ],
+     "n": 1240
+    },
+    "mrr_difference": {
+     "mean": 0.0429,
+     "ci95": [
+      0.0239,
+      0.0617
+     ],
+     "n": 1240
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8608,
+    "ci95": [
+     0.7722,
+     0.9367
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.557,
+    "ci95": [
+     0.4557,
+     0.6709
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.7213,
+   "mrr": {
+    "mean": 0.6781,
+    "ci95": [
+     0.5994,
+     0.7595
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.6282,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.19,
+    "p95": 3.061,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 1.0,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.8182,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.85,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "hybrid",
+   "mode": "oracle",
+   "provenance": {
+    "passages_checked": 440,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "hat-13",
+    "hat-15",
+    "hat-19",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 8,
+    "recall@5_losses": 3,
+    "recall@5_ties": 68,
+    "recall@5_difference": {
+     "mean": 0.0633,
+     "ci95": [
+      -0.0127,
+      0.1519
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0903,
+     "ci95": [
+      0.0238,
+      0.1616
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8354,
+    "ci95": [
+     0.7468,
+     0.9114
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.5316,
+    "ci95": [
+     0.4177,
+     0.6456
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6981,
+   "mrr": {
+    "mean": 0.6603,
+    "ci95": [
+     0.5781,
+     0.7437
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.611,
+   "contamination_rate": 0.043,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 1.602,
+    "p95": 4.783,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 1.0,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 0.6667,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7576,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8182,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.8,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "hybrid",
+   "mode": "detected",
+   "provenance": {
+    "passages_checked": 440,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04",
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "hat-13",
+    "hat-15",
+    "hat-17",
+    "hat-19",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 8,
+    "recall@5_losses": 4,
+    "recall@5_ties": 67,
+    "recall@5_difference": {
+     "mean": 0.0506,
+     "ci95": [
+      -0.038,
+      0.1392
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0846,
+     "ci95": [
+      0.0222,
+      0.1561
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 79,
+   "abstain_questions": 11,
+   "recall@5": {
+    "mean": 0.8354,
+    "ci95": [
+     0.7468,
+     0.9114
+    ],
+    "n": 79
+   },
+   "recall@1": {
+    "mean": 0.5063,
+    "ci95": [
+     0.4051,
+     0.6076
+    ],
+    "n": 79
+   },
+   "gold_coverage@5": 0.6865,
+   "mrr": {
+    "mean": 0.6506,
+    "ci95": [
+     0.5629,
+     0.7297
+    ],
+    "n": 79
+   },
+   "ndcg@5": 0.597,
+   "contamination_rate": 0.1139,
+   "false_abstentions": {
+    "count": 1,
+    "of": 79
+   },
+   "true_abstentions": {
+    "count": 0,
+    "of": 11
+   },
+   "latency_ms": {
+    "p50": 4.026,
+    "p95": 5.349,
+    "n": 90
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9,
+     "n": 10
+    },
+    "ambiguous": {
+     "recall": 0.75,
+     "n": 4
+    },
+    "conflict": {
+     "recall": 1.0,
+     "n": 3
+    },
+    "description": {
+     "recall": 1.0,
+     "n": 6
+    },
+    "history": {
+     "recall": 0.7576,
+     "n": 33
+    },
+    "identity": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "location": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "premise": {
+     "recall": 1.0,
+     "n": 4
+    },
+    "visitor": {
+     "recall": 0.7273,
+     "n": 11
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 22
+    },
+    "lm_great_sphinx": {
+     "recall": 0.9474,
+     "n": 19
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.75,
+     "n": 20
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.7778,
+     "n": 18
+    }
+   },
+   "method": "hybrid",
+   "mode": "unfiltered",
+   "provenance": {
+    "passages_checked": 446,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22",
+    "abu-23",
+    "gen-01",
+    "gen-02",
+    "gen-03",
+    "hat-20",
+    "hat-21",
+    "qai-18",
+    "qai-19",
+    "sph-20",
+    "sph-21"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 0,
+      "of": 11
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 1,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 3,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 1,
+      "of": 11
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 11,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 4,
+      "of": 11
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 22,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 6,
+      "of": 11
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 29,
+      "of": 79
+     },
+     "true_abstentions": {
+      "count": 8,
+      "of": 11
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-07",
+    "abu-10",
+    "abu-13",
+    "hat-13",
+    "hat-15",
+    "hat-17",
+    "hat-19",
+    "hat-22",
+    "qai-04",
+    "qai-09",
+    "qai-10",
+    "qai-11",
+    "sph-03"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 79,
+    "recall@5_wins": 8,
+    "recall@5_losses": 4,
+    "recall@5_ties": 67,
+    "recall@5_difference": {
+     "mean": 0.0506,
+     "ci95": [
+      -0.038,
+      0.1392
+     ],
+     "n": 79
+    },
+    "mrr_difference": {
+     "mean": 0.0759,
+     "ci95": [
+      0.02,
+      0.1414
+     ],
+     "n": 79
+    }
+   }
+  },
+  {
+   "k": 5,
+   "answerable_questions": 1240,
+   "abstain_questions": 126,
+   "recall@5": {
+    "mean": 0.8,
+    "ci95": [
+     0.7758,
+     0.8218
+    ],
+    "n": 1240
+   },
+   "recall@1": {
+    "mean": 0.5129,
+    "ci95": [
+     0.4863,
+     0.5403
+    ],
+    "n": 1240
+   },
+   "gold_coverage@5": 0.6745,
+   "mrr": {
+    "mean": 0.6283,
+    "ci95": [
+     0.6054,
+     0.6507
+    ],
+    "n": 1240
+   },
+   "ndcg@5": 0.585,
+   "contamination_rate": 0.0,
+   "false_abstentions": {
+    "count": 109,
+    "of": 1240
+   },
+   "true_abstentions": {
+    "count": 10,
+    "of": 126
+   },
+   "latency_ms": {
+    "p50": 1.029,
+    "p95": 1.8,
+    "n": 1366
+   },
+   "recall@5_by_category": {
+    "alias": {
+     "recall": 0.9182,
+     "n": 159
+    },
+    "ambiguous": {
+     "recall": 0.6984,
+     "n": 63
+    },
+    "conflict": {
+     "recall": 0.6383,
+     "n": 47
+    },
+    "description": {
+     "recall": 0.9457,
+     "n": 92
+    },
+    "history": {
+     "recall": 0.7529,
+     "n": 514
+    },
+    "identity": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "location": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "premise": {
+     "recall": 0.9206,
+     "n": 63
+    },
+    "visitor": {
+     "recall": 0.7045,
+     "n": 176
+    }
+   },
+   "recall@5_by_landmark": {
+    "lm_abu_simbel_great_temple": {
+     "recall": 0.8636,
+     "n": 308
+    },
+    "lm_great_sphinx": {
+     "recall": 0.8947,
+     "n": 342
+    },
+    "lm_hatshepsut_temple": {
+     "recall": 0.7438,
+     "n": 320
+    },
+    "lm_qaitbay_citadel": {
+     "recall": 0.6741,
+     "n": 270
+    }
+   },
+   "method": "hybrid",
+   "mode": "predicted",
+   "provenance": {
+    "passages_checked": 6160,
+    "failures": [],
+    "valid_fraction": 1.0
+   },
+   "abstain_question_ids_not_abstained": [
+    "abu-22#0",
+    "abu-22#1",
+    "abu-22#10",
+    "abu-22#11",
+    "abu-22#12",
+    "abu-22#13",
+    "abu-22#2",
+    "abu-22#3",
+    "abu-22#4",
+    "abu-22#5",
+    "abu-22#6",
+    "abu-22#7",
+    "abu-22#8",
+    "abu-22#9",
+    "abu-23#0",
+    "abu-23#1",
+    "abu-23#10",
+    "abu-23#11",
+    "abu-23#12",
+    "abu-23#13",
+    "abu-23#2",
+    "abu-23#3",
+    "abu-23#4",
+    "abu-23#5",
+    "abu-23#6",
+    "abu-23#7",
+    "abu-23#8",
+    "abu-23#9",
+    "hat-20#0",
+    "hat-20#1",
+    "hat-20#10",
+    "hat-20#11",
+    "hat-20#12",
+    "hat-20#13",
+    "hat-20#14",
+    "hat-20#2",
+    "hat-20#3",
+    "hat-20#4",
+    "hat-20#6",
+    "hat-20#7",
+    "hat-20#8",
+    "hat-20#9",
+    "hat-21#0",
+    "hat-21#1",
+    "hat-21#10",
+    "hat-21#11",
+    "hat-21#12",
+    "hat-21#13",
+    "hat-21#14",
+    "hat-21#2",
+    "hat-21#3",
+    "hat-21#4",
+    "hat-21#6",
+    "hat-21#7",
+    "hat-21#8",
+    "hat-21#9",
+    "qai-18#1",
+    "qai-18#10",
+    "qai-18#11",
+    "qai-18#12",
+    "qai-18#13",
+    "qai-18#14",
+    "qai-18#2",
+    "qai-18#3",
+    "qai-18#4",
+    "qai-18#5",
+    "qai-18#6",
+    "qai-18#8",
+    "qai-18#9",
+    "qai-19#1",
+    "qai-19#10",
+    "qai-19#11",
+    "qai-19#12",
+    "qai-19#13",
+    "qai-19#14",
+    "qai-19#2",
+    "qai-19#3",
+    "qai-19#4",
+    "qai-19#5",
+    "qai-19#6",
+    "qai-19#8",
+    "qai-19#9",
+    "sph-20#0",
+    "sph-20#1",
+    "sph-20#10",
+    "sph-20#11",
+    "sph-20#12",
+    "sph-20#13",
+    "sph-20#14",
+    "sph-20#15",
+    "sph-20#16",
+    "sph-20#17",
+    "sph-20#2",
+    "sph-20#4",
+    "sph-20#5",
+    "sph-20#6",
+    "sph-20#7",
+    "sph-20#8",
+    "sph-20#9",
+    "sph-21#0",
+    "sph-21#1",
+    "sph-21#10",
+    "sph-21#11",
+    "sph-21#12",
+    "sph-21#13",
+    "sph-21#14",
+    "sph-21#15",
+    "sph-21#16",
+    "sph-21#17",
+    "sph-21#2",
+    "sph-21#4",
+    "sph-21#5",
+    "sph-21#6",
+    "sph-21#7",
+    "sph-21#8",
+    "sph-21#9"
+   ],
+   "abstention_sweep": {
+    "0.3": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.4": {
+     "false_abstentions": {
+      "count": 109,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.5": {
+     "false_abstentions": {
+      "count": 135,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 10,
+      "of": 126
+     }
+    },
+    "0.6": {
+     "false_abstentions": {
+      "count": 251,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 37,
+      "of": 126
+     }
+    },
+    "0.7": {
+     "false_abstentions": {
+      "count": 410,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 68,
+      "of": 126
+     }
+    },
+    "0.8": {
+     "false_abstentions": {
+      "count": 518,
+      "of": 1240
+     },
+     "true_abstentions": {
+      "count": 95,
+      "of": 126
+     }
+    }
+   },
+   "missed_question_ids": [
+    "abu-04#0",
+    "abu-04#1",
+    "abu-04#10",
+    "abu-04#11",
+    "abu-04#12",
+    "abu-04#13",
+    "abu-04#2",
+    "abu-04#3",
+    "abu-04#4",
+    "abu-04#5",
+    "abu-04#6",
+    "abu-04#7",
+    "abu-04#8",
+    "abu-04#9",
+    "abu-07#0",
+    "abu-07#1",
+    "abu-07#10",
+    "abu-07#11",
+    "abu-07#12",
+    "abu-07#13",
+    "abu-07#2",
+    "abu-07#3",
+    "abu-07#4",
+    "abu-07#5",
+    "abu-07#6",
+    "abu-07#7",
+    "abu-07#8",
+    "abu-07#9",
+    "abu-10#0",
+    "abu-10#1",
+    "abu-10#10",
+    "abu-10#11",
+    "abu-10#12",
+    "abu-10#13",
+    "abu-10#2",
+    "abu-10#3",
+    "abu-10#4",
+    "abu-10#5",
+    "abu-10#6",
+    "abu-10#7",
+    "abu-10#8",
+    "abu-10#9",
+    "hat-01#15",
+    "hat-01#5",
+    "hat-02#15",
+    "hat-02#5",
+    "hat-03#15",
+    "hat-03#5",
+    "hat-04#15",
+    "hat-04#5",
+    "hat-05#15",
+    "hat-05#5",
+    "hat-06#15",
+    "hat-06#5",
+    "hat-07#15",
+    "hat-07#5",
+    "hat-08#15",
+    "hat-08#5",
+    "hat-09#15",
+    "hat-09#5",
+    "hat-10#15",
+    "hat-10#5",
+    "hat-11#15",
+    "hat-11#5",
+    "hat-12#15",
+    "hat-12#5",
+    "hat-13#0",
+    "hat-13#1",
+    "hat-13#10",
+    "hat-13#11",
+    "hat-13#12",
+    "hat-13#13",
+    "hat-13#14",
+    "hat-13#15",
+    "hat-13#2",
+    "hat-13#3",
+    "hat-13#4",
+    "hat-13#5",
+    "hat-13#6",
+    "hat-13#7",
+    "hat-13#8",
+    "hat-13#9",
+    "hat-14#15",
+    "hat-14#5",
+    "hat-15#0",
+    "hat-15#1",
+    "hat-15#10",
+    "hat-15#11",
+    "hat-15#12",
+    "hat-15#13",
+    "hat-15#14",
+    "hat-15#15",
+    "hat-15#2",
+    "hat-15#3",
+    "hat-15#4",
+    "hat-15#5",
+    "hat-15#6",
+    "hat-15#7",
+    "hat-15#8",
+    "hat-15#9",
+    "hat-16#15",
+    "hat-16#5",
+    "hat-17#15",
+    "hat-17#5",
+    "hat-18#15",
+    "hat-18#5",
+    "hat-19#0",
+    "hat-19#1",
+    "hat-19#10",
+    "hat-19#11",
+    "hat-19#12",
+    "hat-19#13",
+    "hat-19#14",
+    "hat-19#15",
+    "hat-19#2",
+    "hat-19#3",
+    "hat-19#4",
+    "hat-19#5",
+    "hat-19#6",
+    "hat-19#7",
+    "hat-19#8",
+    "hat-19#9",
+    "hat-22#15",
+    "hat-22#5",
+    "qai-01#0",
+    "qai-01#7",
+    "qai-02#0",
+    "qai-02#7",
+    "qai-03#0",
+    "qai-03#7",
+    "qai-04#0",
+    "qai-04#1",
+    "qai-04#10",
+    "qai-04#11",
+    "qai-04#12",
+    "qai-04#13",
+    "qai-04#14",
+    "qai-04#2",
+    "qai-04#3",
+    "qai-04#4",
+    "qai-04#5",
+    "qai-04#6",
+    "qai-04#7",
+    "qai-04#8",
+    "qai-04#9",
+    "qai-05#0",
+    "qai-05#7",
+    "qai-06#0",
+    "qai-06#7",
+    "qai-07#0",
+    "qai-07#7",
+    "qai-08#0",
+    "qai-08#7",
+    "qai-09#0",
+    "qai-09#1",
+    "qai-09#10",
+    "qai-09#11",
+    "qai-09#12",
+    "qai-09#13",
+    "qai-09#14",
+    "qai-09#2",
+    "qai-09#3",
+    "qai-09#4",
+    "qai-09#5",
+    "qai-09#6",
+    "qai-09#7",
+    "qai-09#8",
+    "qai-09#9",
+    "qai-10#0",
+    "qai-10#1",
+    "qai-10#10",
+    "qai-10#11",
+    "qai-10#12",
+    "qai-10#13",
+    "qai-10#14",
+    "qai-10#2",
+    "qai-10#3",
+    "qai-10#4",
+    "qai-10#5",
+    "qai-10#6",
+    "qai-10#7",
+    "qai-10#8",
+    "qai-10#9",
+    "qai-11#0",
+    "qai-11#1",
+    "qai-11#10",
+    "qai-11#11",
+    "qai-11#12",
+    "qai-11#13",
+    "qai-11#14",
+    "qai-11#2",
+    "qai-11#3",
+    "qai-11#4",
+    "qai-11#5",
+    "qai-11#6",
+    "qai-11#7",
+    "qai-11#8",
+    "qai-11#9",
+    "qai-12#0",
+    "qai-12#7",
+    "qai-13#0",
+    "qai-13#7",
+    "qai-14#0",
+    "qai-14#7",
+    "qai-15#0",
+    "qai-15#7",
+    "qai-16#0",
+    "qai-16#7",
+    "qai-17#0",
+    "qai-17#7",
+    "qai-20#0",
+    "qai-20#7",
+    "sph-01#3",
+    "sph-02#3",
+    "sph-03#0",
+    "sph-03#1",
+    "sph-03#10",
+    "sph-03#11",
+    "sph-03#12",
+    "sph-03#13",
+    "sph-03#14",
+    "sph-03#15",
+    "sph-03#16",
+    "sph-03#17",
+    "sph-03#2",
+    "sph-03#3",
+    "sph-03#4",
+    "sph-03#5",
+    "sph-03#6",
+    "sph-03#7",
+    "sph-03#8",
+    "sph-03#9",
+    "sph-04#3",
+    "sph-05#3",
+    "sph-06#3",
+    "sph-07#3",
+    "sph-08#3",
+    "sph-09#3",
+    "sph-10#3",
+    "sph-11#3",
+    "sph-12#3",
+    "sph-13#3",
+    "sph-14#3",
+    "sph-15#3",
+    "sph-16#3",
+    "sph-17#3",
+    "sph-18#3",
+    "sph-19#3"
+   ],
+   "paired_vs_bm25": {
+    "paired_questions": 1240,
+    "recall@5_wins": 114,
+    "recall@5_losses": 41,
+    "recall@5_ties": 1085,
+    "recall@5_difference": {
+     "mean": 0.0589,
+     "ci95": [
+      0.0411,
+      0.0774
+     ],
+     "n": 1240
+    },
+    "mrr_difference": {
+     "mean": 0.0809,
+     "ci95": [
+      0.0648,
+      0.0965
+     ],
+     "n": 1240
+    }
+   }
+  }
+ ]
+}

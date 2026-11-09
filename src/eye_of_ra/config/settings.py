@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     slice_spec_path: Path = Path("data/slice/slice-0.2.0.json")
     manifests_dir: Path = Path("data/manifests")
     corpus_dir: Path = Path("data/corpus")
+    corpus_sources_path: Path = Path("data/corpus/sources.json")
+    text_retriever: str = "hybrid"
+    max_question_chars: int = Field(default=500, gt=0)
     image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
     artifacts_dir: Path = REPOSITORY_ROOT / "artifacts"
     encoder_model: str = "vit_small_patch14_dinov2.lvd142m"

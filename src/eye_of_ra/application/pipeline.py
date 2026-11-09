@@ -6,15 +6,20 @@ evidence pack -> deterministic grounded answer -> citation verification.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import dataclasses
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.answers import GroundedAnswer, compose_answer, verify_citations
+from eye_of_ra.domain.claims import Conflict, conflicts_among
+from eye_of_ra.domain.corpus import SourceScope
 from eye_of_ra.domain.errors import ValidationIssue
 from eye_of_ra.domain.evidence import EvidencePack, ImageEvidence, TextEvidence
 from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, Recognizer, TextRetriever
+from eye_of_ra.domain.queries import MAX_QUESTION_CHARS, PARTIAL_SUPPORT, sanitize_question, support_score
 from eye_of_ra.domain.recognition import AbstentionPolicy, GalleryHit, Identified, RecognitionDecision
 from eye_of_ra.domain.records import ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy
@@ -23,6 +28,14 @@ from eye_of_ra.domain.taxonomy import LandmarkRegistry
 NO_PASSAGE_FOR_QUESTION = "no_passage_for_question"
 NO_TEXT_EVIDENCE = "no_text_evidence"
 ABSTAINED = "abstained"
+LOW_SUPPORT = "low_support"
+"""Passages were returned but none contains enough of the question's terms to count as support."""
+QUESTION_NAMES_OTHER_LANDMARK = "question_names_other_landmark"
+"""The question names a landmark other than the identified one; evidence stays with the identified one."""
+CONFLICTING_EVIDENCE = "conflicting_evidence"
+"""Two returned passages disagree on a measurement or construction date (domain.claims)."""
+WIDER_SCOPE_EVIDENCE = "wider_scope_evidence"
+"""A returned passage comes from a site- or mention-scoped document and may concern a related monument."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +72,9 @@ class SlicePipeline:
         search_k: int = 20,
         visual_k: int = 5,
         text_k: int = 3,
+        aliases: AliasTable | None = None,
+        conflicts: Sequence[Conflict] = (),
+        max_question_chars: int = MAX_QUESTION_CHARS,
     ) -> None:
         if isinstance(policy, RecognitionPolicy) and recognizer is None:
             raise ValueError("a RecognitionPolicy needs a fitted recognizer")
@@ -74,6 +90,9 @@ class SlicePipeline:
         self._search_k = search_k
         self._visual_k = visual_k
         self._text_k = text_k
+        self._aliases = aliases
+        self._conflicts = tuple(conflicts)
+        self._max_question_chars = max_question_chars
 
     @property
     def model_id(self) -> str:
@@ -112,6 +131,9 @@ class SlicePipeline:
         raise ValueError("unsupported policy configuration")  # pragma: no cover - guarded in __init__
 
     def answer(self, image: DecodedImage, question: str | None = None) -> PipelineResult:
+        """Identify, retrieve and compose. The question is untrusted input: it is normalised and bounded first
+        (``DomainError`` when too long) and only ever used as a search query, never as an instruction."""
+        question = sanitize_question(question, self._max_question_chars)
         decision, hits = self.identify(image)
         pack = self._fuse(decision, hits, question)
         answer = compose_answer(pack, self._registry, question)
@@ -133,14 +155,23 @@ class SlicePipeline:
         )[: self._visual_k]
         flags: set[str] = set()
         text: tuple[TextEvidence, ...]
-        if question and question.strip():
-            text = tuple(self._retriever.search(question, [landmark_id], self._text_k))
+        if question:
+            found = self._retriever.search(question, [landmark_id], self._text_k)
+            text = tuple(dataclasses.replace(hit, support=support_score(question, hit.text)) for hit in found)
             if not text:
                 flags.add(NO_PASSAGE_FOR_QUESTION)
+            elif max(item.support or 0.0 for item in text) < PARTIAL_SUPPORT:
+                flags.add(LOW_SUPPORT)
+            if self._aliases is not None and self._aliases.detect(question) - {landmark_id}:
+                flags.add(QUESTION_NAMES_OTHER_LANDMARK)
         else:
             text = tuple(self._retriever.overview(landmark_id, self._text_k))
         if not text:
             flags.add(NO_TEXT_EVIDENCE)
+        if any(item.scope != SourceScope.LANDMARK.value for item in text):
+            flags.add(WIDER_SCOPE_EVIDENCE)
+        if self._conflicts and conflicts_among(self._conflicts, [item.chunk_id for item in text]):
+            flags.add(CONFLICTING_EVIDENCE)
         return EvidencePack(decision, visual, text, frozenset(flags))
 
     def _evidence_for(self, hit: GalleryHit) -> ImageEvidence:

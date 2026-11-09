@@ -1,0 +1,61 @@
+{
+  "version": "sources-0.1.0",
+  "created": "2026-11-09",
+  "protocol": "data/corpus/CORPUS_PROTOCOL.md",
+  "eligible_kinds": {
+    "wikipedia": "English Wikipedia plain-text extracts via the MediaWiki API, revision-pinned; license taken from the wiki's rightsinfo declaration (CC BY-SA 4.0 on 2026-11-09)",
+    "wikivoyage": "English Wikivoyage plain-text extracts via the MediaWiki API, revision-pinned; license from rightsinfo (CC BY-SA 4.0 on 2026-11-09)",
+    "wikidata": "Wikidata entity labels, aliases, description and selected statements (coordinates, inception, dimensions, located in, commissioned by, heritage status); structured data is CC0 per the wiki's rightsinfo declaration"
+  },
+  "scopes": {
+    "landmark": "the whole document is about the identity",
+    "site": "the document is about the physical site, which may hold a related monument; chunks are tagged so the evidence layer can warn",
+    "mention": "the document is about something else; only paragraphs naming the landmark (registry and Wikidata aliases) are kept"
+  },
+  "landmarks": {
+    "lm_great_sphinx": [
+      {"kind": "wikidata", "locator": "Q130958", "scope": "landmark", "note": "entity of the Great Sphinx: aliases, coordinates, inception, height, length, width"},
+      {"kind": "wikipedia", "locator": "Great Sphinx of Giza", "scope": "landmark", "note": "main article"},
+      {"kind": "wikivoyage", "locator": "Cairo/Giza", "scope": "mention", "note": "visitor listing and practical notes inside the Giza guide"},
+      {"kind": "wikipedia", "locator": "Dream Stele", "scope": "mention", "note": "Thutmose IV stele between the Sphinx's paws"},
+      {"kind": "wikipedia", "locator": "Giza pyramid complex", "scope": "mention", "note": "site article; only paragraphs naming the Sphinx"}
+    ],
+    "lm_hatshepsut_temple": [
+      {"kind": "wikidata", "locator": "Q660692", "scope": "landmark", "note": "entity of the mortuary temple: aliases (Djeser-Djeseru), coordinates"},
+      {"kind": "wikipedia", "locator": "Mortuary Temple of Hatshepsut", "scope": "landmark", "note": "main article (redirects to the lowercase title)"},
+      {"kind": "wikivoyage", "locator": "Luxor/West Bank", "scope": "mention", "note": "visitor listing inside the West Bank guide"},
+      {"kind": "wikipedia", "locator": "Deir el-Bahari", "scope": "mention", "note": "site article; the neighbouring Mentuhotep II temple is a near-OOD distractor, so only paragraphs naming Hatshepsut's temple are kept"},
+      {"kind": "wikipedia", "locator": "Hatshepsut", "scope": "mention", "note": "the pharaoh's article; only paragraphs naming the temple"}
+    ],
+    "lm_abu_simbel_great_temple": [
+      {"kind": "wikidata", "locator": "Q134140", "scope": "site", "note": "site entity (both temples): aliases, coordinates, inception, commissioned by, heritage status"},
+      {"kind": "wikipedia", "locator": "Abu Simbel", "scope": "site", "note": "the article covers the Great Temple and the Small Temple of Nefertari (confusable group cg_abu_simbel); chunks carry their section"},
+      {"kind": "wikivoyage", "locator": "Abu Simbel", "scope": "site", "note": "destination guide for the site"},
+      {"kind": "wikipedia", "locator": "International Campaign to Save the Monuments of Nubia", "scope": "mention", "note": "the 1960s relocation; only paragraphs naming Abu Simbel"},
+      {"kind": "wikipedia", "locator": "Ramesses II", "scope": "mention", "note": "the builder's article; only paragraphs naming Abu Simbel"}
+    ],
+    "lm_qaitbay_citadel": [
+      {"kind": "wikidata", "locator": "Q1938065", "scope": "landmark", "note": "entity of the citadel: Arabic aliases, coordinates, inception"},
+      {"kind": "wikipedia", "locator": "Citadel of Qaitbay", "scope": "landmark", "note": "main article"},
+      {"kind": "wikivoyage", "locator": "Alexandria", "scope": "mention", "note": "visitor listing (hours, access) inside the Alexandria guide"},
+      {"kind": "wikipedia", "locator": "Lighthouse of Alexandria", "scope": "mention", "note": "the citadel stands on the lighthouse site and reused its stones; only paragraphs naming the citadel"},
+      {"kind": "wikipedia", "locator": "Qaitbay", "scope": "mention", "note": "the sultan's article; only paragraphs naming the citadel"}
+    ]
+  },
+  "assessed_not_ingested": [
+    {
+      "publisher": "UNESCO World Heritage Centre",
+      "urls": ["https://whc.unesco.org/en/list/86/", "https://whc.unesco.org/en/list/87/", "https://whc.unesco.org/en/list/88/"],
+      "declared_license": "Creative Commons Attribution-ShareAlike 3.0 IGO for content marked (c) UNESCO (https://whc.unesco.org/en/disclaimer/, read 2026-11-09)",
+      "robots": "allowed for all agents (robots.txt read 2026-11-09)",
+      "reason": "CC BY-SA 3.0 IGO is not a row of the license table (data/DATASET_PROTOCOL.md section 2.1, version 2026-11-09.1): the table fails closed and a reviewer decision (D-Q21) is needed before ingestion. The property descriptions are also site-wide: the Memphis necropolis page names the Sphinx once."
+    },
+    {
+      "publisher": "Egyptian Ministry of Tourism and Antiquities (egymonuments.gov.eg)",
+      "urls": ["https://egymonuments.gov.eg/"],
+      "declared_license": "no reuse license found; data/DATA_SOURCE_INVENTORY.md section 2.5 records official Egyptian sources as unusable without written permission",
+      "robots": "no robots.txt (allowed by default)",
+      "reason": "no license grant; not fetched"
+    }
+  ]
+}

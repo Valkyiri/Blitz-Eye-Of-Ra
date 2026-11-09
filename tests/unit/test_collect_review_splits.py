@@ -69,7 +69,7 @@ def _fort_files() -> list[SourceFile]:
     return files
 
 
-UNICODE_TITLE = 'File:Fort 11 – قلعة "Qaitbay" (Alexandrie, Égypte).jpg'  # noqa: RUF001 - en dash on purpose
+UNICODE_TITLE = 'File:Fort 11 – قلعة "Qaitbay" (Alexandrie, Égypte).jpg'
 
 
 def _source() -> fakes.FakeFileSource:

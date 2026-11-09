@@ -2,7 +2,7 @@
 
 Egyptian tourism intelligence engine: identify the landmark in a tourist photograph, retrieve visual and textual evidence, and answer with citations or abstain. Independently developed; see [PROJECT_SPEC.md](PROJECT_SPEC.md) for scope, [ARCHITECTURE.md](ARCHITECTURE.md) for structure, [DECISIONS.md](DECISIONS.md) for the decision log and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for where the work stands.
 
-**Current state:** Milestone 5 (visual recognition and unknown detection, Gate B inside). Four landmarks (Great Sphinx, Mortuary Temple of Hatshepsut, Great Temple of Abu Simbel, Citadel of Qaitbay) run through the whole pipeline: image → frozen DINOv2 embedding → gallery nearest neighbour with abstention → visual and text evidence with provenance → template answer with citations, exposed as a CLI and a versioned HTTP API. Dataset 0.2.0 extends the Milestone 4 slice to 1405 admitted Wikimedia Commons images under [data/DATASET_PROTOCOL.md](data/DATASET_PROTOCOL.md), adds a reserved `holdout` split and meets the Gate B image, group, set and license minimums; three galleries still exceed the 40 % single-photographer cap and the human label audit is pending, so Gate B is not met. Five frozen encoders, four recognizers and four abstention scores were compared under a pre-registered selection rule; none beat the Milestone 4 nearest-neighbour baseline on near-OOD false accepts on the frozen test split, so that baseline is retained and recalibrated on dataset 0.2.0. Numbers in [reports/milestone_05_recognition_ood.md](reports/milestone_05_recognition_ood.md) are evidence against the Milestone 4 baseline, not benchmarks.
+**Current state:** Milestone 6 (knowledge corpus and text retrieval, Gate 2) implemented, independently reviewed and committed. Four landmarks (Great Sphinx, Mortuary Temple of Hatshepsut, Great Temple of Abu Simbel, Citadel of Qaitbay) run through the whole pipeline: image → frozen DINOv2 embedding → gallery nearest neighbour with calibrated abstention (dataset 0.2.0, Milestone 5) → text evidence from a 205-chunk corpus of revision-pinned Wikipedia, Wikivoyage and Wikidata text (CC BY-SA 4.0 / CC0, provenance per chunk) through a hybrid lexical retriever → deterministic template answer with `[V#]`/`[T#]` citations, support scores and coverage flags, or abstention. **Gate B remains open** (gallery concentration in three identities; human label audit pending), see IMPLEMENTATION_STATUS.md.
 
 ## Setup
 
@@ -25,6 +25,7 @@ Without uv (unpinned, for reference only): `python -m venv .venv`, activate it, 
 | Dependency vulnerability audit | `uv run pip-audit` |
 | Validate the landmark registry | `uv run eye-of-ra validate-registry` |
 | Validate a manifest | `uv run eye-of-ra validate-manifest data/manifests/slice-0.2.0/manifest.jsonl` |
+| Validate the text corpus and the evaluation question set | `uv run eye-of-ra check-corpus --questions data/corpus/eval/questions-0.1.0.json` |
 
 All five checks must pass before a milestone acceptance artifact is written; CI runs the same commands. The real-encoder smoke test and the real-pipeline regression test (`tests/integration/test_pipeline_real.py`, needs the built slice-0.2.0 gallery and calibration) run only with `EYE_OF_RA_RUN_MODEL_TESTS=1`.
 
@@ -42,7 +43,9 @@ Every command takes `--spec` (default `data/slice/slice-0.2.0.json`, the current
 | 4c. Extend a frozen dataset version: pin every previously placed group, route new groups into the reserved `holdout` split, use the Gate B minimums | `uv run eye-of-ra assign-splits --spec data/slice/slice-0.2.0.json --gate-b --holdout --freeze-from data/manifests/slice-0.1.0/manifest.jsonl` | manifest with splits, `split_report.json` |
 | 4d. Gate B readiness report (per-identity minimums, groups, concentration, sets, license census, leaks, human-audit status) | `uv run eye-of-ra gate-b` | `data/manifests/<slice>/gate_b_report.json` |
 | 4e. Human label-audit package: blind contact sheets, answer template, instructions (status stays pending until a person answers) | `uv run eye-of-ra audit-package` then `uv run eye-of-ra audit-agreement --answers answers.json [--apply]` | `artifacts/<slice>/audit/`, `data/manifests/<slice>/audit/` |
-| 5. Fetch and chunk the Wikipedia articles | `uv run eye-of-ra build-corpus` | `data/corpus/<slice>/chunks.jsonl`, `corpus.json` |
+| 5. Build the text corpus from the source catalogue (Wikipedia, Wikivoyage, Wikidata; licenses read from the wikis' rights declarations; scopes, de-duplication, conflict and alias extraction; exits 1 if a source is unavailable) | `uv run eye-of-ra build-corpus [--sources data/corpus/sources.json]` | `data/corpus/<slice>/chunks.jsonl`, `corpus.json`, `aliases.json` |
+| 5b. Validate the corpus fail-closed, check a question set's gold passages, compare recorded revisions with the live wikis | `uv run eye-of-ra check-corpus [--questions file] [--freshness]` | report on stdout, `RESULT: OK` or `FAILED` |
+| 5c. Evaluate retrieval variants on the question set (oracle, alias-detected and unfiltered landmark modes; `--predicted-split val` adds the recognizer's predicted ids) | `uv run eye-of-ra evaluate-retrieval [--retrievers ...] [--k 5] [--predicted-split val] [--out file]` | `artifacts/<slice>/retrieval_eval.json` (Recall@k, MRR, nDCG, contamination, abstentions, provenance validity, latency, paired comparison) |
 | 6. Embed the gallery split (downloads the pinned DINOv2 weights on first run) | `uv run eye-of-ra build-gallery` | `artifacts/<slice>/gallery/` (vectors, metadata, build record with weight SHA-256) |
 | 6b. Cache embeddings of every admitted image for one encoder (research) | `uv run eye-of-ra embed-splits [--encoder NAME --image-size N]` | `artifacts/<slice>/embeddings/` |
 | 6c. Compare recognizers and abstention rules on cached embeddings; selection uses val and calib only, the final phase touches the frozen test split once | `uv run eye-of-ra benchmark --phase select` then `--phase final --final-candidates "enc \| rec \| rule;..."` | `artifacts/<slice>/benchmark_<phase>.json` |
@@ -51,14 +54,14 @@ Every command takes `--spec` (default `data/slice/slice-0.2.0.json`, the current
 | 9. Ask about one image | `uv run eye-of-ra ask photo.jpg [--question "..."] [--json]` | decision, evidence ids, cited answer or abstention |
 | 10. Serve the API | `uv run eye-of-ra serve [--host 127.0.0.1] [--port 8000]` | `GET /v1/health`, `GET /v1/version`, `POST /v1/identify`, `POST /v1/ask` (multipart `image`, optional `question`) |
 
-Uploaded images are decoded in memory, size- and pixel-bounded, never written to disk and never logged.
+Uploaded images are decoded in memory, size- and pixel-bounded, never written to disk and never logged. Questions are normalised, stripped of control characters and bounded to 500 characters (HTTP 422 beyond). The text retriever is `EYE_OF_RA_TEXT_RETRIEVER` (default `hybrid`; `bm25` reproduces the Milestone 4 baseline) and is shown in `/v1/version`; the corpus rules are in [data/corpus/CORPUS_PROTOCOL.md](data/corpus/CORPUS_PROTOCOL.md).
 
 ## Repository layout
 
 ```
 src/eye_of_ra/      installable package (domain, application, adapters, interfaces, config)
 tests/              unit, integration and architecture tests; fixtures are synthetic and labelled
-data/               registry, manifest schema, protocol, slice specs, manifests, text corpus (images only in the git-ignored store/)
+data/               registry, manifest schema, protocols, slice specs, manifests, text corpus with its source catalogue and question set (images only in the git-ignored store/)
 artifacts/          git-ignored build outputs: gallery index, calibration, contact sheets, logs
 reports/            milestone evidence (reviews, probes, gate reports, slice evaluation)
 .github/workflows/  CI

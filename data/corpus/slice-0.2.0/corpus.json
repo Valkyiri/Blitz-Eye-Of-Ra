@@ -1,41 +1,931 @@
 {
- "slice_id": "slice-0.1.0",
- "license": "CC-BY-SA-4.0",
- "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
- "license_note": "Text excerpts from English Wikipedia under CC BY-SA 4.0; attribution per chunk; derived corpus artifacts carry share-alike obligations (D-Q15).",
+ "slice_id": "slice-0.2.0",
+ "format_version": 2,
+ "built_at": "2026-11-09T20:51:51Z",
+ "licenses": {
+  "CC-BY-SA-4.0": {
+   "chunks": 201,
+   "note": "reciprocal: attribution per chunk, share-alike on derived corpus artifacts (D-Q15)"
+  },
+  "CC0-1.0": {
+   "chunks": 4,
+   "note": "public domain dedication: attribution kept as provenance"
+  }
+ },
  "documents": [
   {
-   "title": "Great Sphinx of Giza",
-   "doc_id": "wiki:Great Sphinx of Giza@1383390047",
-   "revision_id": 1383390047,
-   "url": "https://en.wikipedia.org/w/index.php?title=Great_Sphinx_of_Giza&oldid=1383390047",
-   "retrieved_at": "2026-11-09T12:50:39Z",
-   "chunks": 19
-  },
-  {
-   "title": "Mortuary temple of Hatshepsut",
-   "doc_id": "wiki:Mortuary temple of Hatshepsut@1376924354",
-   "revision_id": 1376924354,
-   "url": "https://en.wikipedia.org/w/index.php?title=Mortuary_temple_of_Hatshepsut&oldid=1376924354",
-   "retrieved_at": "2026-11-09T12:50:40Z",
-   "chunks": 17
+   "title": "Abu Simbel",
+   "doc_id": "wikidata:Q134140@2566065082",
+   "kind": "wikidata",
+   "publisher": "Wikidata",
+   "revision_id": 2566065082,
+   "url": "https://www.wikidata.org/w/index.php?title=Q134140&oldid=2566065082",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution_text": "Wikidata contributors, 'Abu Simbel' (Q134140), Wikidata, revision 2566065082, CC0 1.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:27Z",
+   "chunks": 1,
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site"
   },
   {
    "title": "Abu Simbel",
    "doc_id": "wiki:Abu Simbel@1383453582",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
    "revision_id": 1383453582,
    "url": "https://en.wikipedia.org/w/index.php?title=Abu_Simbel&oldid=1383453582",
-   "retrieved_at": "2026-11-09T12:50:41Z",
-   "chunks": 33
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Abu Simbel', Wikipedia, revision 1383453582, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:29Z",
+   "chunks": 55,
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site"
+  },
+  {
+   "title": "International Campaign to Save the Monuments of Nubia",
+   "doc_id": "wiki:International Campaign to Save the Monuments of Nubia@1377298310",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1377298310,
+   "url": "https://en.wikipedia.org/w/index.php?title=International_Campaign_to_Save_the_Monuments_of_Nubia&oldid=1377298310",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'International Campaign to Save the Monuments of Nubia', Wikipedia, revision 1377298310, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:31Z",
+   "chunks": 8,
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "mention"
+  },
+  {
+   "title": "Ramesses II",
+   "doc_id": "wiki:Ramesses II@1384515902",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1384515902,
+   "url": "https://en.wikipedia.org/w/index.php?title=Ramesses_II&oldid=1384515902",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Ramesses II', Wikipedia, revision 1384515902, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:32Z",
+   "chunks": 1,
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "mention"
+  },
+  {
+   "title": "Abu Simbel",
+   "doc_id": "wikivoyage:Abu Simbel@5424427",
+   "kind": "wikivoyage",
+   "publisher": "Wikivoyage",
+   "revision_id": 5424427,
+   "url": "https://en.wikivoyage.org/w/index.php?title=Abu_Simbel&oldid=5424427",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikivoyage contributors, 'Abu Simbel', Wikivoyage, revision 5424427, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:34Z",
+   "chunks": 13,
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site"
+  },
+  {
+   "title": "The Great Sphinx",
+   "doc_id": "wikidata:Q130958@2563567121",
+   "kind": "wikidata",
+   "publisher": "Wikidata",
+   "revision_id": 2563567121,
+   "url": "https://www.wikidata.org/w/index.php?title=Q130958&oldid=2563567121",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution_text": "Wikidata contributors, 'The Great Sphinx' (Q130958), Wikidata, revision 2563567121, CC0 1.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:36Z",
+   "chunks": 1,
+   "landmark_id": "lm_great_sphinx",
+   "scope": "landmark"
+  },
+  {
+   "title": "Great Sphinx of Giza",
+   "doc_id": "wiki:Great Sphinx of Giza@1383390047",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1383390047,
+   "url": "https://en.wikipedia.org/w/index.php?title=Great_Sphinx_of_Giza&oldid=1383390047",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Great Sphinx of Giza', Wikipedia, revision 1383390047, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:37Z",
+   "chunks": 34,
+   "landmark_id": "lm_great_sphinx",
+   "scope": "landmark"
+  },
+  {
+   "title": "Dream Stele",
+   "doc_id": "wiki:Dream Stele@1375939109",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1375939109,
+   "url": "https://en.wikipedia.org/w/index.php?title=Dream_Stele&oldid=1375939109",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Dream Stele', Wikipedia, revision 1375939109, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:37Z",
+   "chunks": 3,
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention"
+  },
+  {
+   "title": "Giza pyramid complex",
+   "doc_id": "wiki:Giza pyramid complex@1378290137",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1378290137,
+   "url": "https://en.wikipedia.org/w/index.php?title=Giza_pyramid_complex&oldid=1378290137",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Giza pyramid complex', Wikipedia, revision 1378290137, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:38Z",
+   "chunks": 6,
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention"
+  },
+  {
+   "title": "Cairo/Giza",
+   "doc_id": "wikivoyage:Cairo/Giza@5396337",
+   "kind": "wikivoyage",
+   "publisher": "Wikivoyage",
+   "revision_id": 5396337,
+   "url": "https://en.wikivoyage.org/w/index.php?title=Cairo/Giza&oldid=5396337",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikivoyage contributors, 'Cairo/Giza', Wikivoyage, revision 5396337, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:40Z",
+   "chunks": 10,
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention"
+  },
+  {
+   "title": "mortuary temple of Hatshepsut",
+   "doc_id": "wikidata:Q660692@2550115718",
+   "kind": "wikidata",
+   "publisher": "Wikidata",
+   "revision_id": 2550115718,
+   "url": "https://www.wikidata.org/w/index.php?title=Q660692&oldid=2550115718",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution_text": "Wikidata contributors, 'mortuary temple of Hatshepsut' (Q660692), Wikidata, revision 2550115718, CC0 1.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:41Z",
+   "chunks": 1,
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "landmark"
+  },
+  {
+   "title": "Mortuary temple of Hatshepsut",
+   "doc_id": "wiki:Mortuary temple of Hatshepsut@1376924354",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1376924354,
+   "url": "https://en.wikipedia.org/w/index.php?title=Mortuary_temple_of_Hatshepsut&oldid=1376924354",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Mortuary temple of Hatshepsut', Wikipedia, revision 1376924354, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:42Z",
+   "chunks": 33,
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "landmark"
+  },
+  {
+   "title": "Deir el-Bahari",
+   "doc_id": "wiki:Deir el-Bahari@1375857320",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1375857320,
+   "url": "https://en.wikipedia.org/w/index.php?title=Deir_el-Bahari&oldid=1375857320",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Deir el-Bahari', Wikipedia, revision 1375857320, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:43Z",
+   "chunks": 12,
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention"
+  },
+  {
+   "title": "Hatshepsut",
+   "doc_id": "wiki:Hatshepsut@1378704249",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1378704249,
+   "url": "https://en.wikipedia.org/w/index.php?title=Hatshepsut&oldid=1378704249",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Hatshepsut', Wikipedia, revision 1378704249, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:44Z",
+   "chunks": 4,
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention"
+  },
+  {
+   "title": "Luxor/West Bank",
+   "doc_id": "wikivoyage:Luxor/West Bank@5409938",
+   "kind": "wikivoyage",
+   "publisher": "Wikivoyage",
+   "revision_id": 5409938,
+   "url": "https://en.wikivoyage.org/w/index.php?title=Luxor/West_Bank&oldid=5409938",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikivoyage contributors, 'Luxor/West Bank', Wikivoyage, revision 5409938, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:45Z",
+   "chunks": 4,
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention"
+  },
+  {
+   "title": "Citadel of Qaitbay",
+   "doc_id": "wikidata:Q1938065@2541791577",
+   "kind": "wikidata",
+   "publisher": "Wikidata",
+   "revision_id": 2541791577,
+   "url": "https://www.wikidata.org/w/index.php?title=Q1938065&oldid=2541791577",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution_text": "Wikidata contributors, 'Citadel of Qaitbay' (Q1938065), Wikidata, revision 2541791577, CC0 1.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:47Z",
+   "chunks": 1,
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "landmark"
   },
   {
    "title": "Citadel of Qaitbay",
    "doc_id": "wiki:Citadel of Qaitbay@1378664517",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
    "revision_id": 1378664517,
    "url": "https://en.wikipedia.org/w/index.php?title=Citadel_of_Qaitbay&oldid=1378664517",
-   "retrieved_at": "2026-11-09T12:50:41Z",
-   "chunks": 7
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Citadel of Qaitbay', Wikipedia, revision 1378664517, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:48Z",
+   "chunks": 14,
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "landmark"
+  },
+  {
+   "title": "Lighthouse of Alexandria",
+   "doc_id": "wiki:Lighthouse of Alexandria@1379999225",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1379999225,
+   "url": "https://en.wikipedia.org/w/index.php?title=Lighthouse_of_Alexandria&oldid=1379999225",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Lighthouse of Alexandria', Wikipedia, revision 1379999225, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:49Z",
+   "chunks": 1,
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention"
+  },
+  {
+   "title": "Qaitbay",
+   "doc_id": "wiki:Qaitbay@1384654219",
+   "kind": "wikipedia",
+   "publisher": "Wikipedia",
+   "revision_id": 1384654219,
+   "url": "https://en.wikipedia.org/w/index.php?title=Qaitbay&oldid=1384654219",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikipedia contributors, 'Qaitbay', Wikipedia, revision 1384654219, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:49Z",
+   "chunks": 1,
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention"
+  },
+  {
+   "title": "Alexandria",
+   "doc_id": "wikivoyage:Alexandria@5423927",
+   "kind": "wikivoyage",
+   "publisher": "Wikivoyage",
+   "revision_id": 5423927,
+   "url": "https://en.wikivoyage.org/w/index.php?title=Alexandria&oldid=5423927",
+   "license": "CC-BY-SA-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution_text": "Wikivoyage contributors, 'Alexandria', Wikivoyage, revision 5423927, CC BY-SA 4.0",
+   "lang": "en",
+   "retrieved_at": "2026-11-09T20:51:50Z",
+   "chunks": 2,
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention"
   }
  ],
- "chunk_count": 76
+ "sources": [
+  {
+   "kind": "wikidata",
+   "locator": "Q134140",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site",
+   "note": "site entity (both temples): aliases, coordinates, inception, commissioned by, heritage status",
+   "status": "ok",
+   "doc_id": "wikidata:Q134140@2566065082",
+   "revision_id": 2566065082,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Abu Simbel",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site",
+   "note": "the article covers the Great Temple and the Small Temple of Nefertari (confusable group cg_abu_simbel); chunks carry their section",
+   "status": "ok",
+   "doc_id": "wiki:Abu Simbel@1383453582",
+   "revision_id": 1383453582,
+   "chunks": 55,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "International Campaign to Save the Monuments of Nubia",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "mention",
+   "note": "the 1960s relocation; only paragraphs naming Abu Simbel",
+   "status": "ok",
+   "doc_id": "wiki:International Campaign to Save the Monuments of Nubia@1377298310",
+   "revision_id": 1377298310,
+   "chunks": 8,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Ramesses II",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "mention",
+   "note": "the builder's article; only paragraphs naming Abu Simbel",
+   "status": "ok",
+   "doc_id": "wiki:Ramesses II@1384515902",
+   "revision_id": 1384515902,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikivoyage",
+   "locator": "Abu Simbel",
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "scope": "site",
+   "note": "destination guide for the site",
+   "status": "ok",
+   "doc_id": "wikivoyage:Abu Simbel@5424427",
+   "revision_id": 5424427,
+   "chunks": 13,
+   "error": null
+  },
+  {
+   "kind": "wikidata",
+   "locator": "Q130958",
+   "landmark_id": "lm_great_sphinx",
+   "scope": "landmark",
+   "note": "entity of the Great Sphinx: aliases, coordinates, inception, height, length, width",
+   "status": "ok",
+   "doc_id": "wikidata:Q130958@2563567121",
+   "revision_id": 2563567121,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Great Sphinx of Giza",
+   "landmark_id": "lm_great_sphinx",
+   "scope": "landmark",
+   "note": "main article",
+   "status": "ok",
+   "doc_id": "wiki:Great Sphinx of Giza@1383390047",
+   "revision_id": 1383390047,
+   "chunks": 34,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Dream Stele",
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention",
+   "note": "Thutmose IV stele between the Sphinx's paws",
+   "status": "ok",
+   "doc_id": "wiki:Dream Stele@1375939109",
+   "revision_id": 1375939109,
+   "chunks": 3,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Giza pyramid complex",
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention",
+   "note": "site article; only paragraphs naming the Sphinx",
+   "status": "ok",
+   "doc_id": "wiki:Giza pyramid complex@1378290137",
+   "revision_id": 1378290137,
+   "chunks": 6,
+   "error": null
+  },
+  {
+   "kind": "wikivoyage",
+   "locator": "Cairo/Giza",
+   "landmark_id": "lm_great_sphinx",
+   "scope": "mention",
+   "note": "visitor listing and practical notes inside the Giza guide",
+   "status": "ok",
+   "doc_id": "wikivoyage:Cairo/Giza@5396337",
+   "revision_id": 5396337,
+   "chunks": 10,
+   "error": null
+  },
+  {
+   "kind": "wikidata",
+   "locator": "Q660692",
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "landmark",
+   "note": "entity of the mortuary temple: aliases (Djeser-Djeseru), coordinates",
+   "status": "ok",
+   "doc_id": "wikidata:Q660692@2550115718",
+   "revision_id": 2550115718,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Mortuary Temple of Hatshepsut",
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "landmark",
+   "note": "main article (redirects to the lowercase title)",
+   "status": "ok",
+   "doc_id": "wiki:Mortuary temple of Hatshepsut@1376924354",
+   "revision_id": 1376924354,
+   "chunks": 33,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Deir el-Bahari",
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention",
+   "note": "site article; the neighbouring Mentuhotep II temple is a near-OOD distractor, so only paragraphs naming Hatshepsut's temple are kept",
+   "status": "ok",
+   "doc_id": "wiki:Deir el-Bahari@1375857320",
+   "revision_id": 1375857320,
+   "chunks": 12,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Hatshepsut",
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention",
+   "note": "the pharaoh's article; only paragraphs naming the temple",
+   "status": "ok",
+   "doc_id": "wiki:Hatshepsut@1378704249",
+   "revision_id": 1378704249,
+   "chunks": 4,
+   "error": null
+  },
+  {
+   "kind": "wikivoyage",
+   "locator": "Luxor/West Bank",
+   "landmark_id": "lm_hatshepsut_temple",
+   "scope": "mention",
+   "note": "visitor listing inside the West Bank guide",
+   "status": "ok",
+   "doc_id": "wikivoyage:Luxor/West Bank@5409938",
+   "revision_id": 5409938,
+   "chunks": 4,
+   "error": null
+  },
+  {
+   "kind": "wikidata",
+   "locator": "Q1938065",
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "landmark",
+   "note": "entity of the citadel: Arabic aliases, coordinates, inception",
+   "status": "ok",
+   "doc_id": "wikidata:Q1938065@2541791577",
+   "revision_id": 2541791577,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Citadel of Qaitbay",
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "landmark",
+   "note": "main article",
+   "status": "ok",
+   "doc_id": "wiki:Citadel of Qaitbay@1378664517",
+   "revision_id": 1378664517,
+   "chunks": 14,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Lighthouse of Alexandria",
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention",
+   "note": "the citadel stands on the lighthouse site and reused its stones; only paragraphs naming the citadel",
+   "status": "ok",
+   "doc_id": "wiki:Lighthouse of Alexandria@1379999225",
+   "revision_id": 1379999225,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikipedia",
+   "locator": "Qaitbay",
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention",
+   "note": "the sultan's article; only paragraphs naming the citadel",
+   "status": "ok",
+   "doc_id": "wiki:Qaitbay@1384654219",
+   "revision_id": 1384654219,
+   "chunks": 1,
+   "error": null
+  },
+  {
+   "kind": "wikivoyage",
+   "locator": "Alexandria",
+   "landmark_id": "lm_qaitbay_citadel",
+   "scope": "mention",
+   "note": "visitor listing (hours, access) inside the Alexandria guide",
+   "status": "ok",
+   "doc_id": "wikivoyage:Alexandria@5423927",
+   "revision_id": 5423927,
+   "chunks": 2,
+   "error": null
+  }
+ ],
+ "unavailable_sources": [],
+ "duplicates": [],
+ "conflicts": [
+  {
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "attribute": "built",
+   "claims": [
+    {
+     "chunk_id": "chk_424c33bc7d0d",
+     "value": -1274.0,
+     "unit": "year",
+     "snippet": "Carved out of a mountain between 1274 BC and 1244 BC, but lost to the world until it was rediscovered in 1813 by Swiss explorer Jean Louis Burkhart."
+    },
+    {
+     "chunk_id": "chk_06197f3ac750",
+     "value": -1265.0,
+     "unit": "year",
+     "snippet": "The Great Temple at Abu Simbel, which took about twenty years to build, was completed around year 24 of the reign of Ramesses the Great (which corresponds to 1265 BC)."
+    },
+    {
+     "chunk_id": "chk_6c335332416d",
+     "value": 1849.0,
+     "unit": "year",
+     "snippet": "In 1849, the writer Maxime Du Camp was commissioned by the French Ministry of Public Instruction to record monuments and inscriptions in the Middle East using the newly developed technology of photography."
+    },
+    {
+     "chunk_id": "chk_7e899dc2eb9f",
+     "value": 1962.0,
+     "unit": "year",
+     "snippet": "Despite this UNESCO announced on 10 June 1962 that it was their preferred option and commissioned the Swedish engineering consulting firm Vattenbyggnadsbyrån (VBB) to oversee the project."
+    },
+    {
+     "chunk_id": "chk_d3c0a84a1ca6",
+     "value": 1966.0,
+     "unit": "year",
+     "snippet": "By the end of 1966, the reassembly of the 235 blocks making up the Small Temple was completed."
+    },
+    {
+     "chunk_id": "chk_defd2736641d",
+     "value": 1968.0,
+     "unit": "year",
+     "snippet": "By the early summer of 1968 the project was completed, 18 months ahead of schedule."
+    },
+    {
+     "chunk_id": "chk_bce4fa1908de",
+     "value": 1969.0,
+     "unit": "year",
+     "snippet": "This airstrip was built in 1969 with a single 2,000-meter runway and an apron that could accommodate two small aircraft."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "attribute": "height",
+   "claims": [
+    {
+     "chunk_id": "chk_f6aa4c38dc5b",
+     "value": 7.62,
+     "unit": "m",
+     "snippet": "“I undressed almost completely, down to my Arab shirt and long linen underpants, and pushed myself flat on my stomach through the small opening in the doorway that if cleared of sand would be at least 25 feet in height."
+    },
+    {
+     "chunk_id": "chk_822187ffaf10",
+     "value": 24.99,
+     "unit": "m",
+     "snippet": "As a result, the first task was in November 1963 to commence constructing an 82 feet (25 m) high temporary cofferdam formed around steel sheets that were filled with earth from both sides."
+    },
+    {
+     "chunk_id": "chk_2ddc4bec9785",
+     "value": 33.0,
+     "unit": "m",
+     "snippet": "The façade behind the colossi is 33 m (108 ft) high and 38 m (125 ft) wide."
+    },
+    {
+     "chunk_id": "chk_d3c0a84a1ca6",
+     "value": 55.0,
+     "unit": "m",
+     "snippet": "The dome for the Great Temple had a span of 55 metres (180 ft) and a height of 19 metres (62 ft), with a loading of 20 tons per square metre at the apex."
+    },
+    {
+     "chunk_id": "chk_59d9d4ef8274",
+     "value": 73.15,
+     "unit": "m",
+     "snippet": "One from André Coyne and Jean Bellier, from the French engineering firm of Coyne et Bellier (now Tractebel Engineering) was for the temples to remain in position, protected by a curved 240 feet (73 m) high thin-walled concrete dam with a reflecting pool in front of the temples."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "attribute": "length",
+   "claims": [
+    {
+     "chunk_id": "chk_4cf31d313f14",
+     "value": 18.0,
+     "unit": "m",
+     "snippet": "The hypostyle hall (sometimes also called a pronaos) is 18 m (59 ft) long and 16.7 m (55 ft) wide and is supported by eight huge Osirid pillars depicting the deified Ramesses linked to the god Osiris, the god of fertility, agriculture, the afterlife, the dead, resurrection, life and vegetation, to indicate the everlasting nature of the pharaoh."
+    },
+    {
+     "chunk_id": "chk_822187ffaf10",
+     "value": 370.0,
+     "unit": "m",
+     "snippet": "Work continued in three 12-hour shifts, 24 hours a day, seven days a week until the 370 metres (1,210 ft) long dam was finished and it then had to be increased in height to 27 metres (89 ft) when higher floodwaters in 1964 than expected threatened to overtop it."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_abu_simbel_great_temple",
+   "attribute": "width",
+   "claims": [
+    {
+     "chunk_id": "chk_4cf31d313f14",
+     "value": 16.76,
+     "unit": "m",
+     "snippet": "The hypostyle hall (sometimes also called a pronaos) is 18 m (59 ft) long and 16.7 m (55 ft) wide and is supported by eight huge Osirid pillars depicting the deified Ramesses linked to the god Osiris, the god of fertility, agriculture, the afterlife, the dead, resurrection, life and vegetation, to indicate the everlasting nature of the pharaoh."
+    },
+    {
+     "chunk_id": "chk_2ddc4bec9785",
+     "value": 38.1,
+     "unit": "m",
+     "snippet": "The façade behind the colossi is 33 m (108 ft) high and 38 m (125 ft) wide."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_great_sphinx",
+   "attribute": "built",
+   "claims": [
+    {
+     "chunk_id": "chk_f0a78074272d",
+     "value": -2686.0,
+     "unit": "year",
+     "snippet": "2686 BC].\" Selim Hassan reasoned the Sphinx was erected after the completion of the Khafre pyramid complex."
+    },
+    {
+     "chunk_id": "chk_8e32b03ac244",
+     "value": -1427.0,
+     "unit": "year",
+     "snippet": "The Pharaoh Amenhotep II (1427–1401 or 1397 BC) built a temple to the northeast of the Sphinx nearly 1,000 years after its construction and dedicated it to the cult of Hor-em-akhet."
+    },
+    {
+     "chunk_id": "chk_e47a77f85d92",
+     "value": -1401.0,
+     "unit": "year",
+     "snippet": "The Dream Stele, also called the Sphinx Stele, is an epigraphic stele erected between the front paws of the Great Sphinx of Giza by the ancient Egyptian pharaoh Thutmose IV in the first year of the king's reign around 1401 BC, during the 18th Dynasty."
+    },
+    {
+     "chunk_id": "chk_19e142100393",
+     "value": -1400.0,
+     "unit": "year",
+     "snippet": "1400 BC, when the young Thutmose IV (1401–1391 or 1397–1388 BC) gathered a team and, after much effort, managed to dig out the front paws, between which he erected a shrine housing the Dream Stele, an inscribed granite slab (possibly a repurposed door lintel from one of Khafre's temples)."
+    },
+    {
+     "chunk_id": "chk_5b4843893709",
+     "value": -500.0,
+     "unit": "year",
+     "snippet": "The Orion correlation theory posits the Sphinx was built and aligned to face the constellation of Leo during the vernal equinox around 10,500 BC."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_great_sphinx",
+   "attribute": "height",
+   "claims": [
+    {
+     "chunk_id": "chk_af188cdccbf6",
+     "value": 3.6,
+     "unit": "m",
+     "snippet": "The Dream Stele is a rectangular stele made of granite, 3.6 metres (12 ft) tall and weighing 15 tons."
+    },
+    {
+     "chunk_id": "chk_ea3bcfa49277",
+     "value": 4.0,
+     "unit": "m",
+     "snippet": "The passage consists of an upper and a lower section, which are angled roughly 90 degrees to each other: The upper part ascends to a height of 4 metres (13 ft) above the ground-floor at a northwest direction."
+    },
+    {
+     "chunk_id": "chk_0b2f3d3542ab",
+     "value": 20.0,
+     "unit": "m",
+     "snippet": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_great_sphinx",
+   "attribute": "length",
+   "claims": [
+    {
+     "chunk_id": "chk_08b6448c7095",
+     "value": 45.0,
+     "unit": "m",
+     "snippet": "It's a single block of sandstone 45 m long by 22 m wide, bearing a man's head upon a lion's haunches."
+    },
+    {
+     "chunk_id": "chk_0b2f3d3542ab",
+     "value": 73.0,
+     "unit": "m",
+     "snippet": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_great_sphinx",
+   "attribute": "width",
+   "claims": [
+    {
+     "chunk_id": "chk_ea3bcfa49277",
+     "value": 1.0,
+     "unit": "m",
+     "snippet": "It runs between masonry veneer and the core body of the Sphinx and ends in a niche 1 metre (3.3 ft) wide and 1.8 metres (5.9 ft) high."
+    },
+    {
+     "chunk_id": "chk_5920e1c4cdf8",
+     "value": 1.3,
+     "unit": "m",
+     "snippet": "At the entrance it is 1.3 metres (4.3 ft) wide, narrowing to about 1.07 metres (3.5 ft) towards the end."
+    },
+    {
+     "chunk_id": "chk_311df4fd9034",
+     "value": 2.0,
+     "unit": "m",
+     "snippet": "At the top of the back it measures up to 2 metres (6.6 ft) in width."
+    },
+    {
+     "chunk_id": "chk_2cf5f62fa768",
+     "value": 12.0,
+     "unit": "m",
+     "snippet": "A monumental stairway—more than 12 metres (39 ft) wide—was erected, leading down to a pavement in front of the paws of the Sphinx."
+    },
+    {
+     "chunk_id": "chk_0b2f3d3542ab",
+     "value": 19.0,
+     "unit": "m",
+     "snippet": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+    },
+    {
+     "chunk_id": "chk_08b6448c7095",
+     "value": 22.0,
+     "unit": "m",
+     "snippet": "It's a single block of sandstone 45 m long by 22 m wide, bearing a man's head upon a lion's haunches."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_hatshepsut_temple",
+   "attribute": "built",
+   "claims": [
+    {
+     "chunk_id": "chk_1efe08bb80da",
+     "value": 320.0,
+     "unit": "year",
+     "snippet": "Around this time, a tomb (TT320) in a hidden recess in the cliffs to the south of the temple was carved to contain a cache of forty royal mummies, moved there from the Valley of the Kings by Twenty-first Dynasty priests, most likely to prevent further desecration and looting."
+    },
+    {
+     "chunk_id": "chk_523b0d321a22",
+     "value": 489.0,
+     "unit": "year",
+     "snippet": "Her tomb was built into the massif of the same cliffs as the temple, beneath the dominating peak of El Qurn (489 m (1,604 ft) AMSL) that caps her tomb, in a sense, like the pyramid capped the tomb of an Old Kingdom pharaoh."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_hatshepsut_temple",
+   "attribute": "height",
+   "claims": [
+    {
+     "chunk_id": "chk_03886ac0e9b9",
+     "value": 5.2,
+     "unit": "m",
+     "snippet": "The upper terrace opens to 26 columns each fronted by a 5.2 m (17 ft) tall Osiride statue of Hatshepsut."
+    },
+    {
+     "chunk_id": "chk_2404da804bc2",
+     "value": 6.35,
+     "unit": "m",
+     "snippet": "It measured 13.25 m (43.5 ft) deep by 5.25 m (17.2 ft) wide and had a vaulted ceiling 6.35 m (20.8 ft) high."
+    },
+    {
+     "chunk_id": "chk_73de8ac3c1e6",
+     "value": 7.8,
+     "unit": "m",
+     "snippet": "The outer ends of the porticoes hosted 7.8 m (26 ft) tall Osiride statues."
+    },
+    {
+     "chunk_id": "chk_63fda645dac6",
+     "value": 29.57,
+     "unit": "m",
+     "snippet": "It is 97 feet (30 m) tall."
+    },
+    {
+     "chunk_id": "chk_27f62ae4e803",
+     "value": 30.5,
+     "unit": "m",
+     "snippet": "To the Temple of Karnak, the preeminent residence of Amun, she contributed the Eighth Pylon – a pair of 30.5 m (100 ft) tall obelisks –, offering chapels, a shrine with another obelisk pair, and statues of herself."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_hatshepsut_temple",
+   "attribute": "length",
+   "claims": [
+    {
+     "chunk_id": "chk_add58b24b348",
+     "value": 4.5,
+     "unit": "m",
+     "snippet": "The barque likely measured 4.5 m (15 ft) in length."
+    },
+    {
+     "chunk_id": "chk_26dc44bc37b7",
+     "value": 37.0,
+     "unit": "m",
+     "snippet": "At its far eastern end, lay a valley temple followed by a 1 km (0.62 mi) long, 37 m (121 ft) wide causeway, which also hosted a barque station at its midpoint, that led to the entrance gate of the mortuary temple."
+    }
+   ]
+  },
+  {
+   "landmark_id": "lm_hatshepsut_temple",
+   "attribute": "width",
+   "claims": [
+    {
+     "chunk_id": "chk_2404da804bc2",
+     "value": 13.25,
+     "unit": "m",
+     "snippet": "It measured 13.25 m (43.5 ft) deep by 5.25 m (17.2 ft) wide and had a vaulted ceiling 6.35 m (20.8 ft) high."
+    },
+    {
+     "chunk_id": "chk_26dc44bc37b7",
+     "value": 36.88,
+     "unit": "m",
+     "snippet": "At its far eastern end, lay a valley temple followed by a 1 km (0.62 mi) long, 37 m (121 ft) wide causeway, which also hosted a barque station at its midpoint, that led to the entrance gate of the mortuary temple."
+    },
+    {
+     "chunk_id": "chk_37946e5d6bb5",
+     "value": 75.0,
+     "unit": "m",
+     "snippet": "The middle terrace measures 75 m (246 ft) deep by 90 m (300 ft) wide fronted by porticoes on the west and partially on the north sides."
+    },
+    {
+     "chunk_id": "chk_73de8ac3c1e6",
+     "value": 120.0,
+     "unit": "m",
+     "snippet": "The lower terrace measures 120 m (390 ft) deep by 75 m (246 ft) wide and was enclosed by a wall with a single 2 m (6.6 ft) wide entrance gate at the centre of its east side."
+    }
+   ]
+  }
+ ],
+ "chunk_count": 205,
+ "scopes": {
+  "landmark": 84,
+  "site": 69,
+  "mention": 52
+ }
 }
