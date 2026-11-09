@@ -199,25 +199,25 @@ Licenses below are from general knowledge and are **unverified**; each is confir
 
 | Component | Candidates | Expected license | Decided in |
 |---|---|---|---|
-| Language | Python 3.11+ | PSF | M3 (D-Q11) |
-| Packaging | uv or Poetry | MIT | M3 |
-| Typing and validation | pydantic v2; mypy or pyright | MIT | M3 |
-| HTTP API | FastAPI + uvicorn | MIT / BSD | M3 |
-| CLI | Typer | MIT | M3 |
-| ML runtime | PyTorch | BSD-3 | M3 |
+| Language | Python 3.12+ (3.13 in use) | PSF | Decided M3 (D-002) |
+| Packaging | uv with committed `uv.lock`; setuptools build backend | MIT | Decided M3 (D-021) |
+| Typing and validation | pydantic v2 (adapters and config only); mypy strict | MIT | Decided M3 (D-021) |
+| HTTP API | FastAPI + uvicorn | MIT / BSD | M10 |
+| CLI | argparse (standard library) | PSF | Decided M3 (D-021) |
+| ML runtime | PyTorch | BSD-3 | M4 |
 | Vision encoders | DINOv2; SigLIP / SigLIP 2; OpenAI CLIP / OpenCLIP | Apache-2.0; Apache-2.0; MIT | M4 (slice pick), M5 (benchmark) |
 | Local features, *if justified* | DISK; ALIKED; SIFT (OpenCV); LightGlue matcher | Apache-2.0; BSD-3; Apache-2.0; Apache-2.0 | M7 |
-| Vector index | FAISS; hnswlib; LanceDB; plain NumPy exact search | MIT; Apache-2.0; Apache-2.0; BSD | M3 |
+| Vector index | FAISS; hnswlib; LanceDB; plain NumPy exact search | MIT; Apache-2.0; Apache-2.0; BSD | M4 |
 | Text embeddings | bge-m3; multilingual-e5 | MIT | M4 (slice pick), M6 |
 | Sparse retrieval, *if justified* | bm25s or rank-bm25 | MIT | M6 |
 | Reranker, *if justified* | bge-reranker-v2-m3 | Apache-2.0 | M6 |
 | Generator (one adapter) | Hosted VLM API; open-weights VLM (Qwen2.5-VL, InternVL class); template | Provider terms; per variant | M8 (D-Q3) |
 | Claim-support verifier | NLI cross-encoder (DeBERTa class) or LLM judge | MIT; provider terms | M8 |
-| Configuration | pydantic-settings + YAML | MIT | M3 |
+| Configuration | pydantic-settings (runtime); YAML experiment configs from M4 | MIT | Decided M3 (D-021) |
 | Experiment records | Versioned report files under `reports/`; tracking server (MLflow, local backend) *if justified* | — ; Apache-2.0 | M4; reviewed at M5 |
 | Data versioning | Manifests + checksums; DVC *if justified* | — ; Apache-2.0 | M5 |
-| Quality tooling | pytest, ruff, mypy, import-linter, pre-commit, pip-audit | MIT / BSD | M3 |
-| CI | GitHub Actions | — | M3 (D-Q8) |
+| Quality tooling | pytest + pytest-cov, ruff (incl. security rules), mypy, import-linter, pip-audit; pre-commit not adopted | MIT / BSD | Decided M3 (D-021) |
+| CI | GitHub Actions, single Linux runner | — | Decided M3 (D-021) |
 | Container | Docker | — | M11 |
 
 ## 9. Portability plan

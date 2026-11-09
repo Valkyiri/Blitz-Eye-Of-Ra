@@ -1,0 +1,109 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eye-of-ra"
+version = "0.3.0.dev0"
+description = "Blitz: Eye of Ra — Egyptian landmark recognition with grounded, cited evidence (engineering foundation)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
+authors = [{ name = "Youssef Tarek Shaarawy" }]
+dependencies = [
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "jsonschema>=4.23,<5",
+]
+
+[project.scripts]
+eye-of-ra = "eye_of_ra.interfaces.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "import-linter>=2.0",
+  "pip-audit>=2.7",
+  "types-jsonschema>=4.23",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eye_of_ra = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "N", "ANN", "RUF", "PL", "SIM", "C4", "T20", "PTH", "ERA", "RET"]
+ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN", "PLR2004", "S603", "S607"]
+"src/eye_of_ra/interfaces/cli.py" = ["T201"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+files = ["src/eye_of_ra", "tests"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config"
+markers = [
+  "integration: exercises real repository data files or the CLI end to end",
+  "architecture: enforces module boundaries",
+]
+
+[tool.coverage.run]
+source = ["eye_of_ra"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+precision = 1
+fail_under = 80
+
+[tool.importlinter]
+root_package = "eye_of_ra"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: interfaces -> application -> domain"
+type = "layers"
+layers = ["eye_of_ra.interfaces", "eye_of_ra.application", "eye_of_ra.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Domain is standard-library only"
+type = "forbidden"
+source_modules = ["eye_of_ra.domain"]
+forbidden_modules = [
+  "eye_of_ra.adapters", "eye_of_ra.application", "eye_of_ra.interfaces", "eye_of_ra.config",
+  "pydantic", "pydantic_settings", "jsonschema",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on adapters, interfaces or config"
+type = "forbidden"
+source_modules = ["eye_of_ra.application"]
+forbidden_modules = ["eye_of_ra.adapters", "eye_of_ra.interfaces", "eye_of_ra.config"]
+
+[[tool.importlinter.contracts]]
+name = "Adapters depend only on domain"
+type = "forbidden"
+source_modules = ["eye_of_ra.adapters"]
+forbidden_modules = ["eye_of_ra.application", "eye_of_ra.interfaces", "eye_of_ra.config"]

@@ -1,0 +1,51 @@
+"""Secure configuration defaults and environment overrides."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from eye_of_ra.config.settings import REPOSITORY_ROOT, Settings
+
+
+def test_defaults_are_the_secure_choice(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("EYE_OF_RA_PERSIST_USER_IMAGES", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.persist_user_images is False
+    assert settings.strip_exif is True
+    assert settings.image_store_dir is None
+    assert settings.max_image_bytes > 0
+    assert settings.registry_path == Path("data/landmarks.json")
+
+
+def test_environment_overrides_are_applied_and_normalised(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_LOG_LEVEL", " debug ")
+    monkeypatch.setenv("EYE_OF_RA_MAX_IMAGE_BYTES", "1024")
+    settings = Settings(_env_file=None)
+    assert settings.log_level == "DEBUG"
+    assert settings.max_image_bytes == 1024
+
+
+def test_invalid_log_level_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_LOG_LEVEL", "LOUD")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_image_store_inside_repository_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_IMAGE_STORE_DIR", str(REPOSITORY_ROOT / "data" / "store"))
+    with pytest.raises(ValidationError, match="outside the repository"):
+        Settings(_env_file=None)
+
+
+def test_image_store_outside_repository_is_accepted(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("EYE_OF_RA_IMAGE_STORE_DIR", str(tmp_path))
+    assert Settings(_env_file=None).image_store_dir == tmp_path
+
+
+def test_unknown_prefixed_variables_are_rejected_to_catch_typos(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_PERSIST_USER_IMAGE", "true")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)

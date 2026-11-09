@@ -1,0 +1,50 @@
+# Environments and tool caches
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+
+# Secrets and local configuration (the example file is committed)
+.env
+.env.*
+!.env.example
+
+# Datasets, images, weights, caches and generated binaries.
+# Only manifests, schemas and reports are committed (D-008).
+data/store/
+data/images/
+data/cache/
+weights/
+models/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
+*.faiss
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

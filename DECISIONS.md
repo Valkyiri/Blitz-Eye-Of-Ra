@@ -1,6 +1,6 @@
 # Blitz: Eye of Ra — Decision Log
 
-**Updated:** 2026-11-09 (Milestone 2 final review corrections recorded). Lightweight ADR format. Statuses: **Accepted** (given by the project brief or settled), **Provisional** (working choice, revisited at the named milestone with evidence), **Proposed** (needs explicit approval before it takes effect). Assumptions live in PROJECT_SPEC.md §6 and are not repeated here.
+**Updated:** 2026-11-09 (Milestone 3 engineering foundation recorded). Lightweight ADR format. Statuses: **Accepted** (given by the project brief or settled), **Provisional** (working choice, revisited at the named milestone with evidence), **Proposed** (needs explicit approval before it takes effect). Assumptions live in PROJECT_SPEC.md §6 and are not repeated here.
 
 ## Part A — Decisions
 
@@ -10,8 +10,8 @@
 - **Decision:** One deployable; `interfaces → application → domain ← adapters`; boundaries enforced by tooling (ARCHITECTURE.md §1).
 - **Consequences:** Simple operations and testing; any later service extraction happens at port seams, not by rewrite.
 
-### D-002 Primary language and runtime: Python 3.11+
-- **Status:** Provisional (confirm in M3; D-Q11)
+### D-002 Primary language and runtime: Python 3.12+
+- **Status:** Accepted (confirmed in Milestone 3, 2026-11-09; resolves D-Q11). The package requires Python 3.12 or newer and is developed and tested on 3.13.9.
 - **Context:** The ML ecosystem (PyTorch, embedding models, vector indexes) is Python-first; API tooling is mature.
 - **Decision:** Python with strict typing and validated models at every boundary.
 - **Consequences:** Performance-critical paths rely on native libraries; no second language is planned.
@@ -106,6 +106,12 @@
 - **Decision:** Near-OOD from verified Commons categories of lookalike monuments (Egyptian monuments outside the set, reserve identities, foreign temples, pyramids and mosques); far-OOD from generic Commons categories, with Open Images as a license-verified alternative. Distractors split by group 50/50 between calib and test; never in gallery or val. Minimums: near-OOD 200, far-OOD 300.
 - **Consequences:** Abstention thresholds (D-006) are calibrated on both sets and reported separately (AC-4, AC-5).
 
+### D-021 Engineering foundation choices (Milestone 3)
+- **Status:** Accepted (2026-11-09; resolves D-Q8; evidence in reports/milestone_03_gate1.md)
+- **Context:** Milestone 3 had to deliver an installable, typed package with validators, tests and CI using the smallest tooling that meets the acceptance criteria, on a Windows machine with Python 3.13.9 and uv 0.12.3 available.
+- **Decision:** `uv` manages the project virtual environment and the committed `uv.lock` (PEP 621 `pyproject.toml`, PEP 735 `dev` dependency group, setuptools build backend). Runtime dependencies are limited to pydantic, pydantic-settings and jsonschema; pydantic is used only in adapters and config so the domain stays standard-library only. The CLI uses `argparse` (Typer dropped as unnecessary). Quality gates: ruff (including security rules), mypy strict, import-linter contracts plus an AST boundary test, pytest with coverage fail-under 80, pip-audit. CI: GitHub Actions on one Linux runner running the same commands. No ports were introduced (D-016); the manifest use case takes already-read lines and a schema-check callable as its test seam. Validation is two-layer and fails closed, with `license_class` derived only by the license table. Package license metadata is the placeholder `LicenseRef-Proprietary` (D-Q18).
+- **Consequences:** Setup is `uv sync`; every check is `uv run <tool>`; dependency changes go through the lock file. The provisional stack rows in ARCHITECTURE.md §8 that Milestone 3 settled are marked decided; API, ML runtime and index choices remain for the milestones that need them.
+
 ## Part B — Open decisions requiring approval
 
 | ID | Decision needed | Options | Recommendation | Decide by |
@@ -117,15 +123,16 @@
 | D-Q5 | Data sourcing policy | — | **Resolved 2026-11-09 → D-018 accepted** (Commons primary; public-domain, commercial-compatible permissive and reviewed reciprocal licenses; per-asset provenance, attribution and obligations mandatory; GFDL-only excluded initially; Flickr and GLDv2 conditional on D-Q15; no unauthorized scraping, no company data; no bulk collection authorized by the approval itself) | — |
 | D-Q6 | EXIF GPS as a recognition prior | Never; opt-in; default on | Opt-in, stripped after use (D-009); not in the M4 baseline | M5 |
 | D-Q7 | Deployment target | Local container; single VM; managed container service | Deferred; container stays cloud-agnostic; decide before hardening | M11 |
-| D-Q8 | CI provider | GitHub Actions; other | GitHub Actions (repository already on GitHub) | M3 |
+| D-Q8 | CI provider | — | **Resolved 2026-11-09 → D-021** (GitHub Actions, single Linux runner; workflow committed, first run pending push) | — |
 | D-Q9 | Arabic content timeline | Post-MVP; in parallel with M6 | Post-MVP (readiness only) | — |
 | D-Q10 | Multi-landmark image policy | — | **Resolved 2026-11-09 → D-015** | — |
-| D-Q11 | Primary language | Python; other | Python (D-002) | M3 |
+| D-Q11 | Primary language | — | **Resolved 2026-11-09 → D-002 accepted** (Python 3.12+, 3.13 in use) | — |
 | D-Q12 | Confirm the 12-milestone outline | — | **Resolved 2026-11-09 → D-014 accepted** | — |
 | D-Q13 | HEIC input support | Required; optional; none | Optional, added at M10 if a permissively licensed decoder is confirmed | M10 |
 | D-Q14 | Giza pyramid granularity | Three monument identities (accept low pairwise separability, rely on site-level fallback); two identities with Menkaure as a hard near-OOD case; one site-level identity for all three (would be a composite, contrary to D-015) | Three identities, Menkaure flagged at risk; decide on M4 slice evidence (include Giza in the slice) | M4 |
 | D-Q15 | Legal reading: Flickr API storage terms vs a frozen dataset; share-alike effects of CC BY-SA on gallery embeddings and evidence thumbnails | Treat the CC license as the reuse grant and the API as discovery only; avoid Flickr; obtain counsel | Obtain a written legal opinion before any Flickr collection; Commons CC BY-SA use proceeds with attribution rendered, pending the same opinion on derived artifacts | Before M4 collection |
 | D-Q16 | Freedom of panorama in Egypt for modern architecture (Grand Egyptian Museum, Bibliotheca Alexandrina, Cairo Tower, Baron Empain Palace, Montaza Palace) | Include; exclude modern buildings; include for research only | Legal check; if unresolved by Gate B, move the affected identities to reserve | Gate B (M5) |
 | D-Q17 | GFDL-only Commons files | — | **Resolved 2026-11-09 → D-018** (excluded initially; revisit only with a legal reading) | — |
+| D-Q18 | Code license for the repository (package metadata currently `LicenseRef-Proprietary`) | All rights reserved; permissive open source; source-available | Decide before the Milestone 12 release; keep the placeholder until then | M12 |
 
-Milestone 2 outcome: D-Q1 provisionally answered (D-017); D-Q5 and D-Q17 resolved (D-018 accepted). Gate A (before Milestone 3) still needs owners and target dates for D-Q14–D-Q16. Deferred items (D-Q2, D-Q3, D-Q7) are decided at the milestone that first needs them, not earlier. When an item is resolved, its row is marked Resolved with the date and the outcome is recorded as a new D-number in Part A.
+Milestone 2 outcome: D-Q1 provisionally answered (D-017); D-Q5 and D-Q17 resolved (D-018 accepted). Milestone 3 outcome: D-Q8 and D-Q11 resolved (D-021, D-002); D-Q18 opened. Gate A owners and dates for D-Q14–D-Q16 are still outstanding and must be settled before Milestone 4 collection. Deferred items (D-Q2, D-Q3, D-Q7) are decided at the milestone that first needs them, not earlier. When an item is resolved, its row is marked Resolved with the date and the outcome is recorded as a new D-number in Part A.

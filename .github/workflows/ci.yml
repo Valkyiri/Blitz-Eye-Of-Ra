@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # Single Linux runner: the developer works on Windows, so this adds cross-platform coverage at the lowest cost.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install from lock file
+        run: uv sync --locked --python 3.13
+
+      - name: Lint
+        run: uv run ruff check . --output-format=github
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy
+
+      - name: Architecture boundaries
+        run: uv run lint-imports
+
+      - name: Tests with coverage
+        run: uv run pytest --cov --cov-report=term-missing
+
+      - name: Dependency vulnerability audit
+        run: uv run pip-audit
+
+      - name: Landmark registry validation
+        run: uv run eye-of-ra validate-registry

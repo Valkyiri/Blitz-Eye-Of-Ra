@@ -27,18 +27,19 @@ Milestone 4 applies C1–C7 to 3–5 identities on real images with the M4 minim
 
 ### 2.1 License classification table
 
-`license_class` is assigned only by this table from the exact `license_raw` string. Strings not matched receive `unknown`. The table is versioned with the protocol; additions require a review note. Dual-licensed files (e.g., GFDL together with a CC BY-SA version) take the most permissive admissible CC license and keep the full string in `license_raw`.
+`license_class` is assigned only by this table (implemented in `src/eye_of_ra/domain/licensing.py`, table version `2026-11-09.1`). Matching is exact after normalisation (whitespace collapsed, case-folded) against the documented terms below; nothing is inferred from substrings, so negated or qualified strings such as `Not public domain` or `CC BY 4.0 - restrictions apply` are `unknown`. A string is split into parts only on the documented separators `/`, `,`, `;`, `&`, `|` and the words `or` / `and`; every part must be a documented term or the whole string is `unknown`. If any part is an NC or ND term the whole string is `excluded_nc_nd`; otherwise the most permissive admissible part wins (public domain over CC BY over CC BY-SA, then the highest version), which is how dual-licensed files (e.g., `GFDL / CC BY-SA 3.0`) resolve. The full raw string is always kept in `license_raw`. The table is versioned with the protocol; additions require a review note.
 
-| `license_raw` pattern (Commons `LicenseShortName` or equivalent) | `license` | `license_class` | `obligations` | Admissible |
+| Documented `license_raw` term (exact, after normalisation) | `license` | `license_class` | `obligations` | Admissible |
 |---|---|---|---|---|
-| `Public domain`, `PD-*`, `No known copyright restrictions` | `PDM-1.0` | `public_domain` | none | yes |
-| `CC0` | `CC0-1.0` | `public_domain` | none | yes |
-| `CC BY 1.0 / 2.0 / 2.5 / 3.0 / 4.0` (no SA, NC, ND) | `CC-BY-<v>` | `permissive` | attribution, link_license, indicate_changes (4.0) | yes |
-| `CC BY-SA 1.0 / 2.0 / 2.5 / 3.0 / 4.0` | `CC-BY-SA-<v>` | `reciprocal` | attribution, share_alike, link_license, indicate_changes (4.0) | yes, with `license_review_ref` (D-018, D-Q15) |
-| `GFDL` alone (no CC alternative) | `GFDL-1.2` | `excluded_gfdl_only` | — | no (D-018, initial exclusion) |
-| any `NC` or `ND` variant (`CC BY-NC`, `CC BY-ND`, `CC BY-NC-SA`, `CC BY-NC-ND`) | — | `excluded_nc_nd` | — | no |
-| `Copyrighted free use`, `Attribution` (generic), `FAL`, other free licenses | — | `unknown` until a reviewer adds a table row | — | no until mapped |
-| empty, `UNREADABLE`, unparsable | — | `unknown` | — | no (`license_unverified`) |
+| `Public domain`, `Public Domain Mark`, `Public Domain Mark 1.0`, `PDM-1.0`, `PDM-owner`, `PD-US`, `PD-old`, `PD-art`, `PD-self`, `PD-author`, `No known copyright restrictions` | `PDM-1.0` | `public_domain` | none | yes |
+| `CC0`, `CC0 1.0`, `CC0-1.0`, `CC0 1.0 Universal` | `CC0-1.0` | `public_domain` | none | yes |
+| `CC BY <v>` or `CC-BY-<v>`, v in 1.0 / 2.0 / 2.5 / 3.0 / 4.0, optional two-letter jurisdiction (`CC BY 2.0 fr`); no other words | `CC-BY-<v>` | `permissive` | attribution, link_license, indicate_changes (4.0) | yes |
+| `CC BY-SA <v>` or `CC-BY-SA-<v>`, same versions and jurisdiction rule | `CC-BY-SA-<v>` | `reciprocal` | attribution, share_alike, link_license, indicate_changes (4.0) | yes, with `license_review_ref` (D-018, D-Q15) |
+| `GFDL`, `GFDL 1.2`, `GFDL-1.2`, `GFDL 1.3`, `GFDL-1.3` with no admissible CC part | `GFDL-1.x` | `excluded_gfdl_only` | — | no (D-018, initial exclusion) |
+| `CC BY-NC`, `CC BY-ND`, `CC BY-NC-SA`, `CC BY-NC-ND` with a version, alone or as any part of a multi-part string | — | `excluded_nc_nd` | — | no |
+| Negated, qualified or contradictory strings (`Not public domain`, `Copyrighted, not public domain`, `Not CC0; all rights reserved`, `CC BY 4.0 - restrictions apply`, `Public domain; also CC BY-SA 3.0`) | — | `unknown` | — | no (`license_unverified`) |
+| `Copyrighted free use`, `Attribution` (generic), `FAL`, other free licenses, versions outside the list | — | `unknown` until a reviewer adds a table row | — | no until mapped |
+| empty, `UNREADABLE`, separators only, unparsable | — | `unknown` | — | no (`license_unverified`) |
 
 ## 3. Labelling guideline
 
