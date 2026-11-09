@@ -1,0 +1,852 @@
+{
+ "generated": "2026-11-09",
+ "method": "Commons API categoryinfo + depth-1 subcats + 50-file license sample",
+ "landmarks": {
+  "lm_khufu_pyramid": {
+   "resolved": "Category:Great Pyramid of Giza",
+   "via": "guess",
+   "files_top": 192,
+   "subcats": 14,
+   "search_hits": [],
+   "files_depth1": 891,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 8,
+    "permissive": 15,
+    "reciprocal": 26,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 34
+   },
+   "raw_total_top_plus_depth1": 1083,
+   "availability_tier": "A"
+  },
+  "lm_khafre_pyramid": {
+   "resolved": "Category:Pyramid of Khafra",
+   "via": "search",
+   "files_top": 183,
+   "subcats": 9,
+   "search_hits": [
+    "Category:Pyramid of Khafra",
+    "Category:Mastaba of Qar",
+    "Category:Idu",
+    "Category:Khafra",
+    "Category:Jewellery of the Egyptian 3rd dynasty"
+   ],
+   "files_depth1": 477,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 3,
+    "permissive": 22,
+    "reciprocal": 25,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 32
+   },
+   "raw_total_top_plus_depth1": 660,
+   "availability_tier": "A"
+  },
+  "lm_menkaure_pyramid": {
+   "resolved": "Category:Pyramid of Menkaure",
+   "via": "guess",
+   "files_top": 87,
+   "subcats": 3,
+   "search_hits": [],
+   "files_depth1": 37,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 6,
+    "permissive": 17,
+    "reciprocal": 27,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 35
+   },
+   "raw_total_top_plus_depth1": 124,
+   "availability_tier": "C"
+  },
+  "lm_great_sphinx": {
+   "resolved": "Category:Great Sphinx of Giza",
+   "via": "guess",
+   "files_top": 90,
+   "subcats": 15,
+   "search_hits": [],
+   "files_depth1": 904,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 13,
+    "permissive": 2,
+    "reciprocal": 34,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 33
+   },
+   "raw_total_top_plus_depth1": 994,
+   "availability_tier": "A"
+  },
+  "lm_djoser_step_pyramid": {
+   "resolved": "Category:Pyramid of Djoser",
+   "via": "guess",
+   "files_top": 200,
+   "subcats": 5,
+   "search_hits": [],
+   "files_depth1": 161,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 14,
+    "permissive": 4,
+    "reciprocal": 31,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 29
+   },
+   "raw_total_top_plus_depth1": 361,
+   "availability_tier": "B"
+  },
+  "lm_bent_pyramid": {
+   "resolved": "Category:Bent Pyramid",
+   "via": "guess",
+   "files_top": 135,
+   "subcats": 4,
+   "search_hits": [],
+   "files_depth1": 87,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 1,
+    "permissive": 18,
+    "reciprocal": 31,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 24
+   },
+   "raw_total_top_plus_depth1": 222,
+   "availability_tier": "B"
+  },
+  "lm_red_pyramid": {
+   "resolved": "Category:Red Pyramid",
+   "via": "guess",
+   "files_top": 84,
+   "subcats": 1,
+   "search_hits": [],
+   "files_depth1": 30,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 2,
+    "permissive": 13,
+    "reciprocal": 35,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 24
+   },
+   "raw_total_top_plus_depth1": 114,
+   "availability_tier": "C"
+  },
+  "lm_karnak_temple": {
+   "resolved": "Category:Karnak",
+   "via": "guess",
+   "files_top": 78,
+   "subcats": 2,
+   "search_hits": [],
+   "files_depth1": 491,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 8,
+    "permissive": 25,
+    "reciprocal": 15,
+    "excluded": 0,
+    "unknown": 2,
+    "distinct_authors": 24
+   },
+   "raw_total_top_plus_depth1": 569,
+   "availability_tier": "A"
+  },
+  "lm_luxor_temple": {
+   "resolved": "Category:Luxor Temple",
+   "via": "guess",
+   "files_top": 855,
+   "subcats": 20,
+   "search_hits": [],
+   "files_depth1": 1733,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 4,
+    "permissive": 1,
+    "reciprocal": 44,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 8
+   },
+   "raw_total_top_plus_depth1": 2588,
+   "availability_tier": "A"
+  },
+  "lm_hatshepsut_temple": {
+   "resolved": "Category:Mortuary Temple of Hatshepsut",
+   "via": "guess",
+   "files_top": 857,
+   "subcats": 20,
+   "search_hits": [],
+   "files_depth1": 2200,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 7,
+    "permissive": 4,
+    "reciprocal": 38,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 11
+   },
+   "raw_total_top_plus_depth1": 3057,
+   "availability_tier": "A"
+  },
+  "lm_colossi_of_memnon": {
+   "resolved": "Category:Colossi of Memnon",
+   "via": "guess",
+   "files_top": 319,
+   "subcats": 4,
+   "search_hits": [],
+   "files_depth1": 219,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 0,
+    "permissive": 14,
+    "reciprocal": 36,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 18
+   },
+   "raw_total_top_plus_depth1": 538,
+   "availability_tier": "A"
+  },
+  "lm_medinet_habu": {
+   "resolved": "Category:Medinet Habu",
+   "via": "guess",
+   "files_top": 32,
+   "subcats": 3,
+   "search_hits": [],
+   "files_depth1": 607,
+   "license_sample": {
+    "n": 32,
+    "public_domain": 0,
+    "permissive": 9,
+    "reciprocal": 23,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 9
+   },
+   "raw_total_top_plus_depth1": 639,
+   "availability_tier": "A"
+  },
+  "lm_ramesseum": {
+   "resolved": "Category:Ramesseum",
+   "via": "guess",
+   "files_top": 472,
+   "subcats": 13,
+   "search_hits": [],
+   "files_depth1": 449,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 2,
+    "permissive": 25,
+    "reciprocal": 23,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 16
+   },
+   "raw_total_top_plus_depth1": 921,
+   "availability_tier": "A"
+  },
+  "lm_edfu_temple": {
+   "resolved": "Category:Edfu Temple",
+   "via": "search",
+   "files_top": 339,
+   "subcats": 17,
+   "search_hits": [
+    "Category:Edfu Temple",
+    "Category:Libraries of Edfu Temple",
+    "Category:Courtyard of Edfu Temple",
+    "Category:Open air museum in Edfu Temple",
+    "Category:Interior of Edfu Temple"
+   ],
+   "files_depth1": 1490,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 13,
+    "permissive": 1,
+    "reciprocal": 36,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 15
+   },
+   "raw_total_top_plus_depth1": 1829,
+   "availability_tier": "A"
+  },
+  "lm_kom_ombo_temple": {
+   "resolved": "Category:Temple of Kom Ombo",
+   "via": "guess",
+   "files_top": 717,
+   "subcats": 17,
+   "search_hits": [],
+   "files_depth1": 1029,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 4,
+    "permissive": 1,
+    "reciprocal": 45,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 11
+   },
+   "raw_total_top_plus_depth1": 1746,
+   "availability_tier": "A"
+  },
+  "lm_dendera_temple": {
+   "resolved": "Category:Dendera Temple complex",
+   "via": "guess",
+   "files_top": 335,
+   "subcats": 11,
+   "search_hits": [],
+   "files_depth1": 450,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 6,
+    "permissive": 16,
+    "reciprocal": 28,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 13
+   },
+   "raw_total_top_plus_depth1": 785,
+   "availability_tier": "A"
+  },
+  "lm_philae_isis_temple": {
+   "resolved": "Category:Philae",
+   "via": "guess",
+   "files_top": 178,
+   "subcats": 19,
+   "search_hits": [],
+   "files_depth1": 1250,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 7,
+    "permissive": 7,
+    "reciprocal": 32,
+    "excluded": 0,
+    "unknown": 4,
+    "distinct_authors": 14
+   },
+   "raw_total_top_plus_depth1": 1428,
+   "availability_tier": "A"
+  },
+  "lm_unfinished_obelisk": {
+   "resolved": "Category:Unfinished obelisk in Aswan",
+   "via": "search",
+   "files_top": 182,
+   "subcats": 1,
+   "search_hits": [
+    "Category:Unfinished obelisk in Aswan",
+    "Category:Unfinished obelisk in Aswan - details",
+    "Category:Stone quarries of Assuan",
+    "Category:La Trinité-des-Monts, vue prise de la Villa Médicis (RF 2041) by Jean-Baptiste-Camille Corot"
+   ],
+   "files_depth1": 29,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 2,
+    "permissive": 37,
+    "reciprocal": 11,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 6
+   },
+   "raw_total_top_plus_depth1": 211,
+   "availability_tier": "B"
+  },
+  "lm_abu_simbel_great_temple": {
+   "resolved": "Category:Great Temple of Abu Simbel",
+   "via": "guess",
+   "files_top": 245,
+   "subcats": 5,
+   "search_hits": [],
+   "files_depth1": 829,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 14,
+    "permissive": 3,
+    "reciprocal": 31,
+    "excluded": 0,
+    "unknown": 2,
+    "distinct_authors": 19
+   },
+   "raw_total_top_plus_depth1": 1074,
+   "availability_tier": "A"
+  },
+  "lm_abu_simbel_nefertari_temple": {
+   "resolved": "Category:Little Temple of Abu Simbel",
+   "via": "search-fixup",
+   "files_top": 215,
+   "subcats": 6,
+   "files_depth1": 430,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 8,
+    "permissive": 4,
+    "reciprocal": 38,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 17
+   },
+   "superseded_first_pass": "Category:Interior of the Little Temple of Abu Simbel",
+   "raw_total_top_plus_depth1": 645,
+   "availability_tier": "A"
+  },
+  "lm_muhammad_ali_mosque": {
+   "resolved": "Category:Muhammad Ali Mosque",
+   "via": "guess",
+   "files_top": 108,
+   "subcats": 5,
+   "search_hits": [],
+   "files_depth1": 547,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 36,
+    "permissive": 1,
+    "reciprocal": 13,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 11
+   },
+   "raw_total_top_plus_depth1": 655,
+   "availability_tier": "A"
+  },
+  "lm_sultan_hassan_mosque": {
+   "resolved": "Category:Mosque-Madrasa of Sultan Hassan",
+   "via": "search-fixup",
+   "files_top": 87,
+   "subcats": 6,
+   "files_depth1": 319,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 32,
+    "permissive": 3,
+    "reciprocal": 15,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 20
+   },
+   "superseded_first_pass": "Category:Mosque-Madrassa of Sultan Hassan",
+   "raw_total_top_plus_depth1": 406,
+   "availability_tier": "A"
+  },
+  "lm_al_azhar_mosque": {
+   "resolved": "Category:Al-Azhar Mosque",
+   "via": "guess",
+   "files_top": 335,
+   "subcats": 17,
+   "search_hits": [],
+   "files_depth1": 342,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 1,
+    "permissive": 4,
+    "reciprocal": 45,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 14
+   },
+   "raw_total_top_plus_depth1": 677,
+   "availability_tier": "A"
+  },
+  "lm_ibn_tulun_mosque": {
+   "resolved": "Category:Mosque of Ibn Tulun",
+   "via": "guess",
+   "files_top": 243,
+   "subcats": 9,
+   "search_hits": [],
+   "files_depth1": 455,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 32,
+    "permissive": 0,
+    "reciprocal": 18,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 10
+   },
+   "raw_total_top_plus_depth1": 698,
+   "availability_tier": "A"
+  },
+  "lm_khan_el_khalili": {
+   "resolved": "Category:Khan el-Khalili",
+   "via": "guess",
+   "files_top": 184,
+   "subcats": 8,
+   "search_hits": [],
+   "files_depth1": 151,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 2,
+    "permissive": 6,
+    "reciprocal": 41,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 25
+   },
+   "raw_total_top_plus_depth1": 335,
+   "availability_tier": "B"
+  },
+  "lm_hanging_church": {
+   "resolved": "Category:Hanging Church",
+   "via": "guess",
+   "files_top": 98,
+   "subcats": 4,
+   "search_hits": [],
+   "files_depth1": 192,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 1,
+    "permissive": 7,
+    "reciprocal": 42,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 15
+   },
+   "raw_total_top_plus_depth1": 290,
+   "availability_tier": "B"
+  },
+  "lm_egyptian_museum": {
+   "resolved": "Category:Egyptian Museum (Cairo)",
+   "via": "guess",
+   "files_top": 45,
+   "subcats": 11,
+   "search_hits": [],
+   "files_depth1": 487,
+   "license_sample": {
+    "n": 45,
+    "public_domain": 24,
+    "permissive": 4,
+    "reciprocal": 16,
+    "excluded": 0,
+    "unknown": 1,
+    "distinct_authors": 16
+   },
+   "raw_total_top_plus_depth1": 532,
+   "availability_tier": "A"
+  },
+  "lm_grand_egyptian_museum": {
+   "resolved": "Category:Grand Egyptian Museum",
+   "via": "guess",
+   "files_top": 360,
+   "subcats": 11,
+   "search_hits": [],
+   "files_depth1": 265,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 7,
+    "permissive": 3,
+    "reciprocal": 40,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 8
+   },
+   "raw_total_top_plus_depth1": 625,
+   "availability_tier": "A"
+  },
+  "lm_cairo_tower": {
+   "resolved": "Category:Cairo Tower",
+   "via": "guess",
+   "files_top": 21,
+   "subcats": 4,
+   "search_hits": [],
+   "files_depth1": 93,
+   "license_sample": {
+    "n": 21,
+    "public_domain": 0,
+    "permissive": 0,
+    "reciprocal": 21,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 17
+   },
+   "raw_total_top_plus_depth1": 114,
+   "availability_tier": "C"
+  },
+  "lm_baron_empain_palace": {
+   "resolved": "Category:Baron Empain Palace",
+   "via": "guess",
+   "files_top": 232,
+   "subcats": 0,
+   "search_hits": [],
+   "files_depth1": 0,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 0,
+    "permissive": 29,
+    "reciprocal": 21,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 8
+   },
+   "raw_total_top_plus_depth1": 232,
+   "availability_tier": "B"
+  },
+  "lm_qaitbay_citadel": {
+   "resolved": "Category:Citadel of Qaitbay",
+   "via": "guess",
+   "files_top": 254,
+   "subcats": 8,
+   "search_hits": [],
+   "files_depth1": 823,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 1,
+    "permissive": 1,
+    "reciprocal": 48,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 24
+   },
+   "raw_total_top_plus_depth1": 1077,
+   "availability_tier": "A"
+  },
+  "lm_bibliotheca_alexandrina": {
+   "resolved": "Category:Bibliotheca Alexandrina",
+   "via": "guess",
+   "files_top": 130,
+   "subcats": 13,
+   "search_hits": [],
+   "files_depth1": 650,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 3,
+    "permissive": 9,
+    "reciprocal": 38,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 26
+   },
+   "raw_total_top_plus_depth1": 780,
+   "availability_tier": "A"
+  },
+  "lm_pompeys_pillar": {
+   "resolved": "Category:Pompey's Pillar, Alexandria",
+   "via": "search",
+   "files_top": 152,
+   "subcats": 2,
+   "search_hits": [
+    "Category:Pompey's Pillar, Alexandria",
+    "Category:Pompey's Pillar, Alexandria In 2017",
+    "Category:Pompeys Pillar National Monument",
+    "Category:Trails in Pompeys Pillar National Monument",
+    "Category:Pompey's Pillar, Alexandria in art"
+   ],
+   "files_depth1": 85,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 33,
+    "permissive": 3,
+    "reciprocal": 11,
+    "excluded": 0,
+    "unknown": 3,
+    "distinct_authors": 21
+   },
+   "raw_total_top_plus_depth1": 237,
+   "availability_tier": "B"
+  },
+  "lm_montaza_palace": {
+   "resolved": "Category:Montaza Palace",
+   "via": "guess",
+   "files_top": 183,
+   "subcats": 8,
+   "search_hits": [],
+   "files_depth1": 373,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 1,
+    "permissive": 13,
+    "reciprocal": 36,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 22
+   },
+   "raw_total_top_plus_depth1": 556,
+   "availability_tier": "A"
+  },
+  "lm_st_catherine_monastery": {
+   "resolved": "Category:Saint Catherine Monastery, Mount Sinai",
+   "via": "search-fixup",
+   "files_top": 40,
+   "subcats": 6,
+   "files_depth1": 463,
+   "license_sample": {
+    "n": 40,
+    "public_domain": 0,
+    "permissive": 3,
+    "reciprocal": 37,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 11
+   },
+   "superseded_first_pass": "Category:Complex of Saint-Catherine's Greek monastery, Kyiv",
+   "raw_total_top_plus_depth1": 503,
+   "availability_tier": "A"
+  },
+  "lm_shali_fortress": {
+   "resolved": "Category:Shali",
+   "via": "guess",
+   "files_top": 477,
+   "subcats": 3,
+   "search_hits": [],
+   "files_depth1": 356,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 22,
+    "permissive": 18,
+    "reciprocal": 10,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 10
+   },
+   "raw_total_top_plus_depth1": 833,
+   "availability_tier": "A"
+  },
+  "lm_white_desert": {
+   "resolved": "Category:White Desert, Egypt",
+   "via": "search",
+   "files_top": 155,
+   "subcats": 1,
+   "search_hits": [
+    "Category:White Desert, Egypt",
+    "Category:The White Desert",
+    "Category:Eremarionta immaculata",
+    "Category:Crystal Mountain, White Desert",
+    "Category:White Sun of the Desert"
+   ],
+   "files_depth1": 48,
+   "license_sample": {
+    "n": 50,
+    "public_domain": 3,
+    "permissive": 19,
+    "reciprocal": 28,
+    "excluded": 0,
+    "unknown": 0,
+    "distinct_authors": 23
+   },
+   "raw_total_top_plus_depth1": 203,
+   "availability_tier": "B"
+  }
+ },
+ "near_ood": {
+  "Category:Al-Rifa'i Mosque": {
+   "files_top": 56,
+   "subcats": 4
+  },
+  "Category:Meidum Pyramid": {
+   "files_top": 78,
+   "subcats": 3
+  },
+  "Category:Temple of Kalabsha": {
+   "files_top": 225,
+   "subcats": 2
+  },
+  "Category:Pyramid of Unas": {
+   "files_top": 109,
+   "subcats": 4
+  },
+  "Category:Al-Hakim Mosque": {
+   "files_top": 58,
+   "subcats": 9
+  },
+  "Category:Al-Hussein Mosque": {
+   "files_top": 7,
+   "subcats": 5
+  },
+  "Category:Deir el-Medina": {
+   "files_top": 260,
+   "subcats": 11
+  },
+  "Category:Angkor Wat": {
+   "files_top": 754,
+   "subcats": 22
+  },
+  "Category:Parthenon": {
+   "files_top": 182,
+   "subcats": 31
+  },
+  "Category:Hagia Sophia": {
+   "files_top": 125,
+   "subcats": 22
+  },
+  "Category:Persepolis": {
+   "files_top": 125,
+   "subcats": 8
+  },
+  "Category:Baalbek": {
+   "files_top": 159,
+   "subcats": 18
+  },
+  "Category:Taj Mahal": {
+   "files_top": 159,
+   "subcats": 23
+  },
+  "Category:Esna Temple": {
+   "files_top": 97,
+   "subcats": 5,
+   "resolved_from_query": "Esna temple Khnum"
+  },
+  "Category:Temple of Seti I in Abydos": {
+   "files_top": 105,
+   "subcats": 20,
+   "resolved_from_query": "Temple of Seti I Abydos"
+  },
+  "Category:Pirámide del Sol": {
+   "files_top": 420,
+   "subcats": 4,
+   "resolved_from_query": "Pyramid of the Sun Teotihuacan"
+  },
+  "Category:Al Khazneh": {
+   "files_top": 181,
+   "subcats": 9,
+   "resolved_from_query": "Al-Khazneh Petra"
+  },
+  "Category:Sheikh Zayed Mosque": {
+   "files_top": 89,
+   "subcats": 4,
+   "resolved_from_query": "Sheikh Zayed Mosque Abu Dhabi"
+  },
+  "Category:Luxor Resort & Casino": {
+   "files_top": 27,
+   "subcats": 12,
+   "resolved_from_query": "Luxor Las Vegas"
+  },
+  "Category:Pyramids of Meroe": {
+   "files_top": 233,
+   "subcats": 3,
+   "resolved_from_query": "Meroe pyramids Sudan"
+  },
+  "Category:Sultan Ahmed I Mosque": {
+   "files_top": 115,
+   "subcats": 11,
+   "resolved_from_query": "Sultan Ahmed Mosque Istanbul"
+  }
+ },
+ "api_requests": 126,
+ "shali_parent_categories": [
+  "Category:Pages with coordinates",
+  "Category:Siwa",
+  "Category:Siwa Town",
+  "Category:Uses of Wikidata Infobox",
+  "Category:Uses of Wikidata Infobox with maps"
+ ],
+ "api_requests_total": 162,
+ "tier_thresholds_raw_total": {
+  "A": ">= 400",
+  "B": "150-399",
+  "C": "< 150"
+ },
+ "caveats": [
+  "Counts are raw Commons files in the category (direct) plus files in depth-1 subcategories only; deeper levels not counted.",
+  "Raw files include non-photographs, artifacts, maps, historic images and duplicates; usable tourist-style photos are a fraction.",
+  "License classes come from a 50-file sample per category (LicenseShortName), not a census; per-file re-check is required at collection.",
+  "No images were downloaded; metadata only."
+ ]
+}

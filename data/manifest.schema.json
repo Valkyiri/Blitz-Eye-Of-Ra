@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Valkyiri/Blitz-Eye-Of-Ra/data/manifest.schema.json",
+  "title": "Eye of Ra image manifest record",
+  "description": "One record per image, stored as JSON Lines (manifest.jsonl). Two record stages. 'candidate' is a metadata-only row created before any download: no image id, no pixels, no label (label_status 'unlabelled' or 'excluded'), split always 'unassigned'. 'admitted' is a downloaded, hashed, human-labelled image: SHA-256, dimensions, MIME and a normalized license are mandatory, and only admissible license classes (public_domain, permissive, reciprocal) may reach this stage. Images rejected after download stay candidate records with label_status 'excluded' and may carry hash fields. Checks that need the registry or the license table are listed under x-registry-validation and are enforced by the manifest validator (FR-9, data/DATASET_PROTOCOL.md §9), not by this schema. Binary images live outside git (D-008). All example records are synthetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidate_id", "record_stage", "dataset_version", "label_status", "source", "source_item_id", "source_url",
+    "source_group_id", "license_raw", "license_class", "obligations", "split", "review_status"
+  ],
+  "properties": {
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^cand_[0-9a-f]{16}$",
+      "description": "Stable before download: 'cand_' + first 16 hex characters of SHA-256 of '<source>:<source_item_id>'."
+    },
+    "image_id": {
+      "type": "string",
+      "pattern": "^img_[0-9a-f]{16}$",
+      "description": "Stable after download: 'img_' + first 16 hex characters of the SHA-256 of the file bytes. Admitted records only; must equal sha256[0:16] (registry-aware check)."
+    },
+    "record_stage": { "enum": ["candidate", "admitted"] },
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of the dataset release this record belongs to."
+    },
+    "label_status": {
+      "enum": ["unlabelled", "primary", "ambiguous", "distractor_near", "distractor_far", "excluded"],
+      "description": "unlabelled = candidate awaiting download and labelling; primary = one evident monument (D-015 rule 1); ambiguous = in-set site, no single evident monument (rule 2); distractor_near/far = out-of-set evaluation image; excluded = kept for audit, never used."
+    },
+    "landmark_id": {
+      "type": ["string", "null"],
+      "pattern": "^lm_[a-z0-9_]+$",
+      "description": "Registry id from data/landmarks.json. Required for primary; null for distractors; optional for ambiguous."
+    },
+    "site_id": {
+      "type": ["string", "null"],
+      "pattern": "^site_[a-z0-9_]+$",
+      "description": "Physical site id from the registry. Required for primary and ambiguous."
+    },
+    "region_id": {
+      "type": ["string", "null"],
+      "pattern": "^reg_[a-z0-9_]+$",
+      "description": "Region id from the registry; reporting only, never a target."
+    },
+    "distractor_category": {
+      "type": ["string", "null"],
+      "description": "For distractors: the source category or theme (e.g., 'Category:Al-Rifa'i Mosque', 'food'). Reserve identities appear here, never in landmark_id."
+    },
+    "view_type": {
+      "enum": ["exterior_wide", "facade", "interior", "detail", "aerial", "night", "unknown"],
+      "description": "Dominant framing. 'detail' = relief, statue, or element in situ with the monument context still identifiable."
+    },
+    "conditions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["crowd", "occlusion", "partial", "low_light", "weather", "selfie", "scaffolding", "watermark", "vehicle"] },
+      "description": "Coverage dimensions used for stratified error analysis."
+    },
+    "source": {
+      "enum": ["wikimedia_commons", "flickr", "gldv2_index", "self_collected", "other"],
+      "description": "Acquisition channel. flickr and gldv2_index are permitted only after the review required by D-018 / D-Q15."
+    },
+    "source_item_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Channel-native identifier (Commons file title or page id, Flickr photo id, GLDv2 image id, local capture id)."
+    },
+    "source_url": { "type": "string", "format": "uri" },
+    "source_group_id": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Normalized photographer or uploader identity, '<source>:<normalized author>'. Unit of group-disjoint splitting; a group never appears in two splits."
+    },
+    "session_id": {
+      "type": ["string", "null"],
+      "description": "'<source_group_id>:<YYYY-MM-DD>' from capture date (preferred) or upload date. Finer leakage unit; recorded for audit."
+    },
+    "author": { "type": ["string", "null"] },
+    "author_url": { "type": ["string", "null"], "format": "uri" },
+    "captured_at": { "type": ["string", "null"], "format": "date", "description": "From EXIF or source metadata; GPS is never stored." },
+    "uploaded_at": { "type": ["string", "null"], "format": "date" },
+    "license_raw": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact license string as read from the source (e.g., Commons LicenseShortName), never edited. Use the literal 'UNREADABLE' when the source gives none."
+    },
+    "license": {
+      "type": ["string", "null"],
+      "description": "Normalized SPDX-style identifier produced by the license table (DATASET_PROTOCOL.md §2.1), e.g. CC-BY-SA-4.0, CC-BY-2.0, CC0-1.0, PDM-1.0. Null until classified; required for admitted records."
+    },
+    "license_class": {
+      "enum": ["public_domain", "permissive", "reciprocal", "excluded_nc_nd", "excluded_gfdl_only", "excluded_other", "unknown"],
+      "description": "Assigned only by the license table, never by hand. Admissible: public_domain, permissive, reciprocal. Every other value forces label_status 'excluded' at the candidate stage (see allOf)."
+    },
+    "license_review_ref": {
+      "type": ["string", "null"],
+      "description": "Reference to the policy review that admitted this reciprocal license (D-018, D-Q15), e.g. 'LR-2026-001'. Required for admitted reciprocal records."
+    },
+    "license_url": { "type": ["string", "null"], "format": "uri" },
+    "attribution_text": {
+      "type": ["string", "null"],
+      "description": "Ready-to-render attribution: author, title, source URL, license. Required unless license_class is public_domain."
+    },
+    "obligations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["attribution", "share_alike", "indicate_changes", "link_license"] },
+      "description": "Reuse obligations carried into responses and dataset cards. Empty array for public domain."
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Hash of the original file bytes; exact-duplicate key. Mandatory for admitted records." },
+    "phash": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "64-bit perceptual hash; near-duplicate key. Mandatory for admitted records." },
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "mime": { "enum": ["image/jpeg", "image/png", "image/webp"] },
+    "split": {
+      "enum": ["gallery", "val", "calib", "test", "unassigned"],
+      "description": "gallery = reference/prototype set (admitted primary images with certain labels only); val = model selection; calib = threshold calibration (includes distractors); test = frozen evaluation (includes distractors and ambiguous). Candidates are always unassigned."
+    },
+    "split_version": {
+      "type": ["string", "null"],
+      "description": "Identifier of the frozen split assignment (seed + protocol version), e.g. 'splits-v1-seed20261109'. Required for admitted records."
+    },
+    "exclusion_reason": {
+      "type": ["string", "null"],
+      "enum": [null, "not_photograph", "artifact_closeup", "historic_pre_1950", "derivative_work", "low_resolution", "duplicate", "license_unverified", "license_excluded", "prominent_faces", "out_of_scope"],
+      "description": "Required when label_status is excluded."
+    },
+    "label_confidence": { "enum": ["certain", "probable"], "description": "Labeller's confidence in landmark_id. 'probable' never enters the gallery." },
+    "labeler": { "type": ["string", "null"], "description": "Labeller identifier (pseudonymous)." },
+    "labeled_at": { "type": ["string", "null"], "format": "date" },
+    "review_status": { "enum": ["unreviewed", "reviewed", "disputed"] },
+    "notes": { "type": ["string", "null"], "maxLength": 500 }
+  },
+  "allOf": [
+    {
+      "$comment": "R1 candidate stage: metadata only, no image id, no split, no landmark label yet",
+      "if": { "properties": { "record_stage": { "const": "candidate" } } },
+      "then": {
+        "not": { "required": ["image_id"] },
+        "properties": { "split": { "const": "unassigned" }, "label_status": { "enum": ["unlabelled", "excluded"] } }
+      }
+    },
+    {
+      "$comment": "R2 admitted stage: downloaded, hashed, labelled, admissible license only",
+      "if": { "properties": { "record_stage": { "const": "admitted" } } },
+      "then": {
+        "required": ["image_id", "sha256", "phash", "width", "height", "mime", "license", "split_version", "labeled_at"],
+        "properties": {
+          "label_status": { "enum": ["primary", "ambiguous", "distractor_near", "distractor_far"] },
+          "license_class": { "enum": ["public_domain", "permissive", "reciprocal"] },
+          "license": { "type": "string", "minLength": 2 },
+          "split_version": { "type": "string", "minLength": 3 },
+          "labeled_at": { "type": "string" }
+        }
+      }
+    },
+    {
+      "$comment": "R3 non-admissible license classes can only exist as excluded candidates",
+      "if": { "properties": { "license_class": { "enum": ["excluded_nc_nd", "excluded_gfdl_only", "excluded_other", "unknown"] } } },
+      "then": {
+        "required": ["exclusion_reason"],
+        "properties": {
+          "record_stage": { "const": "candidate" },
+          "label_status": { "const": "excluded" },
+          "exclusion_reason": { "enum": ["license_excluded", "license_unverified"] },
+          "split": { "const": "unassigned" }
+        }
+      }
+    },
+    {
+      "$comment": "R4 primary label needs the full registry triple, a view type and a confidence",
+      "if": { "properties": { "label_status": { "const": "primary" } } },
+      "then": {
+        "required": ["landmark_id", "site_id", "region_id", "view_type", "label_confidence"],
+        "properties": { "landmark_id": { "type": "string" }, "site_id": { "type": "string" }, "region_id": { "type": "string" } }
+      }
+    },
+    {
+      "$comment": "R5 ambiguous label needs the physical site",
+      "if": { "properties": { "label_status": { "const": "ambiguous" } } },
+      "then": { "required": ["site_id", "view_type"], "properties": { "site_id": { "type": "string" } } }
+    },
+    {
+      "$comment": "R6 distractors carry no landmark and never enter gallery or val",
+      "if": { "properties": { "label_status": { "enum": ["distractor_near", "distractor_far"] } } },
+      "then": {
+        "required": ["distractor_category"],
+        "properties": { "landmark_id": { "type": "null" }, "distractor_category": { "type": "string" }, "split": { "enum": ["calib", "test", "unassigned"] } }
+      }
+    },
+    {
+      "$comment": "R7 excluded records state why and are never assigned",
+      "if": { "properties": { "label_status": { "const": "excluded" } } },
+      "then": { "required": ["exclusion_reason"], "properties": { "exclusion_reason": { "type": "string" }, "split": { "const": "unassigned" } } }
+    },
+    {
+      "$comment": "R8 gallery admits only admitted primary images with certain labels",
+      "if": { "properties": { "split": { "const": "gallery" } } },
+      "then": {
+        "required": ["label_confidence"],
+        "properties": { "record_stage": { "const": "admitted" }, "label_status": { "const": "primary" }, "label_confidence": { "const": "certain" } }
+      }
+    },
+    {
+      "$comment": "R9 permissive and reciprocal licenses need attribution",
+      "if": { "properties": { "license_class": { "enum": ["permissive", "reciprocal"] } } },
+      "then": {
+        "required": ["attribution_text", "license_url"],
+        "properties": { "attribution_text": { "type": "string", "minLength": 8 }, "license_url": { "type": "string" }, "obligations": { "contains": { "const": "attribution" } } }
+      }
+    },
+    {
+      "$comment": "R10 reciprocal licenses carry share-alike",
+      "if": { "properties": { "license_class": { "const": "reciprocal" } } },
+      "then": { "properties": { "obligations": { "contains": { "const": "share_alike" } } } }
+    },
+    {
+      "$comment": "R11 an admitted reciprocal record must cite the license review that admitted it",
+      "if": { "properties": { "license_class": { "const": "reciprocal" }, "record_stage": { "const": "admitted" } } },
+      "then": { "required": ["license_review_ref"], "properties": { "license_review_ref": { "type": "string", "minLength": 3 } } }
+    }
+  ],
+  "x-registry-validation": [
+    "landmark_id must exist in data/landmarks.json with selection.status 'shortlisted' or 'shortlisted_at_risk'; reserve identities may appear only as distractor_category on distractor_near records.",
+    "For primary records, site_id and region_id must equal the registry values for landmark_id; for ambiguous records, site_id must exist in the registry.",
+    "license_raw must map to license and license_class through the versioned license table (DATASET_PROTOCOL.md §2.1); strings not in the table receive license_class 'unknown'. Hand-set classes are rejected by comparing against the table output.",
+    "An admitted record's candidate_id must exist as a candidate record in the same dataset version with identical source, source_item_id and license_raw.",
+    "image_id must equal 'img_' + sha256[0:16]; sha256 must match the stored file; candidate_id must equal 'cand_' + sha256('<source>:<source_item_id>')[0:16].",
+    "No source_group_id and no session_id may appear in more than one split (DATASET_PROTOCOL.md §5.3).",
+    "distractor_category of a distractor_near record must be one of the registry's confusable-group near-OOD categories or a reserve identity's Commons category."
+  ],
+  "examples": [
+    {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "session_id": "wikimedia_commons:example author:2024-03-01",
+      "author": "Example Author", "uploaded_at": "2024-03-01",
+      "license_raw": "CC BY-SA 4.0", "license": "CC-BY-SA-4.0", "license_class": "reciprocal",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution_text": "Example Author, Synthetic example (Edfu pylon), Wikimedia Commons, CC BY-SA 4.0",
+      "obligations": ["attribution", "share_alike", "link_license", "indicate_changes"],
+      "split": "unassigned", "review_status": "unreviewed"
+    },
+    {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "landmark_id": "lm_edfu_temple", "site_id": "site_edfu", "region_id": "reg_upper_egypt",
+      "view_type": "facade", "conditions": ["crowd"],
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "session_id": "wikimedia_commons:example author:2024-03-01",
+      "author": "Example Author", "uploaded_at": "2024-03-01",
+      "license_raw": "CC BY-SA 4.0", "license": "CC-BY-SA-4.0", "license_class": "reciprocal", "license_review_ref": "LR-2026-001",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution_text": "Example Author, Synthetic example (Edfu pylon), Wikimedia Commons, CC BY-SA 4.0",
+      "obligations": ["attribution", "share_alike", "link_license", "indicate_changes"],
+      "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687",
+      "width": 2048, "height": 1365, "mime": "image/jpeg",
+      "split": "gallery", "split_version": "splits-v1-seed20261109",
+      "label_confidence": "certain", "labeler": "labeller-01", "labeled_at": "2026-12-01", "review_status": "reviewed"
+    },
+    {
+      "candidate_id": "cand_a1b2c3d4e5f60718", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "excluded",
+      "exclusion_reason": "license_excluded",
+      "source": "flickr", "source_item_id": "00000000001", "source_url": "https://www.flickr.com/photos/example/00000000001",
+      "source_group_id": "flickr:example-user",
+      "license_raw": "CC BY-NC-SA 2.0", "license": null, "license_class": "excluded_nc_nd", "obligations": [],
+      "split": "unassigned", "review_status": "reviewed", "notes": "Synthetic example: non-commercial license rejected at step C2."
+    },
+    {
+      "candidate_id": "cand_0f1e2d3c4b5a6978", "image_id": "img_5e6f708192a3b4c5", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "distractor_near", "landmark_id": null, "distractor_category": "Category:Al-Rifa'i Mosque", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_rifai.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_rifai.jpg",
+      "source_group_id": "wikimedia_commons:another author",
+      "license_raw": "Public domain", "license": "PDM-1.0", "license_class": "public_domain", "obligations": [],
+      "sha256": "5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d", "phash": "0011223344556677",
+      "width": 1600, "height": 1200, "mime": "image/jpeg",
+      "split": "calib", "split_version": "splits-v1-seed20261109", "labeled_at": "2026-12-01", "review_status": "reviewed"
+    }
+  ],
+  "x-invalid-examples": [
+    { "why": "Admitted record without sha256, width, height and mime (R2)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "landmark_id": "lm_edfu_temple", "site_id": "site_edfu", "region_id": "reg_upper_egypt", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC BY 4.0", "license": "CC-BY-4.0", "license_class": "permissive",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/", "attribution_text": "Example Author, Synthetic example, CC BY 4.0", "obligations": ["attribution"],
+      "phash": "c3a5f0e1d2b49687", "split": "val", "split_version": "splits-v1-seed20261109", "label_confidence": "certain", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Admitted record with a non-commercial license class (R2, R3)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "landmark_id": "lm_edfu_temple", "site_id": "site_edfu", "region_id": "reg_upper_egypt", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC BY-NC 2.0", "license": null, "license_class": "excluded_nc_nd", "obligations": [],
+      "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687", "width": 2048, "height": 1365, "mime": "image/jpeg",
+      "split": "val", "split_version": "splits-v1-seed20261109", "label_confidence": "certain", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Free-text license class outside the enum cannot be accepted silently", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC BY-NC 2.0", "license_class": "cc-by-nc", "obligations": [],
+      "split": "unassigned", "review_status": "unreviewed" } },
+    { "why": "Unknown license on a record that is not excluded (R3)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "UNREADABLE", "license_class": "unknown", "obligations": [],
+      "split": "unassigned", "review_status": "unreviewed" } },
+    { "why": "Probable label in the gallery (R8)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "landmark_id": "lm_edfu_temple", "site_id": "site_edfu", "region_id": "reg_upper_egypt", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC BY 4.0", "license": "CC-BY-4.0", "license_class": "permissive",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/", "attribution_text": "Example Author, Synthetic example, CC BY 4.0", "obligations": ["attribution"],
+      "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687", "width": 2048, "height": 1365, "mime": "image/jpeg",
+      "split": "gallery", "split_version": "splits-v1-seed20261109", "label_confidence": "probable", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Candidate record assigned to the gallery (R1, R8)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "Public domain", "license": "PDM-1.0", "license_class": "public_domain", "obligations": [],
+      "split": "gallery", "review_status": "unreviewed" } },
+    { "why": "Candidate record carrying an image_id before download (R1)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "Public domain", "license": "PDM-1.0", "license_class": "public_domain", "obligations": [],
+      "split": "unassigned", "review_status": "unreviewed" } },
+    { "why": "Admitted reciprocal record without a license review reference (R11)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "landmark_id": "lm_edfu_temple", "site_id": "site_edfu", "region_id": "reg_upper_egypt", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC BY-SA 4.0", "license": "CC-BY-SA-4.0", "license_class": "reciprocal",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "attribution_text": "Example Author, Synthetic example, CC BY-SA 4.0", "obligations": ["attribution", "share_alike"],
+      "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687", "width": 2048, "height": 1365, "mime": "image/jpeg",
+      "split": "val", "split_version": "splits-v1-seed20261109", "label_confidence": "certain", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Distractor assigned to the gallery (R6, R8)", "record": {
+      "candidate_id": "cand_0f1e2d3c4b5a6978", "image_id": "img_5e6f708192a3b4c5", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "distractor_far", "landmark_id": null, "distractor_category": "food", "view_type": "unknown",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_food.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_food.jpg",
+      "source_group_id": "wikimedia_commons:another author", "license_raw": "CC0", "license": "CC0-1.0", "license_class": "public_domain", "obligations": [],
+      "sha256": "5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d", "phash": "0011223344556677", "width": 1600, "height": 1200, "mime": "image/jpeg",
+      "split": "gallery", "split_version": "splits-v1-seed20261109", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Primary label without landmark_id (R4)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "image_id": "img_9b1c2d3e4f506172", "record_stage": "admitted", "dataset_version": "0.1.0",
+      "label_status": "primary", "site_id": "site_edfu", "region_id": "reg_upper_egypt", "view_type": "facade",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC0", "license": "CC0-1.0", "license_class": "public_domain", "obligations": [],
+      "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687", "width": 2048, "height": 1365, "mime": "image/jpeg",
+      "split": "test", "split_version": "splits-v1-seed20261109", "label_confidence": "certain", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "Unknown field (gps) is rejected; GPS is never stored", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC0", "license": "CC0-1.0", "license_class": "public_domain", "obligations": [],
+      "split": "unassigned", "review_status": "unreviewed", "gps": "24.98,32.87" } }
+  ]
+}
