@@ -15,7 +15,8 @@ def test_defaults_are_the_secure_choice(monkeypatch: pytest.MonkeyPatch) -> None
     settings = Settings(_env_file=None)
     assert settings.persist_user_images is False
     assert settings.strip_exif is True
-    assert settings.image_store_dir is None
+    assert settings.image_store_dir == REPOSITORY_ROOT / "data" / "store"
+    assert settings.artifacts_dir == REPOSITORY_ROOT / "artifacts"
     assert settings.max_image_bytes > 0
     assert settings.registry_path == Path("data/landmarks.json")
 
@@ -34,10 +35,23 @@ def test_invalid_log_level_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
         Settings(_env_file=None)
 
 
-def test_image_store_inside_repository_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("EYE_OF_RA_IMAGE_STORE_DIR", str(REPOSITORY_ROOT / "data" / "store"))
-    with pytest.raises(ValidationError, match="outside the repository"):
+def test_image_store_under_tracked_repository_path_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_IMAGE_STORE_DIR", str(REPOSITORY_ROOT / "data" / "manifests" / "store"))
+    with pytest.raises(ValidationError, match="git-ignored binary directory"):
         Settings(_env_file=None)
+
+
+def test_artifacts_under_tracked_repository_path_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_ARTIFACTS_DIR", str(REPOSITORY_ROOT / "src" / "artifacts"))
+    with pytest.raises(ValidationError, match="git-ignored binary directory"):
+        Settings(_env_file=None)
+
+
+def test_git_ignored_binary_directories_are_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EYE_OF_RA_IMAGE_STORE_DIR", str(REPOSITORY_ROOT / "data" / "store" / "slice"))
+    monkeypatch.setenv("EYE_OF_RA_ARTIFACTS_DIR", str(REPOSITORY_ROOT / "artifacts" / "x"))
+    settings = Settings(_env_file=None)
+    assert settings.image_store_dir == REPOSITORY_ROOT / "data" / "store" / "slice"
 
 
 def test_image_store_outside_repository_is_accepted(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

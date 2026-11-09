@@ -81,8 +81,8 @@ A second labeller independently labels a random 10% of admitted images per ident
 
 Rules:
 
-1. Unit of assignment is `source_group_id`. All images of a group go to one split. Sessions are checked afterwards (§5.3).
-2. Per identity, groups are shuffled with a recorded seed and assigned greedily to reach image-share targets of gallery 50%, val 15%, calib 15%, test 20%. The seed, protocol version and resulting assignment form `split_version`.
+1. Unit of assignment is `source_group_id`. All images of a group go to one split, **across the whole dataset**: a photographer who shot several identities, distractors or ambiguous scenes keeps the split of the first identity that placed the group. Identities are placed most-constrained first (fewest distinct groups). Distractor or ambiguous images of a group already pinned to a split those labels may not use (gallery or val) stay `unassigned`. Sessions are checked afterwards (§5.3).
+2. Per identity, groups are shuffled with a recorded seed and assigned greedily to reach image-share targets of gallery 50%, val 15%, calib 15%, test 20%. The shuffle is drawn 32 times from the seed and the assignment with the smallest shortfall against the §6 minimums (then the fewest `unassigned` images, then the closest shares) is kept, so the result stays deterministic for the seed. The seed, protocol version and resulting assignment form `split_version`.
 3. Minimum distinct groups per identity: test ≥ 3, val ≥ 2, calib ≥ 2, total ≥ 8. If unreachable, the identity fails Gate B (§6).
 4. No single group may supply more than 40% of an identity's gallery images; the surplus is set to `unassigned` (kept for later releases).
 5. Distractors are split by group 50/50 between `calib` and `test`; never in gallery or val. Near- and far-OOD are tracked separately.

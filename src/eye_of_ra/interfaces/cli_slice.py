@@ -1,0 +1,353 @@
+"""Slice commands: collect, review, split, build, calibrate, evaluate, ask, serve.
+
+Each command wires adapters into one use case and prints a short summary; detailed outputs go to files under
+the manifest or artifacts directories.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from eye_of_ra.adapters.commons_client import CommonsClient
+from eye_of_ra.adapters.contact_sheets import write_contact_sheets
+from eye_of_ra.adapters.corpus import WikipediaClient, write_corpus
+from eye_of_ra.adapters.image_store import ImageInputError
+from eye_of_ra.adapters.manifest_io import read_manifest_lines, read_manifest_records, write_manifest
+from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.adapters.registry_loader import load_registry
+from eye_of_ra.adapters.schema_checker import JsonSchemaChecker
+from eye_of_ra.adapters.slice_loader import load_slice_spec
+from eye_of_ra.application.assign_splits import assign_splits
+from eye_of_ra.application.build_corpus import build_corpus
+from eye_of_ra.application.build_gallery import build_gallery
+from eye_of_ra.application.calibrate import calibrate
+from eye_of_ra.application.collect_slice import collect_slice
+from eye_of_ra.application.evaluate_slice import evaluate_slice
+from eye_of_ra.application.normalize_urls import normalize_manifest_urls
+from eye_of_ra.application.review import apply_review, parse_review
+from eye_of_ra.application.validate_manifest import validate_manifest
+from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.licensing import LicenseTable
+from eye_of_ra.domain.records import RecordStage
+from eye_of_ra.interfaces.composition import (
+    PipelineUnavailableError,
+    build_pipeline,
+    load_policy,
+    make_decoder,
+    make_store,
+    slice_paths,
+)
+
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_USAGE = 2
+
+
+def register(commands: Any, settings: Settings) -> None:
+    def add(name: str, help_text: str, handler: Any) -> argparse.ArgumentParser:
+        parser: argparse.ArgumentParser = commands.add_parser(name, help=help_text)
+        parser.add_argument(
+            "--spec", type=Path, default=settings.slice_spec_path, help="slice specification JSON"
+        )
+        parser.set_defaults(handler=handler)
+        return parser
+
+    collect = add(
+        "collect-slice", "list Commons categories, classify licenses, download admissible files", cmd_collect
+    )
+    collect.add_argument(
+        "--append",
+        action="store_true",
+        help="top up an existing manifest to the spec targets (never re-fetches)",
+    )
+    add("contact-sheets", "write review contact sheets for unreviewed admitted records", cmd_contact_sheets)
+    review = add("apply-review", "apply label review decisions to the manifest", cmd_apply_review)
+    review.add_argument(
+        "--review", type=Path, default=None, help="review JSON (default: <manifest dir>/review.json)"
+    )
+    add("assign-splits", "deduplicate and assign source-grouped splits, then validate", cmd_assign_splits)
+    add(
+        "normalize-urls",
+        "rewrite manifest URL fields as RFC 3986 URIs (no other field changes), then validate",
+        cmd_normalize_urls,
+    )
+    add("build-gallery", "embed gallery images and write the index", cmd_build_gallery)
+    add("build-corpus", "fetch and chunk the slice text corpus", cmd_build_corpus)
+    add("calibrate", "fit abstention thresholds on the calib split", cmd_calibrate)
+    evaluate = add("evaluate-slice", "baseline numbers on the test split", cmd_evaluate)
+    evaluate.add_argument("--out", type=Path, default=None, help="write the evaluation JSON here")
+    ask = add("ask", "identify a landmark in an image and answer with citations", cmd_ask)
+    ask.add_argument("image", type=Path, help="image file")
+    ask.add_argument("--question", default=None, help="optional question about the landmark")
+    ask.add_argument("--json", action="store_true", help="print the full result as JSON")
+    serve = add("serve", "run the v1 HTTP API", cmd_serve)
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+
+
+def _context(args: argparse.Namespace, settings: Settings) -> tuple[Any, Any, Any]:
+    spec = load_slice_spec(args.spec)
+    return spec, slice_paths(settings, spec), load_registry(settings.registry_path)
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def cmd_collect(args: argparse.Namespace, settings: Settings) -> int:
+    spec, paths, registry = _context(args, settings)
+    existing: list[dict[str, Any]] = []
+    if paths.manifest.exists():
+        if not args.append:
+            print(
+                f"error: {paths.manifest} exists; use --append to top up to the spec targets", file=sys.stderr
+            )
+            return EXIT_USAGE
+        existing = read_manifest_records(paths.manifest)
+    records, stats = collect_slice(
+        spec,
+        registry,
+        CommonsClient(settings.commons_user_agent),
+        make_decoder(settings),
+        make_store(settings),
+        LicenseTable(),
+        allowed_mimes=settings.allowed_mime_types,
+        labeler="collector:auto",
+        today=_today(),
+        existing=existing,
+        log=print,
+    )
+    digest = write_manifest(paths.manifest, [*existing, *records])
+    print(
+        f"listed {stats.listed}; admitted {sum(stats.admitted.values())}; excluded {dict(stats.excluded)}; "
+        f"download failures {stats.download_failures}; manifest sha256 {digest[:16]}"
+    )
+    return EXIT_OK
+
+
+def cmd_contact_sheets(args: argparse.Namespace, settings: Settings) -> int:
+    _spec, paths, _registry = _context(args, settings)
+    records = read_manifest_records(paths.manifest)
+    pending = [
+        record
+        for record in records
+        if record.get("record_stage") == RecordStage.ADMITTED.value
+        and record.get("review_status") != "reviewed"
+    ]
+    out_dir = paths.artifacts_dir / "contact_sheets"
+    sheets = write_contact_sheets(pending, make_store(settings), out_dir)
+    print(f"{len(pending)} unreviewed records on {len(sheets)} sheets in {out_dir}")
+    return EXIT_OK
+
+
+def cmd_apply_review(args: argparse.Namespace, settings: Settings) -> int:
+    _spec, paths, _registry = _context(args, settings)
+    review_path = args.review or paths.review
+    labeler, decisions = parse_review(json.loads(review_path.read_text(encoding="utf-8")))
+    records, stats = apply_review(read_manifest_records(paths.manifest), decisions, labeler, _today())
+    write_manifest(paths.manifest, records)
+    print(
+        f"kept {stats.kept}; excluded {dict(stats.excluded)}; already excluded {stats.already_excluded}; "
+        f"unknown ids {len(stats.unknown_image_ids)}; still unreviewed {stats.still_unreviewed}"
+    )
+    return EXIT_OK if not stats.unknown_image_ids else EXIT_FAILED
+
+
+def cmd_normalize_urls(args: argparse.Namespace, settings: Settings) -> int:
+    _spec, paths, registry = _context(args, settings)
+    records, report = normalize_manifest_urls(read_manifest_records(paths.manifest))
+    digest = write_manifest(paths.manifest, records)
+    print(json.dumps({**report.to_dict(), "manifest_sha256": digest}, indent=1))
+    validation = validate_manifest(
+        read_manifest_lines(paths.manifest), registry, JsonSchemaChecker(settings.manifest_schema_path)
+    )
+    for issue in validation.issues:
+        print(issue.render())
+    print(
+        f"manifest validation: {'OK' if validation.ok else 'FAILED'} ({validation.records_checked} records)"
+    )
+    return EXIT_OK if validation.ok else EXIT_FAILED
+
+
+def cmd_assign_splits(args: argparse.Namespace, settings: Settings) -> int:
+    spec, paths, registry = _context(args, settings)
+    records, report = assign_splits(read_manifest_records(paths.manifest), spec)
+    write_manifest(paths.manifest, records)
+    (paths.manifest_dir / "split_report.json").write_text(
+        json.dumps(report.to_dict(), indent=1), encoding="utf-8"
+    )
+    print(json.dumps(report.to_dict(), indent=1))
+    validation = validate_manifest(
+        read_manifest_lines(paths.manifest), registry, JsonSchemaChecker(settings.manifest_schema_path)
+    )
+    for issue in validation.issues:
+        print(issue.render())
+    print(
+        f"manifest validation: {'OK' if validation.ok else 'FAILED'} ({validation.records_checked} records)"
+    )
+    return EXIT_OK if validation.ok else EXIT_FAILED
+
+
+def cmd_build_gallery(args: argparse.Namespace, settings: Settings) -> int:
+    from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
+
+    _spec, paths, _registry = _context(args, settings)
+    encoder = TimmEncoder(settings.encoder_model, settings.encoder_image_size)
+    build = build_gallery(read_manifest_records(paths.manifest), make_store(settings), encoder)
+    if not build.vectors:
+        print("error: no gallery images found (run assign-splits after review)", file=sys.stderr)
+        return EXIT_FAILED
+    import numpy as np  # noqa: PLC0415 - keep numpy out of module import for CLI startup time
+
+    index = NumpyGalleryIndex(
+        np.asarray(build.vectors, dtype=np.float32), build.image_ids, build.landmark_ids, build.model_id
+    )
+    index.save(paths.gallery_dir)
+    asset = encoder.asset()
+    meta = {
+        "model_id": build.model_id,
+        "weights": {"repo_id": asset.repo_id, "filename": asset.filename, "sha256": asset.sha256},
+        "per_landmark": dict(build.per_landmark),
+        "missing_files": build.missing_files,
+        "count": index.size,
+        "dimension": index.dimension,
+    }
+    (paths.gallery_dir / "gallery_build.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(json.dumps(meta, indent=1))
+    return EXIT_OK
+
+
+def cmd_build_corpus(args: argparse.Namespace, settings: Settings) -> int:
+    spec, paths, _registry = _context(args, settings)
+    chunks, documents = build_corpus(spec, WikipediaClient(settings.commons_user_agent))
+    write_corpus(paths.corpus_dir, chunks, documents, spec.slice_id)
+    for document in documents:
+        count = sum(1 for chunk in chunks if chunk.doc_id == document.doc_id)
+        print(f"{document.title} rev {document.revision_id}: {count} chunks")
+    print(f"{len(chunks)} chunks written to {paths.corpus_dir}")
+    return EXIT_OK
+
+
+def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
+    from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
+
+    _spec, paths, registry = _context(args, settings)
+    sites = {landmark.id: landmark.site_id for landmark in registry.landmarks}
+    policy, report = calibrate(
+        read_manifest_records(paths.manifest),
+        make_store(settings),
+        TimmEncoder(settings.encoder_model, settings.encoder_image_size),
+        NumpyGalleryIndex.load(paths.gallery_dir),
+        sites,
+    )
+    paths.calibration.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    print(json.dumps(report, indent=1))
+    print(f"policy: min_similarity={policy.min_similarity:.4f} min_margin={policy.min_margin:.4f}")
+    return EXIT_OK
+
+
+def cmd_evaluate(args: argparse.Namespace, settings: Settings) -> int:
+    from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
+
+    _spec, paths, registry = _context(args, settings)
+    report = evaluate_slice(
+        read_manifest_records(paths.manifest),
+        make_store(settings),
+        TimmEncoder(settings.encoder_model, settings.encoder_image_size),
+        NumpyGalleryIndex.load(paths.gallery_dir),
+        load_policy(paths.calibration),
+        registry,
+    )
+    out = args.out or (paths.artifacts_dir / "slice_eval.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    print(json.dumps(report, indent=1))
+    return EXIT_OK
+
+
+def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
+    try:
+        pipeline = build_pipeline(settings)
+    except PipelineUnavailableError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        decoded, _mime = make_decoder(settings).decode(args.image.read_bytes())
+    except (OSError, ImageInputError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    result = pipeline.answer(decoded, args.question)
+    if args.json:
+        print(json.dumps(_result_dict(result), indent=1, ensure_ascii=False))
+        return EXIT_OK
+    decision = result.decision
+    if hasattr(decision, "reason"):
+        print(f"decision: unknown ({decision.reason.value})")
+    else:
+        print(f"decision: identified {decision.top.landmark_id} (confidence {decision.confidence:.2f})")
+    for hypothesis in decision.hypotheses[:3]:
+        print(f"  {hypothesis.landmark_id}: score {hypothesis.score:.3f}")
+    print(f"visual evidence: {[item.image_id for item in result.pack.visual]}")
+    print(f"text evidence: {[item.chunk_id for item in result.pack.text]}")
+    print(f"coverage flags: {sorted(result.pack.coverage_flags)}")
+    print("answer:" if not result.answer.abstained else f"abstained: {result.answer.abstain_reason}")
+    if not result.answer.abstained:
+        print(result.answer.text)
+        for citation in result.answer.citations:
+            print(f"  [{citation.label}] -> {citation.evidence_id}")
+    return EXIT_OK
+
+
+def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
+    import uvicorn  # noqa: PLC0415 - server import deferred to use
+
+    from eye_of_ra.interfaces.api import create_app  # noqa: PLC0415
+    from eye_of_ra.interfaces.composition import cached_pipeline  # noqa: PLC0415
+
+    app = create_app(lambda: cached_pipeline(settings), settings)
+    uvicorn.run(app, host=args.host, port=args.port, log_level=settings.log_level.lower())
+    return EXIT_OK
+
+
+def _result_dict(result: Any) -> dict[str, Any]:
+    decision = result.decision
+    return {
+        "decision": {
+            "status": "unknown" if hasattr(decision, "reason") else "identified",
+            "reason": decision.reason.value if hasattr(decision, "reason") else None,
+            "hypotheses": [
+                {
+                    "landmark_id": h.landmark_id,
+                    "site_id": h.site_id,
+                    "score": h.score,
+                    "confidence": h.confidence,
+                }
+                for h in decision.hypotheses
+            ],
+        },
+        "visual_evidence": [
+            {
+                "image_id": i.image_id,
+                "similarity": i.similarity,
+                "source_url": i.source_url,
+                "license": i.license,
+            }
+            for i in result.pack.visual
+        ],
+        "text_evidence": [
+            {"chunk_id": t.chunk_id, "source_url": t.source_url, "license": t.license, "score": t.score}
+            for t in result.pack.text
+        ],
+        "coverage_flags": sorted(result.pack.coverage_flags),
+        "answer": {
+            "text": result.answer.text,
+            "citations": [{"label": c.label, "evidence_id": c.evidence_id} for c in result.answer.citations],
+            "abstained": result.answer.abstained,
+            "abstain_reason": result.answer.abstain_reason,
+        },
+    }

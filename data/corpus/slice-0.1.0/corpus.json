@@ -1,0 +1,41 @@
+{
+ "slice_id": "slice-0.1.0",
+ "license": "CC-BY-SA-4.0",
+ "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "license_note": "Text excerpts from English Wikipedia under CC BY-SA 4.0; attribution per chunk; derived corpus artifacts carry share-alike obligations (D-Q15).",
+ "documents": [
+  {
+   "title": "Great Sphinx of Giza",
+   "doc_id": "wiki:Great Sphinx of Giza@1383390047",
+   "revision_id": 1383390047,
+   "url": "https://en.wikipedia.org/w/index.php?title=Great_Sphinx_of_Giza&oldid=1383390047",
+   "retrieved_at": "2026-11-09T12:50:39Z",
+   "chunks": 19
+  },
+  {
+   "title": "Mortuary temple of Hatshepsut",
+   "doc_id": "wiki:Mortuary temple of Hatshepsut@1376924354",
+   "revision_id": 1376924354,
+   "url": "https://en.wikipedia.org/w/index.php?title=Mortuary_temple_of_Hatshepsut&oldid=1376924354",
+   "retrieved_at": "2026-11-09T12:50:40Z",
+   "chunks": 17
+  },
+  {
+   "title": "Abu Simbel",
+   "doc_id": "wiki:Abu Simbel@1383453582",
+   "revision_id": 1383453582,
+   "url": "https://en.wikipedia.org/w/index.php?title=Abu_Simbel&oldid=1383453582",
+   "retrieved_at": "2026-11-09T12:50:41Z",
+   "chunks": 33
+  },
+  {
+   "title": "Citadel of Qaitbay",
+   "doc_id": "wiki:Citadel of Qaitbay@1378664517",
+   "revision_id": 1378664517,
+   "url": "https://en.wikipedia.org/w/index.php?title=Citadel_of_Qaitbay&oldid=1378664517",
+   "retrieved_at": "2026-11-09T12:50:41Z",
+   "chunks": 7
+  }
+ ],
+ "chunk_count": 76
+}

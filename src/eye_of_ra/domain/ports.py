@@ -1,0 +1,71 @@
+"""Ports: interfaces that need a second implementation or a test double (D-016).
+
+Each has one production adapter and one in-memory test double; nothing else is abstracted.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Protocol
+
+from eye_of_ra.domain.corpus import SourceDocument
+from eye_of_ra.domain.evidence import TextEvidence
+from eye_of_ra.domain.images import DecodedImage, StoredImage
+from eye_of_ra.domain.recognition import GalleryHit
+from eye_of_ra.domain.sources import SourceFile
+
+
+class ImageEncoder(Protocol):
+    """Frozen encoder: decoded images to L2-normalised embedding vectors."""
+
+    @property
+    def model_id(self) -> str: ...
+
+    def encode(self, images: Sequence[DecodedImage]) -> list[tuple[float, ...]]: ...
+
+
+class GalleryIndex(Protocol):
+    """Reference-image index over admitted gallery embeddings."""
+
+    @property
+    def size(self) -> int: ...
+
+    def search(self, vector: Sequence[float], k: int) -> list[GalleryHit]: ...
+
+
+class TextRetriever(Protocol):
+    """Passage retrieval restricted to the given landmark ids (ARCHITECTURE.md §5.4 baseline)."""
+
+    def search(self, query: str, landmark_ids: Sequence[str], k: int) -> list[TextEvidence]: ...
+
+    def overview(self, landmark_id: str, k: int) -> list[TextEvidence]: ...
+
+
+class FileSource(Protocol):
+    """Lists files of a category with license metadata and downloads one file at a time."""
+
+    def list_category_files(self, category: str, limit: int) -> list[SourceFile]: ...
+
+    def download(self, url: str) -> bytes: ...
+
+
+class ImageDecoder(Protocol):
+    """Validates untrusted bytes and returns pixels plus the sniffed MIME type."""
+
+    def decode(self, data: bytes) -> tuple[DecodedImage, str]: ...
+
+
+class ImageSink(Protocol):
+    """Metadata-free image store addressed by image id."""
+
+    def save(self, decoded: DecodedImage) -> StoredImage: ...
+
+    def load(self, image_id: str) -> DecodedImage: ...
+
+    def exists(self, image_id: str) -> bool: ...
+
+
+class DocumentSource(Protocol):
+    """Fetches one provenanced source document by title."""
+
+    def fetch_document(self, title: str) -> SourceDocument: ...

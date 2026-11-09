@@ -1,0 +1,235 @@
+"""Versioned HTTP API (v1) for the vertical slice: health, version, identify and ask.
+
+Images are validated and decoded in memory and never persisted (NFR-5). Nothing user-supplied is logged.
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from collections.abc import Callable
+from typing import Annotated, Any
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
+from pydantic import BaseModel
+
+from eye_of_ra import __version__
+from eye_of_ra.adapters.image_store import ImageInputError, PillowDecoder
+from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
+from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.licensing import LicenseTable
+from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
+from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder
+
+
+class HypothesisOut(BaseModel):
+    landmark_id: str
+    site_id: str
+    score: float
+    confidence: float
+
+
+class DecisionOut(BaseModel):
+    status: str
+    reason: str | None
+    level: str | None
+    confidence: float | None
+    hypotheses: list[HypothesisOut]
+
+
+class ImageEvidenceOut(BaseModel):
+    image_id: str
+    landmark_id: str
+    similarity: float
+    view_type: str
+    source_url: str
+    license: str
+    attribution_text: str | None
+
+
+class TextEvidenceOut(BaseModel):
+    chunk_id: str
+    doc_id: str
+    landmark_id: str
+    text: str
+    source_url: str
+    license: str
+    attribution_text: str
+    lang: str
+    score: float
+
+
+class CitationOut(BaseModel):
+    label: str
+    evidence_id: str
+    sentence_index: int
+
+
+class AnswerOut(BaseModel):
+    text: str
+    sentences: list[str]
+    citations: list[CitationOut]
+    abstained: bool
+    abstain_reason: str | None
+    lang: str
+
+
+class VersionsOut(BaseModel):
+    api: str
+    package: str
+    model_id: str
+    gallery_size: int
+    license_table: str
+
+
+class IdentifyResponse(BaseModel):
+    request_id: str
+    decision: DecisionOut
+    visual_evidence: list[ImageEvidenceOut]
+    versions: VersionsOut
+    timings_ms: dict[str, float]
+
+
+class AskResponse(IdentifyResponse):
+    text_evidence: list[TextEvidenceOut]
+    coverage_flags: list[str]
+    answer: AnswerOut
+
+
+def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) -> FastAPI:
+    app = FastAPI(title="Blitz: Eye of Ra", version=__version__)
+    decoder = make_decoder(settings)
+
+    def pipeline() -> SlicePipeline:
+        try:
+            return get_pipeline()
+        except PipelineUnavailableError as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+
+    @app.get("/v1/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/v1/version")
+    def version() -> VersionsOut:
+        return _versions(pipeline())
+
+    @app.post("/v1/identify", response_model=IdentifyResponse)
+    async def identify(image: Annotated[UploadFile, File()]) -> IdentifyResponse:
+        started = time.perf_counter()
+        decoded = await _read_image(image, decoder, settings)
+        active = pipeline()
+        result = active.answer(decoded, None)
+        return IdentifyResponse(
+            request_id=str(uuid.uuid4()),
+            decision=_decision(result.decision),
+            visual_evidence=[ImageEvidenceOut(**_image_evidence(item)) for item in result.pack.visual],
+            versions=_versions(active),
+            timings_ms={"total": (time.perf_counter() - started) * 1000},
+        )
+
+    @app.post("/v1/ask", response_model=AskResponse)
+    async def ask(
+        image: Annotated[UploadFile, File()], question: Annotated[str | None, Form()] = None
+    ) -> AskResponse:
+        started = time.perf_counter()
+        decoded = await _read_image(image, decoder, settings)
+        active = pipeline()
+        result = active.answer(decoded, question)
+        return _ask_response(result, active, (time.perf_counter() - started) * 1000)
+
+    return app
+
+
+async def _read_image(upload: UploadFile, decoder: PillowDecoder, settings: Settings) -> Any:
+    data = await upload.read(settings.max_image_bytes + 1)
+    if len(data) > settings.max_image_bytes:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="image too large")
+    try:
+        decoded, _mime = decoder.decode(data)
+    except ImageInputError as exc:
+        code = (
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+            if "unsupported" in str(exc)
+            else status.HTTP_400_BAD_REQUEST
+        )
+        raise HTTPException(code, detail=str(exc)) from exc
+    return decoded
+
+
+def _versions(active: SlicePipeline) -> VersionsOut:
+    return VersionsOut(
+        api="v1",
+        package=__version__,
+        model_id=active.model_id,
+        gallery_size=active.gallery_size,
+        license_table=LicenseTable.VERSION,
+    )
+
+
+def _decision(decision: RecognitionDecision) -> DecisionOut:
+    hypotheses = [
+        HypothesisOut(landmark_id=h.landmark_id, site_id=h.site_id, score=h.score, confidence=h.confidence)
+        for h in decision.hypotheses
+    ]
+    if isinstance(decision, Identified):
+        return DecisionOut(
+            status="identified",
+            reason=None,
+            level=decision.level.value,
+            confidence=decision.confidence,
+            hypotheses=hypotheses,
+        )
+    unknown: Unknown = decision
+    return DecisionOut(
+        status="unknown", reason=unknown.reason.value, level=None, confidence=None, hypotheses=hypotheses
+    )
+
+
+def _image_evidence(item: Any) -> dict[str, Any]:
+    return {
+        "image_id": item.image_id,
+        "landmark_id": item.landmark_id,
+        "similarity": item.similarity,
+        "view_type": item.view_type.value,
+        "source_url": item.source_url,
+        "license": item.license,
+        "attribution_text": item.attribution_text,
+    }
+
+
+def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: float) -> AskResponse:
+    answer = result.answer
+    return AskResponse(
+        request_id=str(uuid.uuid4()),
+        decision=_decision(result.decision),
+        visual_evidence=[ImageEvidenceOut(**_image_evidence(item)) for item in result.pack.visual],
+        text_evidence=[
+            TextEvidenceOut(
+                chunk_id=item.chunk_id,
+                doc_id=item.doc_id,
+                landmark_id=item.landmark_id,
+                text=item.text,
+                source_url=item.source_url,
+                license=item.license,
+                attribution_text=item.attribution_text,
+                lang=item.lang,
+                score=item.score,
+            )
+            for item in result.pack.text
+        ],
+        coverage_flags=sorted(result.pack.coverage_flags),
+        answer=AnswerOut(
+            text=answer.text,
+            sentences=list(answer.sentences),
+            citations=[
+                CitationOut(label=c.label, evidence_id=c.evidence_id, sentence_index=c.sentence_index)
+                for c in answer.citations
+            ],
+            abstained=answer.abstained,
+            abstain_reason=answer.abstain_reason,
+            lang=answer.lang,
+        ),
+        versions=_versions(active),
+        timings_ms={"total": elapsed_ms},
+    )

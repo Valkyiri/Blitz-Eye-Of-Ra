@@ -22,11 +22,12 @@ dist/
 .env.*
 !.env.example
 
-# Datasets, images, weights, caches and generated binaries.
-# Only manifests, schemas and reports are committed (D-008).
+# Datasets, images, weights, indexes, caches and generated binaries.
+# Only manifests, schemas, corpus text and reports are committed (D-008).
 data/store/
 data/images/
 data/cache/
+artifacts/
 weights/
 models/
 *.pt

@@ -1,0 +1,73 @@
+{
+ "split": "test",
+ "policy": {
+  "min_similarity": 0.6677275896072388,
+  "min_margin": 0.08891093730926514
+ },
+ "gallery_size": 108,
+ "primary": {
+  "n": 59,
+  "correct": 48,
+  "wrong": 1,
+  "abstained": 10,
+  "recall_at_5": 0.9830508474576272,
+  "accuracy_identified": 0.8135593220338984,
+  "abstention_rate": 0.1694915254237288,
+  "error_rate": 0.01694915254237288
+ },
+ "per_landmark": {
+  "lm_abu_simbel_great_temple": {
+   "n": 11,
+   "correct": 11,
+   "wrong": 0,
+   "abstained": 0,
+   "recall_at_5": 11
+  },
+  "lm_great_sphinx": {
+   "n": 10,
+   "correct": 10,
+   "wrong": 0,
+   "abstained": 0,
+   "recall_at_5": 10
+  },
+  "lm_hatshepsut_temple": {
+   "n": 22,
+   "correct": 11,
+   "wrong": 1,
+   "abstained": 10,
+   "recall_at_5": 21
+  },
+  "lm_qaitbay_citadel": {
+   "n": 16,
+   "correct": 16,
+   "wrong": 0,
+   "abstained": 0,
+   "recall_at_5": 16
+  }
+ },
+ "confusions": [
+  {
+   "truth": "lm_hatshepsut_temple",
+   "predicted": "lm_qaitbay_citadel",
+   "count": 1
+  }
+ ],
+ "distractors": {
+  "distractor_far": {
+   "n": 29,
+   "false_accepts": 0,
+   "false_acceptance_rate": 0.0
+  },
+  "distractor_near": {
+   "n": 28,
+   "false_accepts": 18,
+   "false_acceptance_rate": 0.6428571428571429
+  }
+ },
+ "ambiguous": {
+  "n": 12,
+  "site_or_abstain_correct": 12,
+  "site_or_abstain_rate": 1.0
+ },
+ "note": "Baseline on the slice test split; not a benchmark (PROJECT_SPEC.md \u00a78 M4)."
+}

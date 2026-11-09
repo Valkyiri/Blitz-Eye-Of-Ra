@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -168,3 +169,47 @@ def test_invalid_schema_file_is_a_usage_error(tmp_path: Path) -> None:
     )
     assert code == cli.EXIT_USAGE
     assert "schema" in err
+
+
+def test_console_encoding_is_made_tolerant_before_any_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[dict[str, str]] = []
+
+    class Stream:
+        def reconfigure(self, **kwargs: str) -> None:
+            calls.append(kwargs)
+
+    monkeypatch.setattr(sys, "stdout", Stream())
+    monkeypatch.setattr(sys, "stderr", object())  # a stream without reconfigure is left alone
+    cli.tolerate_console_encoding()
+    assert calls == [{"errors": "backslashreplace"}]
+
+
+def test_normalize_urls_repairs_a_manifest_in_place_and_validates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    record = synthetic.admitted(item='File:Synthetic Fort "قلعة" (Alexandrie, Égypte).jpg')
+    twin = synthetic.candidate_for(record)
+    assert not record["source_url"].isascii()
+    manifest_dir = tmp_path / "slice-0.1.0"
+    manifest_dir.mkdir()
+    synthetic.write_jsonl(manifest_dir / "manifest.jsonl", [twin, record])
+    monkeypatch.setenv("EYE_OF_RA_MANIFESTS_DIR", str(tmp_path))
+
+    code, out, err = run_cli("normalize-urls")
+    assert code == cli.EXIT_OK, out + err
+    assert '"records_changed": 2' in out and "manifest validation: OK (2 records)" in out
+    repaired = [
+        json.loads(line)
+        for line in (manifest_dir / "manifest.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert all(r["source_url"].isascii() for r in repaired)
+    assert repaired[1]["source_url"].endswith(
+        "File:Synthetic_Fort_%22%D9%82%D9%84%D8%B9%D8%A9%22_(Alexandrie,_%C3%89gypte).jpg"
+    )
+    for old, new in zip([twin, record], repaired, strict=True):
+        assert {k: v for k, v in new.items() if k != "source_url"} == {
+            k: v for k, v in old.items() if k != "source_url"
+        }
+    assert (manifest_dir / "MANIFEST_SHA256").exists()
+    again, out, _ = run_cli("normalize-urls")
+    assert again == cli.EXIT_OK and '"records_changed": 0' in out

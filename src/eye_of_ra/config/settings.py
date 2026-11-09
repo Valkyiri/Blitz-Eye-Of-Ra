@@ -1,8 +1,8 @@
 """Typed runtime settings (ARCHITECTURE.md §6). Environment variables use the ``EYE_OF_RA_`` prefix.
 
 Defaults are the secure choice: user images are never persisted, EXIF is stripped, input sizes are bounded,
-and the image store must live outside the repository. Unknown ``EYE_OF_RA_*`` variables are rejected to
-surface typos.
+and binaries live in git-ignored directories (``data/store``, ``artifacts``) or outside the repository.
+Unknown ``EYE_OF_RA_*`` variables are rejected to surface typos.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[3]
 ENV_PREFIX: Final = "EYE_OF_RA_"
+IGNORED_BINARY_DIRS: Final = (REPOSITORY_ROOT / "data" / "store", REPOSITORY_ROOT / "artifacts")
 _LOG_LEVELS: Final = frozenset({"DEBUG", "INFO", "WARNING", "ERROR"})
 _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
 _DEFAULT_MAX_IMAGE_PIXELS: Final = 50_000_000
@@ -28,7 +29,16 @@ class Settings(BaseSettings):
 
     registry_path: Path = Path("data/landmarks.json")
     manifest_schema_path: Path = Path("data/manifest.schema.json")
-    image_store_dir: Path | None = None
+    slice_spec_path: Path = Path("data/slice/slice-0.1.0.json")
+    manifests_dir: Path = Path("data/manifests")
+    corpus_dir: Path = Path("data/corpus")
+    image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
+    artifacts_dir: Path = REPOSITORY_ROOT / "artifacts"
+    encoder_model: str = "vit_small_patch14_dinov2.lvd142m"
+    encoder_image_size: int = Field(default=224, gt=0)
+    commons_user_agent: str = (
+        "BlitzEyeOfRa/0.4 (independent research project; https://github.com/Valkyiri/Blitz-Eye-Of-Ra)"
+    )
     log_level: str = "INFO"
     persist_user_images: bool = False
     strip_exif: bool = True
@@ -45,12 +55,17 @@ class Settings(BaseSettings):
         return level
 
     @model_validator(mode="after")
-    def _image_store_outside_repository(self) -> Settings:
-        store = self.image_store_dir
-        if store is not None and store.resolve().is_relative_to(REPOSITORY_ROOT):
-            raise ValueError(
-                "image_store_dir must be outside the repository (datasets are never committed, D-008)"
-            )
+    def _binaries_never_under_tracked_paths(self) -> Settings:
+        """Binary directories must be outside the repository or one of its git-ignored binary directories."""
+        for name in ("image_store_dir", "artifacts_dir"):
+            path = Path(getattr(self, name)).resolve()
+            inside = path.is_relative_to(REPOSITORY_ROOT)
+            ignored = any(path == allowed or path.is_relative_to(allowed) for allowed in IGNORED_BINARY_DIRS)
+            if inside and not ignored:
+                raise ValueError(
+                    f"{name} must be outside the repository or under a git-ignored binary directory "
+                    f"({', '.join(str(p.relative_to(REPOSITORY_ROOT)) for p in IGNORED_BINARY_DIRS)}); D-008"
+                )
         return self
 
     @model_validator(mode="after")

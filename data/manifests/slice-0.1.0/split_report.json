@@ -1,0 +1,79 @@
+{
+ "per_landmark": {
+  "lm_great_sphinx": {
+   "gallery": 31,
+   "calib": 5,
+   "unassigned": 10,
+   "test": 10,
+   "val": 6
+  },
+  "lm_hatshepsut_temple": {
+   "val": 5,
+   "gallery": 24,
+   "test": 22,
+   "calib": 5,
+   "unassigned": 4
+  },
+  "lm_abu_simbel_great_temple": {
+   "calib": 6,
+   "gallery": 22,
+   "unassigned": 35,
+   "test": 11,
+   "val": 9
+  },
+  "lm_qaitbay_citadel": {
+   "gallery": 31,
+   "test": 16,
+   "val": 9,
+   "calib": 10
+  }
+ },
+ "groups_per_landmark": {
+  "lm_great_sphinx": {
+   "gallery": 13,
+   "calib": 3,
+   "unassigned": 1,
+   "test": 9,
+   "val": 4
+  },
+  "lm_hatshepsut_temple": {
+   "val": 5,
+   "gallery": 6,
+   "test": 2,
+   "calib": 2,
+   "unassigned": 1
+  },
+  "lm_abu_simbel_great_temple": {
+   "calib": 4,
+   "gallery": 1,
+   "unassigned": 1,
+   "test": 2,
+   "val": 3
+  },
+  "lm_qaitbay_citadel": {
+   "gallery": 9,
+   "test": 2,
+   "val": 5,
+   "calib": 2
+  }
+ },
+ "distractors": {
+  "distractor_near": {
+   "calib": 28,
+   "unassigned": 22,
+   "test": 28
+  },
+  "distractor_far": {
+   "calib": 30,
+   "test": 29
+  }
+ },
+ "ambiguous": {
+  "test": 12,
+  "unassigned": 3
+ },
+ "shortfalls": {},
+ "exact_duplicates_excluded": 0,
+ "near_duplicates_excluded": 1,
+ "unreviewed_left_unassigned": 0
+}

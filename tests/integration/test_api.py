@@ -1,0 +1,114 @@
+"""HTTP API v1 over a SYNTHETIC pipeline (TestClient): contracts, validation and failure modes."""
+
+from __future__ import annotations
+
+import io
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
+from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.application.pipeline import GalleryProvenance, SlicePipeline
+from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.recognition import AbstentionPolicy
+from eye_of_ra.domain.records import ViewType
+from eye_of_ra.domain.taxonomy import LandmarkRegistry
+from eye_of_ra.interfaces.api import create_app
+from eye_of_ra.interfaces.composition import PipelineUnavailableError
+from tests import fakes
+
+pytestmark = pytest.mark.integration
+DECODER = PillowDecoder(max_bytes=5_000_000, max_pixels=50_000_000, allowed_mimes=("image/jpeg",))
+
+
+@pytest.fixture
+def client(tmp_path: Path, registry: LandmarkRegistry) -> TestClient:
+    store = ImageStore(tmp_path)
+    encoder = fakes.ColourEncoder()
+    vectors, ids, landmarks, provenance = [], [], [], {}
+    for landmark in fakes.LANDMARK_COLOURS:
+        for seed in range(3):
+            decoded, _ = DECODER.decode(fakes.landmark_jpeg(landmark, seed))
+            stored = store.save(decoded)
+            vectors.append(encoder.encode([decoded])[0])
+            ids.append(stored.image_id)
+            landmarks.append(landmark)
+            provenance[stored.image_id] = GalleryProvenance(
+                stored.image_id, landmark, ViewType.FACADE, "https://example.invalid/x", "CC0-1.0", None
+            )
+    index = NumpyGalleryIndex(np.asarray(vectors, dtype=np.float32), ids, landmarks, encoder.model_id)
+    retriever = fakes.FakeRetriever([fakes.chunk(lm, 0, f"About {lm}.") for lm in fakes.LANDMARK_COLOURS])
+    pipeline = SlicePipeline(registry, encoder, index, retriever, AbstentionPolicy(0.5, 0.05), provenance)
+    settings = Settings(_env_file=None, max_image_bytes=200_000)
+    return TestClient(create_app(lambda: pipeline, settings))
+
+
+def test_health_and_version(client: TestClient) -> None:
+    assert client.get("/v1/health").json() == {"status": "ok"}
+    version = client.get("/v1/version").json()
+    assert (
+        version["api"] == "v1"
+        and version["gallery_size"] == 12
+        and version["model_id"] == "fake:colour-quadrants"
+    )
+
+
+def test_ask_returns_decision_evidence_and_cited_answer(client: TestClient) -> None:
+    payload = fakes.landmark_jpeg("lm_abu_simbel_great_temple", seed=77)
+    response = client.post(
+        "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": ""}
+    )
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    assert body["decision"]["status"] == "identified"
+    assert body["decision"]["hypotheses"][0]["landmark_id"] == "lm_abu_simbel_great_temple"
+    assert body["visual_evidence"] and body["text_evidence"]
+    assert body["answer"]["abstained"] is False and body["answer"]["citations"]
+    assert body["versions"]["license_table"] and body["timings_ms"]["total"] >= 0
+    assert body["request_id"]
+
+
+def test_identify_endpoint_returns_evidence_without_answer(client: TestClient) -> None:
+    payload = fakes.landmark_jpeg("lm_qaitbay_citadel", seed=5)
+    response = client.post("/v1/identify", files={"image": ("q.jpg", payload, "image/jpeg")})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["decision"]["status"] == "identified" and "answer" not in body
+
+
+def test_distractor_image_abstains(client: TestClient) -> None:
+    response = client.post("/v1/ask", files={"image": ("q.jpg", fakes.distractor_jpeg(3), "image/jpeg")})
+    body = response.json()
+    assert response.status_code == 200
+    assert body["decision"]["status"] == "unknown" and body["answer"]["abstained"] is True
+    assert body["visual_evidence"] == [] and body["coverage_flags"] == ["abstained"]
+
+
+def test_malformed_and_oversize_inputs_are_rejected(client: TestClient) -> None:
+    bad = client.post("/v1/ask", files={"image": ("q.jpg", b"definitely not a jpeg", "image/jpeg")})
+    assert bad.status_code == 400
+    huge = client.post("/v1/ask", files={"image": ("q.jpg", b"\xff" * 300_000, "image/jpeg")})
+    assert huge.status_code == 413
+    missing = client.post("/v1/ask")
+    assert missing.status_code == 422
+    # Decodable but not an allowed type (settings allow JPEG, PNG and WebP; BMP is not): 415, not 400.
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), (10, 20, 30)).save(buffer, format="BMP")
+    unsupported = client.post("/v1/identify", files={"image": ("q.bmp", buffer.getvalue(), "image/bmp")})
+    assert unsupported.status_code == 415
+
+
+def test_unavailable_pipeline_returns_503(registry: LandmarkRegistry) -> None:
+    def unavailable() -> SlicePipeline:
+        raise PipelineUnavailableError("missing slice artifacts")
+
+    client = TestClient(create_app(unavailable, Settings(_env_file=None)))
+    assert client.get("/v1/health").status_code == 200
+    assert client.get("/v1/version").status_code == 503
+    response = client.post("/v1/ask", files={"image": ("q.jpg", fakes.distractor_jpeg(1), "image/jpeg")})
+    assert response.status_code == 503

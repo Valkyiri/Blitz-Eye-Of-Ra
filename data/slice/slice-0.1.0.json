@@ -1,0 +1,78 @@
+{
+  "slice_id": "slice-0.1.0",
+  "dataset_version": "0.1.0",
+  "seed": 20261109,
+  "per_identity_target": 56,
+  "landmarks": [
+    {
+      "landmark_id": "lm_great_sphinx",
+      "commons_categories": [
+        "Category:Great Sphinx of Giza",
+        "Category:Great Sphinx and Kafra Pyramid",
+        "Category:Great Sphinx and Great Pyramid",
+        "Category:Details of Great Sphinx of Giza"
+      ],
+      "target": 80,
+      "wikipedia_title": "Great Sphinx of Giza",
+      "rationale": "Tier A (994 raw files, 33 authors in sample), unique form, ancient monument (no freedom-of-panorama question), exercises the D-015 rule that the Sphinx is the subject even with a pyramid behind it."
+    },
+    {
+      "landmark_id": "lm_hatshepsut_temple",
+      "commons_categories": [
+        "Category:Mortuary Temple of Hatshepsut",
+        "Category:Aerial photographs of Hatshepsut Temple",
+        "Category:Osiride pillars in Hatshepsut Temple",
+        "Category:Northwest porticos of Hatshepsut Temple",
+        "Category:Remote views of Hatshepsut Temple"
+      ],
+      "target": 100,
+      "wikipedia_title": "Mortuary Temple of Hatshepsut",
+      "rationale": "Tier A (3057 raw files), highly distinctive terraces, ancient; author concentration (11 of 50) makes it a useful early test of group-disjoint splitting."
+    },
+    {
+      "landmark_id": "lm_abu_simbel_great_temple",
+      "commons_categories": [
+        "Category:Great Temple of Abu Simbel",
+        "Category:Interior of the Great Temple of Abu Simbel",
+        "Category:Great Temple of Abu Simbel details"
+      ],
+      "target": 135,
+      "wikipedia_title": "Abu Simbel",
+      "rationale": "Tier A (1074 raw files, 19 authors), four seated colossi are unmistakable, ancient rock-cut temple; adds Nubia to the slice."
+    },
+    {
+      "landmark_id": "lm_qaitbay_citadel",
+      "commons_categories": [
+        "Category:Citadel of Qaitbay",
+        "Category:Forecourt of Qaitbay Citadel",
+        "Category:Remote views of Qaitbay Citadel"
+      ],
+      "target": 90,
+      "wikipedia_title": "Citadel of Qaitbay",
+      "rationale": "Tier A (1077 raw files, 24 authors), distinctive pale fortress on the harbour mole, 15th-century (no modern-architecture rights question); adds Alexandria and a non-pharaonic era."
+    }
+  ],
+  "distractors": [
+    { "category": "Category:Temple of Kalabsha", "label_status": "distractor_near", "target": 20, "theme": "Nubian temple outside the set" },
+    { "category": "Category:Ramesseum", "label_status": "distractor_near", "target": 20, "theme": "Theban mortuary temple (reserve identity)" },
+    { "category": "Category:Pyramids of Meroe", "label_status": "distractor_near", "target": 25, "theme": "Sudanese pyramids" },
+    { "category": "Category:Esna Temple", "label_status": "distractor_near", "target": 15, "theme": "Ptolemaic temple outside the set" },
+    { "category": "Category:Red Pyramid", "label_status": "distractor_near", "target": 10, "theme": "Dahshur pyramid outside the set" },
+    { "category": "Category:Temple of Seti I in Abydos", "label_status": "distractor_near", "target": 20, "theme": "New Kingdom temple outside the set" },
+    { "category": "Category:Pizzas", "label_status": "distractor_far", "target": 10, "theme": "food" },
+    { "category": "Category:Bicycles", "label_status": "distractor_far", "target": 10, "theme": "vehicles" },
+    { "category": "Category:Living rooms", "label_status": "distractor_far", "target": 10, "theme": "interiors" },
+    { "category": "Category:Forests", "label_status": "distractor_far", "target": 10, "theme": "nature" },
+    { "category": "Category:Sailboats", "label_status": "distractor_far", "target": 10, "theme": "boats" },
+    { "category": "Category:Coffee cups", "label_status": "distractor_far", "target": 10, "theme": "objects" }
+  ],
+  "ambiguous": [
+    { "category": "Category:Giza pyramid complex", "site_id": "site_giza_necropolis", "target": 26 }
+  ],
+  "title_exclusions": [
+    "map", "plan", "drawing", "sketch", "stamp", "coin", "banknote", "painting", "engraving", "lithograph",
+    "postcard", "poster", "diagram", "model", "logo", "flag", "3d", "panorama", "stereo", "montage", "collage"
+  ],
+  "min_year": 1950,
+  "min_side_px": 512
+}

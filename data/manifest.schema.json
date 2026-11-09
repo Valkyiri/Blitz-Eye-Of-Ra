@@ -68,7 +68,11 @@
       "minLength": 1,
       "description": "Channel-native identifier (Commons file title or page id, Flickr photo id, GLDv2 image id, local capture id)."
     },
-    "source_url": { "type": "string", "format": "uri" },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "RFC 3986 URI of the source page (ASCII only; title characters percent-encoded). For Commons it is derived from source_item_id, which stays the identity."
+    },
     "source_group_id": {
       "type": "string",
       "minLength": 3,
@@ -347,6 +351,11 @@
       "source_group_id": "wikimedia_commons:example author", "license_raw": "CC0", "license": "CC0-1.0", "license_class": "public_domain", "obligations": [],
       "sha256": "9b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90", "phash": "c3a5f0e1d2b49687", "width": 2048, "height": 1365, "mime": "image/jpeg",
       "split": "test", "split_version": "splits-v1-seed20261109", "label_confidence": "certain", "labeled_at": "2026-12-01", "review_status": "reviewed" } },
+    { "why": "source_url with raw non-ASCII title characters is not an RFC 3986 URI (must be percent-encoded)", "record": {
+      "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
+      "source": "wikimedia_commons", "source_item_id": "File:Synthetic example Édfou (pylône).jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_Édfou_(pylône).jpg",
+      "source_group_id": "wikimedia_commons:example author", "license_raw": "CC0", "license": "CC0-1.0", "license_class": "public_domain", "obligations": [],
+      "split": "unassigned", "review_status": "unreviewed" } },
     { "why": "Unknown field (gps) is rejected; GPS is never stored", "record": {
       "candidate_id": "cand_3f2a9c1e7b6d4a05", "record_stage": "candidate", "dataset_version": "0.1.0", "label_status": "unlabelled",
       "source": "wikimedia_commons", "source_item_id": "File:Synthetic_example_edfu_pylon.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_example_edfu_pylon.jpg",

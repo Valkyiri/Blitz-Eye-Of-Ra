@@ -21,18 +21,19 @@ Working agreement for AI-assisted work in this repository. Specifications live i
 
 | Path | Purpose |
 |---|---|
-| `src/eye_of_ra/domain/` | Taxonomy, license table, manifest records and rules, recognition and evidence types |
-| `src/eye_of_ra/application/` | Use cases: validate registry, validate manifest |
-| `src/eye_of_ra/adapters/` | Registry loader (pydantic), JSONL reader, JSON Schema checker |
-| `src/eye_of_ra/interfaces/cli.py` | `eye-of-ra` command line and composition root |
-| `src/eye_of_ra/config/settings.py` | Typed settings, secure defaults, `EYE_OF_RA_*` variables |
-| `data/` | `landmarks.json` registry, `manifest.schema.json`, data protocol, source inventory |
-| `reports/` | Milestone evidence: reviews, probes, gate reports |
-| `tests/` | `unit/`, `integration/`, `architecture/`; `synthetic.py` builds fixtures |
+| `src/eye_of_ra/domain/` | Taxonomy, license table, manifest records and rules, split assignment, recognition (abstention policy), evidence pack, grounded answer and citation verifier, corpus chunking, slice spec, ports (Protocols) |
+| `src/eye_of_ra/application/` | Use cases: validate registry and manifest; collect slice, apply review, assign splits, build corpus and gallery, calibrate, evaluate slice; `pipeline.py` runs image → decision → evidence → answer |
+| `src/eye_of_ra/adapters/` | Registry loader, JSONL manifest I/O, JSON Schema checker, Commons and Wikipedia clients, Pillow decoder and image store, timm DINOv2 encoder, NumPy gallery index, BM25 retriever, contact sheets |
+| `src/eye_of_ra/interfaces/` | `cli.py` (`eye-of-ra`, composition root), `cli_slice.py` (slice commands), `api.py` (FastAPI v1), `composition.py` (wiring, paths, cached pipeline) |
+| `src/eye_of_ra/config/settings.py` | Typed settings, secure defaults, `EYE_OF_RA_*` variables; binaries only under git-ignored `data/store`, `artifacts` or outside the repo |
+| `data/` | `landmarks.json` registry, `manifest.schema.json`, data protocol, source inventory, `slice/` specs, `manifests/<slice>/` (manifest, review, split report), `corpus/<slice>/` (text chunks); `store/` holds images and is git-ignored |
+| `artifacts/` | Git-ignored build outputs per slice: gallery index, calibration, contact sheets, logs |
+| `reports/` | Milestone evidence: reviews, probes, gate reports, slice evaluation JSON |
+| `tests/` | `unit/`, `integration/`, `architecture/`; `synthetic.py` and `fakes.py` build synthetic fixtures and fake ports |
 
 ## Commands
 
-`uv sync` installs everything from the lock file. Each check runs as `uv run <tool>`; the full list is in [README.md](README.md). CI (`.github/workflows/ci.yml`) runs the same commands.
+`uv sync` installs everything from the lock file. Each check runs as `uv run <tool>`; the full list is in [README.md](README.md). CI (`.github/workflows/ci.yml`) runs the same commands. The slice workflow (`collect-slice`, `contact-sheets`, `apply-review`, `assign-splits`, `normalize-urls`, `build-corpus`, `build-gallery`, `calibrate`, `evaluate-slice`, `ask`, `serve`) is documented in README.md; collection and model downloads happen only when a milestone authorizes them. If `uv run` fails because `eye-of-ra.exe` is in use, call `.venv\Scripts\python.exe -m <tool>` directly.
 
 ## Milestone workflow
 
@@ -43,6 +44,7 @@ Working agreement for AI-assisted work in this repository. Specifications live i
 
 ## Conventions
 
-- Identifiers: `reg_*`, `site_*`, `lm_*`, `cand_<16 hex>`, `img_<16 hex>`. Issue codes: `REG-*` (registry), `MAN-*` (manifest).
+- Identifiers: `reg_*`, `site_*`, `lm_*`, `cand_<16 hex>`, `img_<16 hex>`, `chk_<12 hex>` (text chunks), `slice-<semver>`. Issue codes: `REG-*` (registry), `MAN-*` (manifest), `ANS-*` (answer citations).
+- Label review decisions live in `data/manifests/<slice>/review.json` (cumulative; `apply-review` may be re-run). The labeler field names who decided; agent-performed reviews are disclosed as such (D-022).
 - Milestone numbering and gates follow D-014; data gates A and B follow DATASET_PROTOCOL.md §6.
 - Reported numbers come only from runs in the current session, with the command that produced them.
