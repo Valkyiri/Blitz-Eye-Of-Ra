@@ -138,7 +138,7 @@ Distractor sets are built and evaluated separately: **near-OOD** (other countrie
 
 ### 5.3 Visual retrieval
 
-Curated gallery per identity with view-type tags (exterior wide, facade, interior, detail, night). Expected size 5–20k vectors: exact search is sufficient; approximate indexes only if the gallery grows. Retrieval quality is measured on all in-distribution test images against ground-truth identity, independent of the recognizer's decision (AC-6). Geometric verification is not in the baseline; it is added only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate, using permissively licensed local features (DISK, ALIKED, SIFT) and a matcher; non-commercial models are excluded (R-9). Index candidates behind the `VectorIndex` port: FAISS, hnswlib, LanceDB, or plain exact search; chosen in M3 on simplicity, confirmed in M7.
+Curated gallery per identity with view-type tags (exterior wide, facade, interior, detail, night). Expected size 5–20k vectors: exact search is sufficient; approximate indexes only if the gallery grows. Retrieval quality is measured on all in-distribution test images against ground-truth identity, independent of the recognizer's decision (AC-6). **Milestone 7 (D-029):** supporting evidence is a diverse, de-duplicated, provenance-validated subset of the hits (at most two per photographer, cosine ≥ 0.97 or hash distance ≤ 8 counts as the same photograph); on the `val` + `calib` development images visual Recall@5 is 121/121 and the test split is left for Milestone 9. Geometric verification is not in the baseline; it is added only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate, using permissively licensed local features (DISK, ALIKED, SIFT) and a matcher; non-commercial models are excluded (R-9). Index candidates behind the `VectorIndex` port: FAISS, hnswlib, LanceDB, or plain exact search; chosen in M3 on simplicity, confirmed in M7.
 
 ### 5.4 Text retrieval
 
@@ -157,7 +157,7 @@ Curated gallery per identity with view-type tags (exterior wide, facade, interio
 | (b) Joint image–text embedding retrieval (image query → passages) | Diagnostic only; long passages embed poorly in image–text spaces |
 | (c) VLM caption of the query image → query expansion | Supplementary when recognition confidence is low; also yields explainable abstention reasons |
 
-Fusion produces a typed `EvidencePack`, never a free-form concatenation. Fusion must earn its place: AC-14 compares the full multimodal pipeline against recognition plus text-only retrieval on claim support, correctness, and completeness; if fusion is worse on any or better on none, the simpler pipeline ships. Confirmed in M7 and M9.
+Fusion produces a typed `EvidencePack`, never a free-form concatenation. Fusion must earn its place: AC-14 compares the full multimodal pipeline against recognition plus text-only retrieval on claim support, correctness, and completeness; if fusion is worse on any or better on none, the simpler pipeline ships. **Milestone 7 (D-029):** fusion rules are typed and explainable (decision final; evidence restricted to the identified landmark; passages about other landmarks annotated and withheld; confidence, diversity, duplicate and site-level flags); the AC-14 ablation itself waits for Milestone 8's grounding metrics and Milestone 9.
 
 ### 5.6 Grounded generation
 

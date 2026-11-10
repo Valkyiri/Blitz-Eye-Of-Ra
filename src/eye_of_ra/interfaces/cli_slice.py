@@ -399,6 +399,11 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
     print(f"visual evidence: {[item.image_id for item in result.pack.visual]}")
     print(f"text evidence: {[item.chunk_id for item in result.pack.text]}")
     print(f"coverage flags: {sorted(result.pack.coverage_flags)}")
+    if result.pack.site_hint is not None:
+        print(
+            f"site hint: {result.pack.site_hint.site_id} "
+            f"{[c.landmark_id for c in result.pack.site_hint.candidates]}"
+        )
     print("answer:" if not result.answer.abstained else f"abstained: {result.answer.abstain_reason}")
     if not result.answer.abstained:
         print(result.answer.text)
@@ -440,14 +445,31 @@ def _result_dict(result: Any) -> dict[str, Any]:
                 "similarity": i.similarity,
                 "source_url": i.source_url,
                 "license": i.license,
+                "source_group_id": i.source_group_id or None,
+                "rank": i.rank,
             }
             for i in result.pack.visual
         ],
         "text_evidence": [
-            {"chunk_id": t.chunk_id, "source_url": t.source_url, "license": t.license, "score": t.score}
+            {
+                "chunk_id": t.chunk_id,
+                "source_url": t.source_url,
+                "license": t.license,
+                "score": t.score,
+                "support": t.support,
+                "related_landmark_ids": list(t.related_landmark_ids),
+            }
             for t in result.pack.text
         ],
         "coverage_flags": sorted(result.pack.coverage_flags),
+        "site_hint": (
+            {
+                "site_id": result.pack.site_hint.site_id,
+                "candidate_landmark_ids": [c.landmark_id for c in result.pack.site_hint.candidates],
+            }
+            if result.pack.site_hint is not None
+            else None
+        ),
         "answer": {
             "text": result.answer.text,
             "citations": [{"label": c.label, "evidence_id": c.evidence_id} for c in result.answer.citations],

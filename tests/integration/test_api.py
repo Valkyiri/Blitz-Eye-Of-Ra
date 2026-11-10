@@ -135,3 +135,22 @@ def test_ask_text_evidence_carries_section_scope_and_support_and_rejects_over_lo
         "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": "sphinx\u200b?"}
     )
     assert control.status_code == 200
+
+
+def test_identify_and_ask_expose_fusion_fields(client: TestClient) -> None:
+    payload = fakes.landmark_jpeg("lm_great_sphinx", 21)
+    identify = client.post("/v1/identify", files={"image": ("q.jpg", payload, "image/jpeg")}).json()
+    assert identify["site_hint"] is None and isinstance(identify["coverage_flags"], list)
+    for item in identify["visual_evidence"]:
+        assert {"source_group_id", "rank"} <= set(item) and item["rank"] >= 1
+    ask = client.post(
+        "/v1/ask", files={"image": ("q.jpg", payload, "image/jpeg")}, data={"question": "About the sphinx?"}
+    ).json()
+    assert ask["versions"]["fusion_policy"] == "diverse"
+    assert all("related_landmark_ids" in item for item in ask["text_evidence"])
+    assert ask["answer"]["sentences"][1].startswith("The calibrated recognition confidence")
+    unknown = client.post(
+        "/v1/identify", files={"image": ("q.jpg", fakes.distractor_jpeg(5), "image/jpeg")}
+    ).json()
+    assert unknown["decision"]["status"] == "unknown" and unknown["visual_evidence"] == []
+    assert "abstained" in unknown["coverage_flags"]

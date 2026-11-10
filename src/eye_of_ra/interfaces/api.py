@@ -11,7 +11,7 @@ from collections.abc import Callable
 from typing import Annotated, Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from eye_of_ra import __version__
 from eye_of_ra.adapters.image_store import ImageInputError, PillowDecoder
@@ -46,6 +46,14 @@ class ImageEvidenceOut(BaseModel):
     source_url: str
     license: str
     attribution_text: str | None
+    source_group_id: str | None = None
+    rank: int | None = None
+
+
+class SiteHintOut(BaseModel):
+    site_id: str
+    candidate_landmark_ids: list[str]
+    reason: str
 
 
 class TextEvidenceOut(BaseModel):
@@ -61,6 +69,7 @@ class TextEvidenceOut(BaseModel):
     section: str | None = None
     scope: str | None = None
     support: float | None = None
+    related_landmark_ids: list[str] = Field(default_factory=list)
 
 
 class CitationOut(BaseModel):
@@ -93,6 +102,7 @@ class VersionsOut(BaseModel):
     manifest_sha256: str | None = None
     calibrated_at: str | None = None
     text_retriever: str | None = None
+    fusion_policy: str | None = None
 
 
 class IdentifyResponse(BaseModel):
@@ -101,11 +111,12 @@ class IdentifyResponse(BaseModel):
     visual_evidence: list[ImageEvidenceOut]
     versions: VersionsOut
     timings_ms: dict[str, float]
+    site_hint: SiteHintOut | None = None
+    coverage_flags: list[str] = Field(default_factory=list)
 
 
 class AskResponse(IdentifyResponse):
     text_evidence: list[TextEvidenceOut]
-    coverage_flags: list[str]
     answer: AnswerOut
 
 
@@ -139,6 +150,8 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
             visual_evidence=[ImageEvidenceOut(**_image_evidence(item)) for item in result.pack.visual],
             versions=_versions(active),
             timings_ms={"total": (time.perf_counter() - started) * 1000},
+            site_hint=_site_hint(result),
+            coverage_flags=sorted(result.pack.coverage_flags),
         )
 
     @app.post("/v1/ask", response_model=AskResponse)
@@ -190,6 +203,18 @@ def _versions(active: SlicePipeline) -> VersionsOut:
         manifest_sha256=meta.get("dataset_manifest_sha256"),
         calibrated_at=meta.get("calibrated_at"),
         text_retriever=meta.get("text_retriever"),
+        fusion_policy=meta.get("fusion_policy"),
+    )
+
+
+def _site_hint(result: PipelineResult) -> SiteHintOut | None:
+    hint = result.pack.site_hint
+    if hint is None:
+        return None
+    return SiteHintOut(
+        site_id=hint.site_id,
+        candidate_landmark_ids=[candidate.landmark_id for candidate in hint.candidates],
+        reason=hint.reason.value,
     )
 
 
@@ -221,6 +246,8 @@ def _image_evidence(item: Any) -> dict[str, Any]:
         "source_url": item.source_url,
         "license": item.license,
         "attribution_text": item.attribution_text,
+        "source_group_id": item.source_group_id or None,
+        "rank": item.rank,
     }
 
 
@@ -244,10 +271,12 @@ def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: flo
                 section=item.section or None,
                 scope=item.scope,
                 support=item.support,
+                related_landmark_ids=list(item.related_landmark_ids),
             )
             for item in result.pack.text
         ],
         coverage_flags=sorted(result.pack.coverage_flags),
+        site_hint=_site_hint(result),
         answer=AnswerOut(
             text=answer.text,
             sentences=list(answer.sentences),

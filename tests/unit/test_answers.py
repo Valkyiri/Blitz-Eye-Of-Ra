@@ -29,7 +29,9 @@ def test_identified_answer_cites_visual_and_text_evidence(registry: LandmarkRegi
     assert not answer.abstained
     assert answer.sentences[0].startswith("This photograph shows the Citadel of Qaitbay")
     assert "[V1]" in answer.sentences[0]
-    assert answer.sentences[1].endswith("[T1]")
+    assert answer.sentences[1].startswith("The calibrated recognition confidence is 0.80")
+    assert "1 reference photograph by unrecorded photographers" in answer.sentences[1]
+    assert answer.sentences[2].endswith("[T1]")
     assert answer.labels == {"V1": "img_0000000000000001", "T1": text.chunk_id}
     assert verify_citations(answer, pack) == []
 
@@ -53,7 +55,7 @@ def test_identified_without_supporting_image_abstains(registry: LandmarkRegistry
 def test_question_without_passages_yields_identification_only(registry: LandmarkRegistry) -> None:
     pack = EvidencePack(_identified(), (_visual(),), (), frozenset({"no_passage_for_question"}))
     answer = compose_answer(pack, registry, question="When was it built?")
-    assert len(answer.sentences) == 1
+    assert len(answer.sentences) == 2  # identification and confidence; nothing uncited
     assert verify_citations(answer, pack) == []
 
 
@@ -72,5 +74,5 @@ def test_long_passage_is_quoted_up_to_the_limit(registry: LandmarkRegistry) -> N
     long_text = " ".join(f"Sentence number {i} about the fortress." for i in range(40))
     pack = EvidencePack(_identified(), (_visual(),), (fakes.chunk(LANDMARK, 0, long_text).as_evidence(0.0),))
     answer = compose_answer(pack, registry)
-    assert len(answer.sentences[1]) <= 330
-    assert answer.sentences[1].endswith("[T1]")
+    assert len(answer.sentences[2]) <= 330
+    assert answer.sentences[2].endswith("[T1]")

@@ -124,7 +124,7 @@ def test_weakly_supported_passages_are_returned_but_not_quoted(world: dict[str, 
         all(not label.startswith("T") for label in result.answer.labels)
         or LOW_SUPPORT not in result.pack.coverage_flags
     )
-    assert len(result.answer.sentences) == 1 or LOW_SUPPORT not in result.pack.coverage_flags
+    assert len(result.answer.sentences) == 2 or LOW_SUPPORT not in result.pack.coverage_flags
 
 
 def test_question_naming_another_landmark_is_flagged_and_evidence_stays_with_the_identified_one(

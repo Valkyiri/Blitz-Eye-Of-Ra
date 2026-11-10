@@ -18,17 +18,20 @@ from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.retrievers import make_text_retriever
 from eye_of_ra.adapters.slice_loader import load_slice_spec
 from eye_of_ra.application.build_gallery import gallery_records
-from eye_of_ra.application.pipeline import GalleryProvenance, SlicePipeline
+from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.claims import Conflict
 from eye_of_ra.domain.corpus import CorpusChunk
+from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
 from eye_of_ra.domain.ports import Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.domain.slice import SliceSpec
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
+from eye_of_ra.domain.urls import normalize_url
+from eye_of_ra.domain.visual_evidence import FusionPolicy, GalleryProvenance
 
 CALIBRATION_FILE = "calibration.json"
 
@@ -68,18 +71,64 @@ def make_decoder(settings: Settings) -> PillowDecoder:
     )
 
 
-def provenance_from_records(records: list[dict[str, Any]]) -> dict[str, GalleryProvenance]:
-    return {
-        record["image_id"]: GalleryProvenance(
-            image_id=record["image_id"],
-            landmark_id=record["landmark_id"],
+@dataclass(frozen=True, slots=True)
+class ProvenanceLoad:
+    """Validated gallery provenance plus the gallery images excluded with the reason (fail closed per
+    record: an invalid URL, an inadmissible license or missing attribution keeps an image out of evidence)."""
+
+    valid: dict[str, GalleryProvenance]
+    excluded: dict[str, str]
+
+
+def load_provenance(
+    records: list[dict[str, Any]], license_table: LicenseTable | None = None
+) -> ProvenanceLoad:
+    table = license_table or LicenseTable()
+    valid: dict[str, GalleryProvenance] = {}
+    excluded: dict[str, str] = {}
+    for record in gallery_records(records):
+        image_id = str(record["image_id"])
+        problem = _provenance_problem(record, table)
+        if problem is not None:
+            excluded[image_id] = problem
+            continue
+        valid[image_id] = GalleryProvenance(
+            image_id=image_id,
+            landmark_id=str(record["landmark_id"]),
             view_type=ViewType(record.get("view_type") or "unknown"),
-            source_url=record["source_url"],
-            license=record["license"],
+            source_url=str(record["source_url"]),
+            license=str(record["license"]),
             attribution_text=record.get("attribution_text"),
+            source_group_id=str(record.get("source_group_id") or ""),
+            phash=record.get("phash") or None,
         )
-        for record in gallery_records(records)
-    }
+    return ProvenanceLoad(valid, excluded)
+
+
+def _provenance_problem(record: dict[str, Any], table: LicenseTable) -> str | None:
+    for key in ("landmark_id", "source_url", "license"):
+        if not isinstance(record.get(key), str) or not str(record.get(key)).strip():
+            return f"missing {key}"
+    try:
+        url = normalize_url(str(record["source_url"]))
+    except ValueError:
+        return "invalid source_url"
+    if not url.startswith(("https://", "http://")):
+        return "source_url is not http(s)"
+    if not table.classify(str(record["license"])).admissible:
+        return f"license {record['license']!r} not admissible"
+    if record["license"] not in PUBLIC_DOMAIN_LICENSES and not record.get("attribution_text"):
+        return "missing attribution"
+    try:
+        ViewType(record.get("view_type") or "unknown")
+    except ValueError:
+        return f"unknown view_type {record.get('view_type')!r}"
+    return None
+
+
+def provenance_from_records(records: list[dict[str, Any]]) -> dict[str, GalleryProvenance]:
+    """Validated provenance only (see ``load_provenance`` for the excluded records)."""
+    return load_provenance(records).valid
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +193,8 @@ def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkR
     return TextEvidenceStack(tuple(chunks), retriever, aliases, conflicts)
 
 
-def build_pipeline(settings: Settings) -> SlicePipeline:
+def build_pipeline(settings: Settings, fusion_policy: FusionPolicy | None = None) -> SlicePipeline:
+    """The production pipeline; ``fusion_policy`` overrides the configured policy (evaluation of variants)."""
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to first use
 
     spec = load_slice_spec(settings.slice_spec_path)
@@ -168,18 +218,31 @@ def build_pipeline(settings: Settings) -> SlicePipeline:
             f"timm:{encoder_name}@{image_size}"
         )
     text = load_text_evidence(settings, paths.corpus_dir, registry)
+    provenance = load_provenance(records)
+    if fusion_policy is None:
+        try:
+            fusion_policy = FusionPolicy(settings.fusion_policy)
+        except ValueError as exc:
+            raise PipelineUnavailableError(f"unknown fusion policy {settings.fusion_policy!r}") from exc
     return SlicePipeline(
         registry=registry,
         encoder=TimmEncoder(encoder_name, image_size),
         index=index,
         retriever=text.retriever,
         policy=loaded.policy,
-        provenance=provenance_from_records(records),
+        provenance=provenance.valid,
         recognizer=fitted_recognizer(loaded.recognizer_name, index) if loaded.recognizer_name else None,
-        policy_metadata={**loaded.metadata, "text_retriever": settings.text_retriever},
+        policy_metadata={
+            **loaded.metadata,
+            "text_retriever": settings.text_retriever,
+            "excluded_gallery_images": len(provenance.excluded),
+        },
         aliases=text.aliases,
         conflicts=text.conflicts,
         max_question_chars=settings.max_question_chars,
+        fusion_policy=fusion_policy,
+        excluded_gallery=provenance.excluded,
+        max_per_group=settings.visual_max_per_group,
     )
 
 

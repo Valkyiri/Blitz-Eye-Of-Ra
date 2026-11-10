@@ -4,6 +4,7 @@ language, used to detect which landmarks a question names and to expand retrieva
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
@@ -14,6 +15,11 @@ from eye_of_ra.domain.text_normalization import contains_phrase, normalize_text
 
 _MIN_ALIAS_CHARS: Final = 3
 REGISTRY_SOURCE: Final = "registry"
+
+
+def _needle(text: str) -> str:
+    """Normalised, apostrophe-free form used for matching (the same form ``contains_phrase`` uses)."""
+    return normalize_text(text).replace("'", "")
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,8 +41,12 @@ class AliasTable:
     def __init__(self, aliases: Iterable[Alias]) -> None:
         unique: dict[tuple[str, str], Alias] = {}
         for alias in aliases:
-            unique.setdefault((alias.landmark_id, normalize_text(alias.text).replace("'", "")), alias)
+            unique.setdefault((alias.landmark_id, _needle(alias.text)), alias)
         self._aliases: tuple[Alias, ...] = tuple(unique.values())
+        self._patterns: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+            (alias.landmark_id, re.compile(r"(?<!\w)" + re.escape(_needle(alias.text)) + r"(?!\w)"))
+            for alias in self._aliases
+        )
 
     @classmethod
     def from_registry(cls, registry: LandmarkRegistry, extra: Iterable[Alias] = ()) -> AliasTable:
@@ -64,8 +74,9 @@ class AliasTable:
         )
 
     def detect(self, text: str) -> frozenset[str]:
-        """Landmark ids whose alias appears in ``text`` as a whole phrase."""
-        return frozenset(alias.landmark_id for alias in self._aliases if contains_phrase(text, alias.text))
+        """Landmark ids whose alias appears in ``text`` as a whole phrase (text normalised once)."""
+        haystack = _needle(text)
+        return frozenset(landmark_id for landmark_id, pattern in self._patterns if pattern.search(haystack))
 
     def expand(self, query: str, landmark_ids: Sequence[str]) -> str:
         """The query followed by every alias of the given landmarks (each alias once); lexical retrievers then

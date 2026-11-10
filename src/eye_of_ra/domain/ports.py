@@ -32,6 +32,8 @@ class GalleryIndex(Protocol):
 
     def search(self, vector: Sequence[float], k: int) -> list[GalleryHit]: ...
 
+    def vector_of(self, image_id: str) -> tuple[float, ...] | None: ...
+
 
 class Recognizer(Protocol):
     """Identity scorer fitted on gallery embeddings: one score per identity, higher = more likely. Scores of

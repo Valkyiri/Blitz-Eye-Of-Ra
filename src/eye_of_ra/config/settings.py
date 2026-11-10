@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     corpus_sources_path: Path = Path("data/corpus/sources.json")
     text_retriever: str = "hybrid"
     max_question_chars: int = Field(default=500, gt=0)
+    fusion_policy: str = "diverse"
+    visual_max_per_group: int = Field(default=2, gt=0)
     image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
     artifacts_dir: Path = REPOSITORY_ROOT / "artifacts"
     encoder_model: str = "vit_small_patch14_dinov2.lvd142m"

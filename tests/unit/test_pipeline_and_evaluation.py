@@ -210,7 +210,7 @@ def test_pipeline_question_path_and_missing_passage_flag(
     assert any("limestone" in item.text for item in answered.pack.text)
     unanswered = pipeline.answer(image, "Who painted the ceiling?")
     assert NO_PASSAGE_FOR_QUESTION in unanswered.pack.coverage_flags
-    assert len(unanswered.answer.sentences) == 1 and not unanswered.answer.abstained
+    assert len(unanswered.answer.sentences) == 2 and not unanswered.answer.abstained  # no passage quoted
 
 
 def test_pipeline_abstains_on_distractors(world: dict[str, Any], registry: LandmarkRegistry) -> None:

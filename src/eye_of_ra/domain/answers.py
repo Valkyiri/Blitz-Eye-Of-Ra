@@ -8,11 +8,13 @@ a claim.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
 from eye_of_ra.domain.errors import DomainError, ValidationIssue
 from eye_of_ra.domain.evidence import EvidencePack, TextEvidence
+from eye_of_ra.domain.fusion import quotable
 from eye_of_ra.domain.queries import PARTIAL_SUPPORT
 from eye_of_ra.domain.recognition import Identified, Unknown, UnknownReason
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
@@ -61,14 +63,28 @@ def compose_answer(
     question: str | None = None,
     max_passages: int = 3,
     min_support: float = PARTIAL_SUPPORT,
+    asked_landmarks: Sequence[str] = (),
 ) -> GroundedAnswer:
     """Build an answer from the pack alone; abstain on ``Unknown`` or when no reference image supports it.
 
     With a question, only passages whose ``support`` reaches ``min_support`` are quoted: a passage that was
-    merely returned by search does not count as evidence for the question (Milestone 6 brief §5).
+    merely returned by search does not count as evidence for the question (Milestone 6 brief §5). A passage
+    that names another registry landmark is quoted only if the question asked about it (``asked_landmarks``).
+    The second sentence states the calibrated confidence and how many photographs by how many
+    photographers support the match, so a close gallery match never reads as certainty (Milestone 7).
     """
     if isinstance(pack.decision, Unknown):
-        return GroundedAnswer((), (), abstained=True, abstain_reason=ABSTAIN_MESSAGES[pack.decision.reason])
+        reason = ABSTAIN_MESSAGES[pack.decision.reason]
+        if pack.site_hint is not None:
+            site = registry.site(pack.site_hint.site_id)
+            names = [registry.landmark(c.landmark_id) for c in pack.site_hint.candidates]
+            listed = ", ".join(landmark.name_en for landmark in names if landmark is not None)
+            where = site.name_en if site is not None else pack.site_hint.site_id
+            reason = (
+                f"{reason} The closest reference photographs are all at {where} ({listed}); the specific "
+                "monument could not be determined, so only the site is suggested."
+            )
+        return GroundedAnswer((), (), abstained=True, abstain_reason=reason)
     decision: Identified = pack.decision
     landmark = registry.landmark(decision.top.landmark_id)
     if landmark is None:
@@ -90,12 +106,24 @@ def compose_answer(
     where += f", {region.name_en}" if region else ""
     marks = "".join(f"[{label}]" for label in visual_labels)
     sentences.append(f"This photograph shows the {landmark.name_en} ({landmark.name_ar}){where} {marks}.")
+    groups = {item.source_group_id for item in supporting if item.source_group_id}
+    photographers = (
+        f"{len(groups)} photographer{'s' if len(groups) != 1 else ''}"
+        if groups
+        else "unrecorded photographers"
+    )
+    sentences.append(
+        f"The calibrated recognition confidence is {decision.confidence:.2f} (a rescaled score, not a "
+        f"probability); {len(supporting)} reference photograph{'s' if len(supporting) != 1 else ''} by "
+        f"{photographers} support the match {marks}."
+    )
 
     passages = [
         item
         for item in pack.text
         if item.landmark_id == landmark.id
         and (question is None or item.support is None or item.support >= min_support)
+        and quotable(item, asked_landmarks)
     ][:max_passages]
     for offset, passage in enumerate(passages, start=1):
         quote = _lead_sentences(passage)

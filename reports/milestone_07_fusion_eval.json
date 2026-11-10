@@ -1,0 +1,305 @@
+{
+ "k": 5,
+ "policies": {
+  "baseline": {
+   "fusion_policy": "baseline",
+   "known": {
+    "n": 121,
+    "visual_recall@5": {
+     "mean": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "hits": 121
+    },
+    "visual_recall@1": 1.0,
+    "identified_correct": 112,
+    "identified_wrong": 0,
+    "unknown": 9,
+    "per_landmark": {
+     "lm_abu_simbel_great_temple": {
+      "n": 24,
+      "hits": 24,
+      "identified_correct": 24,
+      "identified_wrong": 0,
+      "unknown": 0,
+      "visual_recall@5": 1.0
+     },
+     "lm_great_sphinx": {
+      "n": 36,
+      "hits": 36,
+      "identified_correct": 33,
+      "identified_wrong": 0,
+      "unknown": 3,
+      "visual_recall@5": 1.0
+     },
+     "lm_hatshepsut_temple": {
+      "n": 34,
+      "hits": 34,
+      "identified_correct": 32,
+      "identified_wrong": 0,
+      "unknown": 2,
+      "visual_recall@5": 1.0
+     },
+     "lm_qaitbay_citadel": {
+      "n": 27,
+      "hits": 27,
+      "identified_correct": 23,
+      "identified_wrong": 0,
+      "unknown": 4,
+      "visual_recall@5": 1.0
+     }
+    }
+   },
+   "evidence": {
+    "packs": 112,
+    "mean_images": 5,
+    "mean_distinct_photographers": 3.054,
+    "single_photographer_packs": 17,
+    "near_duplicate_pairs_inside_packs": 42,
+    "packs_with_wrong_identity_images": 0
+   },
+   "distractors": {
+    "distractor_far": {
+     "n": 160,
+     "abstained": 160,
+     "abstained_with_empty_pack": 160,
+     "site_hints": 0
+    },
+    "distractor_near": {
+     "n": 170,
+     "abstained": 141,
+     "abstained_with_empty_pack": 141,
+     "site_hints": 0,
+     "false_accepts": 29
+    }
+   },
+   "flags": {
+    "abstained": 310,
+    "wider_scope_evidence": 24
+   },
+   "questions": {
+    "runs": 336,
+    "text_recall": {
+     "mean": 0.7113,
+     "ci95": [
+      0.6213,
+      0.791
+     ],
+     "hits": 239,
+     "of": 336
+    },
+    "passages_returned": 1008,
+    "passages_other_landmark": 0,
+    "contamination_rate": 0.0,
+    "quoted_passages": 1008,
+    "unsupported_citations": 0,
+    "unsupported_citation_rate": 0.0,
+    "quoted_passages_naming_other_landmark": 138,
+    "verification_issues": 0,
+    "abstained_answers": 0,
+    "low_support_flags": 0
+   }
+  },
+  "diverse": {
+   "fusion_policy": "diverse",
+   "known": {
+    "n": 121,
+    "visual_recall@5": {
+     "mean": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "hits": 121
+    },
+    "visual_recall@1": 1.0,
+    "identified_correct": 112,
+    "identified_wrong": 0,
+    "unknown": 9,
+    "per_landmark": {
+     "lm_abu_simbel_great_temple": {
+      "n": 24,
+      "hits": 24,
+      "identified_correct": 24,
+      "identified_wrong": 0,
+      "unknown": 0,
+      "visual_recall@5": 1.0
+     },
+     "lm_great_sphinx": {
+      "n": 36,
+      "hits": 36,
+      "identified_correct": 33,
+      "identified_wrong": 0,
+      "unknown": 3,
+      "visual_recall@5": 1.0
+     },
+     "lm_hatshepsut_temple": {
+      "n": 34,
+      "hits": 34,
+      "identified_correct": 32,
+      "identified_wrong": 0,
+      "unknown": 2,
+      "visual_recall@5": 1.0
+     },
+     "lm_qaitbay_citadel": {
+      "n": 27,
+      "hits": 27,
+      "identified_correct": 23,
+      "identified_wrong": 0,
+      "unknown": 4,
+      "visual_recall@5": 1.0
+     }
+    }
+   },
+   "evidence": {
+    "packs": 112,
+    "mean_images": 5,
+    "mean_distinct_photographers": 3.455,
+    "single_photographer_packs": 0,
+    "near_duplicate_pairs_inside_packs": 0,
+    "packs_with_wrong_identity_images": 0
+   },
+   "distractors": {
+    "distractor_far": {
+     "n": 160,
+     "abstained": 160,
+     "abstained_with_empty_pack": 160,
+     "site_hints": 0
+    },
+    "distractor_near": {
+     "n": 170,
+     "abstained": 141,
+     "abstained_with_empty_pack": 141,
+     "site_hints": 0,
+     "false_accepts": 29
+    }
+   },
+   "flags": {
+    "abstained": 310,
+    "low_confidence_identification": 47,
+    "near_duplicates_suppressed": 64,
+    "passage_names_other_landmark": 24,
+    "visual_evidence_group_cap_relaxed": 38,
+    "visual_evidence_single_group": 1,
+    "wider_scope_evidence": 24
+   },
+   "questions": {
+    "runs": 336,
+    "text_recall": {
+     "mean": 0.7113,
+     "ci95": [
+      0.6213,
+      0.791
+     ],
+     "hits": 239,
+     "of": 336
+    },
+    "passages_returned": 1008,
+    "passages_other_landmark": 0,
+    "contamination_rate": 0.0,
+    "quoted_passages": 870,
+    "unsupported_citations": 0,
+    "unsupported_citation_rate": 0.0,
+    "quoted_passages_naming_other_landmark": 0,
+    "verification_issues": 0,
+    "abstained_answers": 0,
+    "low_support_flags": 0
+   }
+  }
+ },
+ "examples": {
+  "total": 451,
+  "by_split": {
+   "calib": 388,
+   "val": 63
+  },
+  "by_label_status": {
+   "primary": 121,
+   "distractor_near": 170,
+   "distractor_far": 160
+  },
+  "known_by_landmark": {
+   "lm_great_sphinx": 36,
+   "lm_hatshepsut_temple": 34,
+   "lm_abu_simbel_great_temple": 24,
+   "lm_qaitbay_citadel": 27
+  },
+  "source_groups": 181
+ },
+ "decision_agreement": {
+  "diverse": {
+   "compared": 451,
+   "differences": 0
+  }
+ },
+ "evaluation_seconds": 31.1,
+ "latency_ms": {
+  "sample": 16,
+  "manifest": "data\\manifests\\slice-0.2.0\\manifest.jsonl",
+  "baseline": {
+   "overview_p50": 142.1,
+   "overview_p95": 158.6,
+   "question_p50": 144.6,
+   "question_p95": 205.1
+  },
+  "diverse": {
+   "overview_p50": 185.4,
+   "overview_p95": 227.1,
+   "question_p50": 185.1,
+   "question_p95": 194.2
+  }
+ },
+ "generated_at": "2026-11-09T23:19:43Z",
+ "package_version": "0.4.0.dev0",
+ "git_commit": "06dc3d374c91373109423fc05b044653011835ec",
+ "slice_id": "slice-0.2.0",
+ "dataset_version": "0.2.0",
+ "splits": [
+  "val",
+  "calib"
+ ],
+ "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+ "gallery_size": 232,
+ "excluded_gallery_images": 0,
+ "policy_metadata": {
+  "baseline": {
+   "recognizer": "nearest_neighbour",
+   "rule": "similarity_and_margin",
+   "threshold": 0.6860378980636597,
+   "min_margin": 0.11121273040771484,
+   "fusion_policy": "baseline",
+   "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+   "frr_target": 0.05,
+   "calibrated_at": "2026-11-09T17:36:58",
+   "dataset_slice_id": "slice-0.2.0",
+   "dataset_dataset_version": "0.2.0",
+   "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+   "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+   "text_retriever": "hybrid",
+   "excluded_gallery_images": 0
+  },
+  "diverse": {
+   "recognizer": "nearest_neighbour",
+   "rule": "similarity_and_margin",
+   "threshold": 0.6860378980636597,
+   "min_margin": 0.11121273040771484,
+   "fusion_policy": "diverse",
+   "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+   "frr_target": 0.05,
+   "calibrated_at": "2026-11-09T17:36:58",
+   "dataset_slice_id": "slice-0.2.0",
+   "dataset_dataset_version": "0.2.0",
+   "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+   "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+   "text_retriever": "hybrid",
+   "excluded_gallery_images": 0
+  }
+ },
+ "question_set": {
+  "path": "data\\corpus\\eval\\questions-0.1.0.json",
+  "sha256": "c6e760d05ca286afd311bb934147fcd162503269bf130a6ea9b449066aa28145"
+ },
+ "max_questions_per_image": 3
+}

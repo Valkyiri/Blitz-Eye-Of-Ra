@@ -28,6 +28,7 @@ class NumpyGalleryIndex:
         self._vectors = vectors.astype(np.float32)
         self._image_ids = list(image_ids)
         self._landmark_ids = list(landmark_ids)
+        self._positions = {image_id: index for index, image_id in enumerate(self._image_ids)}
         self.model_id = model_id
 
     @property
@@ -57,6 +58,13 @@ class NumpyGalleryIndex:
         similarities = self._vectors @ query
         top = np.argsort(-similarities, kind="stable")[: max(1, k)]
         return [GalleryHit(self._image_ids[i], self._landmark_ids[i], float(similarities[i])) for i in top]
+
+    def vector_of(self, image_id: str) -> tuple[float, ...] | None:
+        """The stored embedding of one gallery image, or ``None`` when the id is not in the index."""
+        position = self._positions.get(image_id)
+        if position is None:
+            return None
+        return tuple(float(value) for value in self._vectors[position].tolist())
 
     def save(self, directory: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)
