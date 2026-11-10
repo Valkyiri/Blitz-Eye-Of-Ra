@@ -6,6 +6,7 @@ is SYNTHETIC and no socket is opened: ``uvicorn.run`` is replaced by a recorder.
 from __future__ import annotations
 
 import logging
+import logging.config
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,10 @@ from fastapi.testclient import TestClient
 
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
-from eye_of_ra.interfaces import cli_slice, composition
+from eye_of_ra.interfaces import cli_slice, composition, service_logging
 from eye_of_ra.interfaces.cli import main
 from eye_of_ra.interfaces.composition import PipelineUnavailableError, catalogue_sources
+from eye_of_ra.interfaces.service_logging import service_log_config
 from tests import fakes
 from tests.api_world import build_world, image_part
 
@@ -26,14 +28,24 @@ pytestmark = pytest.mark.integration
 
 @pytest.fixture
 def served(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """Calls of ``uvicorn.run`` instead of a running server."""
+    """Calls of ``uvicorn.run`` instead of a running server. The logging configuration ``serve`` applies is
+    recorded instead of applied, so that it does not reach the logging of the other tests."""
     calls: list[dict[str, Any]] = []
 
     def record(app: Any, **options: Any) -> None:
         calls.append({"app": app, **options})
 
+    def configure(config: dict[str, Any]) -> None:
+        calls.append({"dict_config": config})
+
     monkeypatch.setattr(uvicorn, "run", record)
+    monkeypatch.setattr(logging.config, "dictConfig", configure)
+    monkeypatch.setattr(service_logging, "capture_warnings", lambda: calls.append({"capture_warnings": True}))
     return calls
+
+
+def _runs(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [call for call in calls if "app" in call]
 
 
 def test_serve_does_not_start_without_a_pipeline(
@@ -45,7 +57,7 @@ def test_serve_does_not_start_without_a_pipeline(
     monkeypatch.setattr(composition, "cached_pipeline", unavailable)
     assert main(["serve"]) == cli_slice.EXIT_FAILED
     captured = capsys.readouterr()
-    assert served == [], "a service that cannot recognise anything was started"
+    assert _runs(served) == [], "a service that cannot recognise anything was started"
     assert "cannot be started (PipelineUnavailableError)" in captured.err
     assert "missing slice artifacts" in captured.err  # the operator sees the reason on the console
     assert cli_slice.SERVE_SETUP_HELP in captured.err and "README.md" in captured.err
@@ -60,7 +72,7 @@ def test_serve_does_not_start_when_the_model_cannot_be_loaded(
 
     monkeypatch.setattr(composition, "cached_pipeline", no_weights)
     assert main(["serve"]) == cli_slice.EXIT_FAILED
-    assert served == [] and "cannot be started (OSError)" in capsys.readouterr().err
+    assert _runs(served) == [] and "cannot be started (OSError)" in capsys.readouterr().err
 
 
 def test_serve_loads_the_pipeline_first_and_serves_the_application(
@@ -80,8 +92,8 @@ def test_serve_loads_the_pipeline_first_and_serves_the_application(
     monkeypatch.setattr(composition, "cached_pipeline", loaded)
     assert main(["serve", "--port", "8123"]) == cli_slice.EXIT_OK
     captured = capsys.readouterr()
-    assert len(loads) == 1 and len(served) == 1  # loaded once, before listening
-    call = served[0]
+    assert len(loads) == 1 and len(_runs(served)) == 1  # loaded once, before listening
+    call = _runs(served)[0]
     assert (call["host"], call["port"]) == ("127.0.0.1", 8123)
     assert call["access_log"] is False  # client addresses are not written to a log
     assert "http://127.0.0.1:8123/" in captured.out and "4 landmarks" in captured.out
@@ -107,7 +119,7 @@ def test_serve_warns_when_it_listens_beyond_this_machine(
     monkeypatch.setattr(composition, "cached_pipeline", lambda _settings: world.pipeline)
     assert main(["serve", "--host", "0.0.0.0"]) == cli_slice.EXIT_OK  # noqa: S104 - nothing is bound here
     captured = capsys.readouterr()
-    assert served[0]["host"] == "0.0.0.0"  # noqa: S104
+    assert _runs(served)[0]["host"] == "0.0.0.0"  # noqa: S104
     assert (
         "WARNING" in captured.err and "no authentication" in captured.err and "Milestone 11" in captured.err
     )
@@ -150,10 +162,10 @@ def test_serve_refuses_a_setting_the_service_cannot_honour_before_loading_anythi
             assert main(["serve"]) == cli_slice.EXIT_USAGE
         captured = capsys.readouterr()
         assert "The settings cannot be served" in captured.err and expected in captured.err, captured.err
-    assert served == [] and loads == []
+    assert _runs(served) == [] and loads == []
 
 
-def test_serve_logs_this_package_with_time_level_and_name_and_nothing_about_websockets(
+def test_serve_logs_json_lines_with_no_access_log_and_no_websocket(
     tmp_path: Path,
     registry: LandmarkRegistry,
     monkeypatch: pytest.MonkeyPatch,
@@ -161,21 +173,36 @@ def test_serve_logs_this_package_with_time_level_and_name_and_nothing_about_webs
 ) -> None:
     world = build_world(tmp_path, registry)
     monkeypatch.setattr(composition, "cached_pipeline", lambda _settings: world.pipeline)
-    package = logging.getLogger("eye_of_ra")
-    monkeypatch.setattr(package, "handlers", [])
-    monkeypatch.setattr(package, "propagate", True)
-    monkeypatch.setattr(package, "level", package.level)
+    monkeypatch.setenv("EYE_OF_RA_LOG_LEVEL", "warning")
     assert main(["serve"]) == cli_slice.EXIT_OK
-    assert served[0]["ws"] == "none" and served[0]["access_log"] is False
-    (handler,) = package.handlers
-    record = logging.LogRecord(
-        "eye_of_ra.api", logging.WARNING, __file__, 1, "pipeline unavailable: x", (), None
-    )
-    line = handler.format(record)
-    assert " WARNING eye_of_ra.api: pipeline unavailable: x" in line and line[:4].isdigit()
-    assert package.propagate is False and package.level == logging.INFO
-    # a second start in the same process does not add a second handler
-    assert main(["serve"]) == cli_slice.EXIT_OK and len(package.handlers) == 1
+    (configured,) = [call["dict_config"] for call in served if "dict_config" in call]
+    (run,) = _runs(served)
+    assert configured == service_log_config("WARNING")  # applied before the pipeline is loaded
+    assert run["log_config"] == configured and run["access_log"] is False and run["ws"] == "none"
+    loggers = configured["loggers"]
+    assert loggers["uvicorn.access"]["handlers"] == [] and loggers["uvicorn.access"]["propagate"] is False
+    assert loggers["python_multipart"]["handlers"] == [] and loggers["python_multipart"]["propagate"] is False
+    assert loggers["eye_of_ra"]["level"] == "WARNING" and configured["root"]["level"] == "WARNING"
+    assert configured["formatters"]["json"]["()"].endswith("service_logging.JsonLogFormatter")
+    # Python warnings go to the same log, before the pipeline loads (torch and numpy warn while loading).
+    assert [next(iter(call)) for call in served] == ["dict_config", "capture_warnings", "app"]
+
+
+@pytest.mark.parametrize("failure", [ValueError("Expecting value: line 1 column 1"), KeyError("threshold")])
+def test_an_unexpected_failure_while_loading_is_a_sentence_not_a_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+    served: list[dict[str, Any]],
+    capsys: pytest.CaptureFixture[str],
+    failure: Exception,
+) -> None:
+    def broken(_settings: Settings) -> Any:
+        raise failure
+
+    monkeypatch.setattr(composition, "cached_pipeline", broken)
+    assert main(["serve"]) == cli_slice.EXIT_FAILED
+    err = capsys.readouterr().err
+    assert f"The recognition pipeline cannot be started ({type(failure).__name__})" in err
+    assert "Traceback" not in err and _runs(served) == []
 
 
 def test_only_quotable_documents_with_a_web_address_enter_the_catalogue() -> None:

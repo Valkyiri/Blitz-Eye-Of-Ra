@@ -26,6 +26,8 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from eye_of_ra.interfaces.service_logging import display_path
+
 logger = logging.getLogger("eye_of_ra.api")
 
 REQUEST_ID_HEADER: Final = "X-Request-ID"
@@ -290,9 +292,15 @@ class UnhandledErrorMiddleware:
             # Where it happened, without the message and without the source lines: the innermost frames,
             # never more than a handful (a deep recursion would otherwise fill one line with thousands).
             shown = traceback.extract_tb(exc.__traceback__)[-_LOGGED_FRAMES:]
-            locations = "; ".join(f"{frame.filename}:{frame.lineno} in {frame.name}" for frame in shown)
+            locations = "; ".join(
+                f"{display_path(frame.filename)}:{frame.lineno} in {frame.name}" for frame in shown
+            )
             logger.error(
-                "unhandled %s (request %s) at %s", type(exc).__name__, request_id_of(scope), locations
+                "unhandled %s (request %s) at %s",
+                type(exc).__name__,
+                request_id_of(scope),
+                locations,
+                extra={"request_id": request_id_of(scope), "cause": type(exc).__name__, "status": 500},
             )
             if not started:
                 await _send_last_resort(

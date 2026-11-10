@@ -1,6 +1,6 @@
 # Milestone 10: versioned HTTP API, OpenAPI contract and demonstration page
 
-**Date:** 2026-11-10 · **State:** implemented, tested, independently reviewed and rechecked; closed out and committed on the owner's authorisation of 2026-11-10 (a commit cannot name its own hash: the hash and the CI result are recorded in IMPLEMENTATION_STATUS.md by the documentation commit that follows it). **Base commit:** `56456dc000d81c8191227db2a7c68db0fd988848` (`main` = `origin/main`). Everything below was produced from an uncommitted tree on top of it, identified by the source snapshot in §12.
+**Date:** 2026-11-10 · **State:** implemented, tested, independently reviewed and rechecked twice; committed as `5a9df91` on the owner's authorisation (GitHub Actions run #10 green). On the owner's further instruction the memory and logging findings of the second recheck were corrected before closing, a focused recheck of those corrections found further defects, and they were corrected too (§14b, D-037); all of it is in the commit that follows `5a9df91`, which cannot name its own hash. **Base commit:** `56456dc000d81c8191227db2a7c68db0fd988848` (`main` = `origin/main`). Everything below was produced from an uncommitted tree on top of it, identified by the source snapshot in §12.
 
 > This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.
 
@@ -18,7 +18,7 @@ A person can open one page in a browser, choose a photograph and get, from the r
 | Committed contract and its command | `contracts/openapi-v1.json`, `src/eye_of_ra/interfaces/cli_api.py` (`eye-of-ra openapi`) |
 | Demonstration page | `src/eye_of_ra/interfaces/static/` (`index.html`, `app.css`, `app.js`), `interfaces/web_ui.py` |
 | `serve` loads the pipeline before listening | `src/eye_of_ra/interfaces/cli_slice.py` |
-| Tests (153 new) | §8 |
+| Tests (278 new) | §8 |
 | Decisions and documents | D-036, D-Q33 (DECISIONS.md); README.md (Demonstration); ARCHITECTURE.md §7; CLAUDE.md; IMPLEMENTATION_STATUS.md; `.github/workflows/ci.yml` (one step) |
 
 ## 2. Preflight
@@ -84,7 +84,7 @@ Every error is `{"code", "detail", "request_id", "errors"}` with the id repeated
 
 ## 5. OpenAPI contract
 
-`contracts/openapi-v1.json` (OpenAPI 3.1.0, 8 paths, 25 schemas, sha256 `1a028d52fdd0ca806d7b28b3fd1144cad63b61ce0a52f83201a537adab79423d`) is written by `eye-of-ra openapi` from `create_app(...).openapi()` with sorted keys; no part of it is written by hand.
+`contracts/openapi-v1.json` (OpenAPI 3.1.0, 8 paths, 25 schemas, sha256 `f54b23677bd9f8c0f6e0c2f64e4f120568d5ba803e8d109a12866b1de97e8780`) is written by `eye-of-ra openapi` from `create_app(...).openapi()` with sorted keys; no part of it is written by hand.
 
 Drift detection (`tests/integration/test_openapi_contract.py`, 14 tests; one CI step, `eye-of-ra openapi --check`):
 
@@ -118,9 +118,9 @@ Every photograph used below is a **calibration-split** image, checked against th
 
 ### 7.1 The real service over HTTP
 
-`eye-of-ra serve --port 8000` was started on the final tree (the tree of the source snapshot, §12) and a script uploaded the stored JPEG bytes with `httpx`, as a browser does. Record: `artifacts/slice-0.2.0/milestone_10_demo_e2e.json` (git-ignored; sha256 `ccd28be09233642cd37cc921f0fc4cbd3c49758b232729b904b5e05275c94a15`). The console showed the address line of `serve` and the web server's four start-up lines, and nothing else during the run: no access log and no request data.
+`eye-of-ra serve --port 8000` was started on the final tree (the tree of the source snapshot, §12) and a script uploaded the stored JPEG bytes with `httpx`, as a browser does. Record: `artifacts/slice-0.2.0/milestone_10_demo_e2e.json` (git-ignored; sha256 `0f56f6fcbe96834ed03d294c7dc41e907fd53dad33f2d570c0e7948f53433731`). It was run again on the final tree after the corrections of §14b. The standard output held the address line of `serve`; the standard error stream held the web server's four start-up lines and one `upload refused` line per refused upload (request id, code, cause), all JSON, and nothing else: no access log and no request data.
 
-Service as started: encoder `timm:vit_small_patch14_dinov2.lvd142m@224`, recognizer `nearest_neighbour` with rule `similarity_and_margin` (threshold 0.6860, minimum lead 0.1112), gallery of 232, dataset 0.2.0, retriever `hybrid`, fusion `diverse`, answers `grounded`, contract 1.0.0. `GET /` → 200 (10897 bytes); `/v1/openapi.json` equals the committed contract: **True**. Limits served: 20 MB, 50 megapixels, question of 500 characters, `images_persisted` false.
+Service as started: encoder `timm:vit_small_patch14_dinov2.lvd142m@224`, recognizer `nearest_neighbour` with rule `similarity_and_margin` (threshold 0.6860, minimum lead 0.1112), gallery of 232, dataset 0.2.0, retriever `hybrid`, fusion `diverse`, answers `grounded`, contract 1.0.0. `GET /` → 200 (10897 bytes); `/v1/openapi.json` equals the committed contract: **True**. Limits served: 20 MB, 24 megapixels, question of 500 characters, `images_persisted` false.
 
 Catalogue (`GET /v1/landmarks`):
 
@@ -135,11 +135,11 @@ Photographs of supported landmarks (`POST /v1/identify`):
 
 | Image | Decision | Similarity | Rescaled score | Flags | Evidence | Seconds |
 |---|---|---|---|---|---|---|
-| `img_a6513b56e4ad8f18` | identified: Great Sphinx of Giza (as expected) | 0.979 | 0.93 | `near_duplicates_suppressed` | 5 photographs, 5 thumbnails served; licenses CC-BY-3.0, CC-BY-SA-3.0, CC-BY-SA-4.0; all on commons.wikimedia.org | 0.51 |
-| `img_0fcb51336ca985ad` | identified: Mortuary Temple of Hatshepsut (as expected) | 0.940 | 0.81 | none | 5 photographs, 5 thumbnails served; licenses CC-BY-3.0, CC-BY-SA-4.0, CC0-1.0; all on commons.wikimedia.org | 0.39 |
-| `img_5673544b6592b003` | identified: Great Temple of Abu Simbel (as expected) | 0.955 | 0.86 | `near_duplicates_suppressed`, `passage_names_other_landmark`, `visual_evidence_group_cap_relaxed`, `wider_scope_evidence` | 5 photographs, 5 thumbnails served; licenses CC-BY-SA-4.0, CC0-1.0; all on commons.wikimedia.org | 0.31 |
-| `img_988da27bab18868d` | identified: Citadel of Qaitbay (as expected) | 0.899 | 0.68 | none | 5 photographs, 5 thumbnails served; licenses CC-BY-SA-4.0; all on commons.wikimedia.org | 0.32 |
-| `img_d3af56e5ed1a536e` | identified: Mortuary Temple of Hatshepsut (as expected) | 0.790 | 0.33 | `low_confidence_identification` | 5 photographs, 5 thumbnails served; licenses CC-BY-2.0, CC-BY-4.0, CC-BY-SA-4.0; all on commons.wikimedia.org | 0.38 |
+| `img_a6513b56e4ad8f18` | identified: Great Sphinx of Giza (as expected) | 0.979 | 0.93 | `near_duplicates_suppressed` | 5 photographs, 5 thumbnails served; licenses CC-BY-3.0, CC-BY-SA-3.0, CC-BY-SA-4.0; all on commons.wikimedia.org | 0.43 |
+| `img_0fcb51336ca985ad` | identified: Mortuary Temple of Hatshepsut (as expected) | 0.940 | 0.81 | none | 5 photographs, 5 thumbnails served; licenses CC-BY-3.0, CC-BY-SA-4.0, CC0-1.0; all on commons.wikimedia.org | 0.37 |
+| `img_5673544b6592b003` | identified: Great Temple of Abu Simbel (as expected) | 0.955 | 0.86 | `near_duplicates_suppressed`, `passage_names_other_landmark`, `visual_evidence_group_cap_relaxed`, `wider_scope_evidence` | 5 photographs, 5 thumbnails served; licenses CC-BY-SA-4.0, CC0-1.0; all on commons.wikimedia.org | 0.3 |
+| `img_988da27bab18868d` | identified: Citadel of Qaitbay (as expected) | 0.899 | 0.68 | none | 5 photographs, 5 thumbnails served; licenses CC-BY-SA-4.0; all on commons.wikimedia.org | 0.3 |
+| `img_d3af56e5ed1a536e` | identified: Mortuary Temple of Hatshepsut (as expected) | 0.790 | 0.33 | `low_confidence_identification` | 5 photographs, 5 thumbnails served; licenses CC-BY-2.0, CC-BY-4.0, CC-BY-SA-4.0; all on commons.wikimedia.org | 0.39 |
 
 Answers (`POST /v1/ask`) for the same photographs. Each cell: status of the answer, statements quoted from a source, citations; every citation resolved to evidence returned with the answer and every quotation was found in its cited passage (whitespace aside) in all 25 answers: **True**.
 
@@ -224,17 +224,21 @@ The DOM checks of this table were made before the review fixes; after them the s
 | File | Tests | What it guards |
 |---|---|---|
 | `tests/unit/test_catalogue.py` | 3 | Only gallery identities, in registry order; sources ordered by scope; an identity the registry cannot describe is an error |
-| `tests/unit/test_image_decoding_rules.py` | 32 | Refusal kinds; only accepted decoders run; signatures; a malformed-EXIF JPEG and any decoder failure are refusals; Multi-Picture JPEG; pixel limit without lowering the library's; thumbnails from the store; fewer copies give the same pixels (8 orientations × 10 modes); library warnings not printed |
+| `tests/unit/test_image_decoding_rules.py` | 32 | Refusal kinds; only accepted decoders run; signatures; a JPEG whose EXIF block breaks the library's rewriting is decoded upright, any decoder failure is a refusal; Multi-Picture JPEG; pixel limit without lowering the library's; thumbnails from the store; fewer copies give the same pixels (8 orientations × 10 modes); library warnings not printed |
 | `tests/unit/test_api_middlewares.py` | 8 | The three middlewares called directly: non-HTTP traffic untouched; headers once; unhandled exception → fixed 500, logged without message; the last resort survives its own failure; at most eight logged frames; body limit with honest, lying and absent lengths |
 | `tests/unit/test_threshold_ties.py` | 3 | D-Q33: a fitted threshold is one calibration image's score and is accepted; the observed difference below it is a rejection with its reason; the calibration report and the serving rule agree at the thresholds |
 | `tests/integration/test_api_service.py` | 26 | Catalogue and limits; error shape on every error; unavailable pipeline without its local reason; corrupted, empty, oversized, disguised and unsupported uploads; no spooling to disk; unknown photographs; missing evidence; citations; thumbnails only from the gallery |
-| `tests/integration/test_api_hardening.py` | 27 | The review's cases: faults are 500 on both routes and say nothing; questions; parser errors; duplicate parts; no redirect; `Allow`; Multi-Picture JPEG; strict pixel limit keeps thumbnails; settings the service cannot honour (persistence, five undecodable type lists, the contract command); the parser logs nothing |
+| `tests/integration/test_api_hardening.py` | 28 | The review's cases: a PNG whose text could expand too far is refused; faults are 500 on both routes and say nothing; questions; parser errors; duplicate parts; no redirect; `Allow`; Multi-Picture JPEG; strict pixel limit keeps thumbnails; settings the service cannot honour (persistence, five undecodable type lists, the contract command); the parser logs nothing |
 | `tests/integration/test_openapi_contract.py` | 14 | Drift between the committed document and the application; documented responses per operation; real responses and errors validated against the committed schemas; the command |
 | `tests/integration/test_demo_ui.py` | 12 | The page and its assets are served; nothing from another origin; no markup writes in the script; notice, statuses and numbers as recorded; the calls of the page end to end on the synthetic service |
 | `tests/integration/test_demo_page_script.py` | 15 | `app.js` executed under Node.js (`tests/js/page_harness.js`): opening, choosing, identified, answer, weak and site-level match, unknown never named, refused question, undisplayable answer, outages, hostile text, reset |
-| `tests/integration/test_serve_command.py` | 8 | `serve` checks the settings before loading anything, loads the pipeline first, does not start without one, warns beyond the local machine, writes no access log, handles no WebSocket, logs this package with time, level and name; catalogue sources need title, publisher, landmark, license, scope and a web address |
+| `tests/integration/test_serve_command.py` | 10 | `serve` checks the settings before loading anything, applies the JSON log and captures warnings before the pipeline loads, does not start without one, reports any loading failure in a sentence, warns beyond the local machine, writes no access log, handles no WebSocket; catalogue sources need title, publisher, landmark, license, scope and a web address |
+| `tests/unit/test_upload_decoding.py` | 72 | Closeout (D-037): an image that fits is used pixel for pixel, a larger one reduced in proportion and upright; collection does not reduce; the WebP header and its half limit, never zero; the orientation read without rewriting the EXIF block (8 orientations × 3 formats, and as a fraction, same pixels as the library); PNG text counted at the most it can expand to, and headers Pillow would walk in too many steps, refused before opening; decoder settings it cannot honour |
+| `tests/unit/test_service_logging.py` | 34 | Closeout: path redaction (the forms the rechecks and the verification found, case, whole folders, `..`, home and temp replaced whole), source locations, one ASCII JSON object per record with the allowed fields, warnings as category and location, the configuration, invalid settings (a list that is not JSON, a `.env` that is not UTF-8) as a sentence without the value |
+| `tests/integration/test_upload_memory.py` | 12 | Closeout: peak memory of one decode measured by the operating system in a fresh process (JPEG, PNG, WebP, refused headers, a 10 MB EXIF block, PNG text in and over the limit); two uploads at a time with two decoded images held at most; a cancelled request keeps its slot until its thread ends, and is cancelled even when its work fails; one bound per event loop |
+| `tests/integration/test_log_privacy.py` | 4 | Closeout: the logging of `serve` in a fresh process under hostile requests, faults and warnings: every line JSON, the events with their fields, no planted value and no local path |
 | `tests/integration/test_demo_real.py` | 5 | Gated: the real service through HTTP on calibration photographs (§7.2) |
-| **Total new** | **153** | 148 run by default, 5 gated |
+| **Total new** | **278** | 273 run by default, 5 gated |
 
 Existing tests: `tests/integration/test_api.py` and `test_api_contract.py` pass unmodified. One existing test file was changed, `tests/integration/test_gate3_cli.py`: a fixture writes a missing report figure, the figure test additionally requires that the folder holds exactly the rendered set, and no assertion was removed (§3, D-Q32). No threshold of coverage or of any criterion was lowered.
 
@@ -247,39 +251,39 @@ Commands run on the final tree (the tree of the source snapshot in §12), with t
 | Command | Result |
 |---|---|
 | `python -m ruff check .` | `All checks passed!` |
-| `python -m ruff format --check .` | `197 files already formatted` |
-| `python -m mypy` | `Success: no issues found in 171 source files` |
+| `python -m ruff format --check .` | `204 files already formatted` |
+| `python -m mypy` | `Success: no issues found in 178 source files` |
 | `lint-imports` | 4 contracts kept, 0 broken (layers; domain standard-library only; application without adapters, interfaces, config; adapters on domain only) |
-| `python -m pytest --cov=eye_of_ra --cov-report=term` | `724 passed, 9 skipped in 252.86s`; total coverage **89.65 %** (required 80 %); includes the 15 page-script tests under Node.js |
-| `EYE_OF_RA_RUN_MODEL_TESTS=1 python -m pytest tests/integration/test_demo_real.py tests/integration/test_pipeline_real.py tests/integration/test_encoder_real.py tests/integration/test_gate3_cli.py` | `27 passed in 353.96s` (the 9 gated tests, among them the 5 of the real-service demonstration, and the 18 ungated ones of the Gate 3 file; development data only) |
+| `python -m pytest --cov=eye_of_ra --cov-report=term` | `849 passed, 9 skipped in 272.38s`; total coverage **89.83 %** (required 80 %); includes the 15 page-script tests under Node.js and the memory and logging tests in fresh processes |
+| `EYE_OF_RA_RUN_MODEL_TESTS=1 python -m pytest tests/integration/test_demo_real.py tests/integration/test_pipeline_real.py tests/integration/test_encoder_real.py tests/integration/test_gate3_cli.py` | `27 passed in 322.24s` (the 9 gated tests, among them the 5 of the real-service demonstration, and the 18 ungated ones of the Gate 3 file; development data only) |
 | `python -m pip_audit` | `No known vulnerabilities found` (the project itself is skipped: not on PyPI) |
 | `eye-of-ra validate-registry` | `RESULT: OK` |
 | `eye-of-ra validate-manifest data/manifests/slice-0.2.0/manifest.jsonl` and `slice-0.1.0` | `RESULT: OK`, `RESULT: OK` |
 | `eye-of-ra check-corpus --questions data/corpus/eval/questions-0.1.0.json` | `RESULT: OK` |
 | `eye-of-ra gate3-report --check` | `RESULT: CURRENT (… sha256 e5d25488958e)` |
 | `eye-of-ra gate3-report --check-manifest reports/milestone_09_reproducibility.json` | `RESULT: CURRENT (10 files)` |
-| `eye-of-ra answer-audit-package --check` | `CURRENT: … matches the current answers (6f3f3976bda8); audit DELEGATED / PENDING` (regenerated at the closeout, §11) |
+| `eye-of-ra answer-audit-package --check` | `CURRENT: … matches the current answers (6f3f3976bda8); audit DELEGATED / PENDING` (regenerated at the closeout, §11; the corrections of §14b do not touch the answer layer) |
 | `eye-of-ra evaluation-inputs --check reports/milestone_09_evaluation_inputs.json` | `SAME: inputs 0c9a774c…` |
-| `eye-of-ra openapi --check` | `CURRENT: contracts/openapi-v1.json matches the application (8 paths)` |
-| `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` | `SAME: source 82f16549…` |
+| `eye-of-ra openapi --check` | `CURRENT: contracts/openapi-v1.json matches the application (8 paths)` (regenerated: the description of the uploads changed, no route, model or error code) |
+| `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` | `SAME: source f743c2ab…` |
 | `uv lock --check` | `Resolved 108 packages` (the lock file is unchanged) |
 | `node --check` on `app.js` and `tests/js/page_harness.js` | no output (syntax valid) |
 
-Counts before this milestone (Milestone 9 closeout): 576 passed, 4 skipped, coverage 89.07 %, 155 files type-checked. Before the closeout's corrections (end of implementation): 701 passed, 9 skipped, 89.63 %. The commands were run with the project's virtual environment directly (`.venv/Scripts/python.exe -m …`); CI runs the same tools through `uv run`.
+Counts before this milestone (Milestone 9 closeout): 576 passed, 4 skipped, coverage 89.07 %, 155 files type-checked. End of implementation: 701 passed, 9 skipped, 89.63 %. As committed in `5a9df91` (GitHub Actions run #10): 724 passed, 9 skipped, 89.65 %. The commands were run on the final tree with the project's virtual environment directly (`.venv/Scripts/python.exe -m …`); CI runs the same tools through `uv run`.
 
 ## 10. Security and privacy
 
 In place after this milestone:
 
-- **Uploads.** Type and size read from the header before anything is decoded; type decided from the bytes; only the decoders of the accepted types run; any failure inside a decoder is a refusal; file name and declared type ignored (a JPEG named `notes.txt` is accepted, a script named `photo.jpg` is refused, both tested); byte limit and pixel limit; request body limit enforced before parsing, with and without a declared length; one image and at most one question per request; nothing written to disk; nothing persisted (the service has no code that stores an upload, `images_persisted` is always false, and a setting that asks for persistence stops the service).
+- **Uploads.** At most 24 megapixels (WebP 12), checked from the header before anything is decoded, for WebP from the file's own header because Pillow allocates the canvas on opening; a photograph above 3072 pixels is reduced before recognition; only the orientation tag of an EXIF block is read; a PNG whose text could expand past 8 million characters, and a PNG or JPEG of more than 65,536 metadata chunks or segments, are refused; two uploads are processed at a time, each holding its slot from decoding to the end of recognition. Type and size read from the header before anything is decoded; type decided from the bytes; only the decoders of the accepted types run; any failure inside a decoder is a refusal; file name and declared type ignored (a JPEG named `notes.txt` is accepted, a script named `photo.jpg` is refused, both tested); byte limit and pixel limit; request body limit enforced before parsing, with and without a declared length; one image and at most one question per request; nothing written to disk; nothing persisted (the service has no code that stores an upload, `images_persisted` is always false, and a setting that asks for persistence stops the service).
 - **Errors.** Fixed sentences only: no path, trace, object address, exception text, framework wording or client input in any error body (asserted on every error in the tests); validation errors do not echo the submitted value.
-- **Logging.** `serve` writes no access log and handles no WebSocket. The application logs why a pipeline is unavailable (once) and, for a fault of the service, the type of the exception, the request id and the innermost eight code locations; never the exception's message, and the exception is not passed to the web server, which would log it, even when sending the 500 itself fails. The warnings of the image library and the messages of the multipart parser, which quote values from the upload, are not printed. The application's lines carry time, level and logger name. What the web server still prints: its start-up lines and, for malformed HTTP, the fixed line “Invalid HTTP request received.” with its own plain-text 400.
+- **Logging.** Every log line of `serve` is one ASCII JSON object (time, level, logger, message, request id, code, cause, status), local paths shortened or replaced, exceptions as their type only, Python warnings as their category and location; a subprocess test plants values in every place a client controls and in failure messages and finds none of them in the output. `serve` writes no access log and handles no WebSocket. The application logs why a pipeline is unavailable (once) and, for a fault of the service, the type of the exception, the request id and the innermost eight code locations; never the exception's message, and the exception is not passed to the web server, which would log it, even when sending the 500 itself fails. The warnings of the image library and the messages of the multipart parser, which quote values from the upload, are not printed. The application's lines carry time, level and logger name. What the web server still prints: its start-up lines and, for malformed HTTP, the fixed line “Invalid HTTP request received.” with its own plain-text 400.
 - **Files.** Assets are served from a fixed list of names; thumbnails by a validated image id that must be gallery evidence; no route takes a path; no redirect is built from the `Host` header.
 - **Untrusted text.** Questions are used as search text only (unchanged, Milestone 6 and 8); the page writes service and source text as text, never as markup (tested by executing the script with hostile names, attributions, passages, labels and addresses).
 - **Headers.** On every response, the 500 included: `Content-Security-Policy` (`default-src 'none'`, script and style from the same origin only, no framing), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, `Permissions-Policy`; `Cache-Control: no-store` on results and errors; no CORS header.
 - **Exposure.** `serve` binds 127.0.0.1 by default and warns for any other address; the framework's interactive documentation pages are not served; there is no debug endpoint.
 
-**Deferred to Milestone 11 (not started):** authentication and API keys; rate limiting and a bound on concurrent decoding and inference (measured on the decoder at the closeout, peak memory above the level before the call: +503 MB for a flat 50-megapixel PNG of 146 KB and +502 MB for a JPEG, down from about +900 MB before the closeout's change, and +1.3 GB for a lossy WebP; up to 40 requests can decode at once); the default pixel limit; an origin and host policy (a page on another origin can make a browser post a photograph to a local service, though it cannot read the answer; DNS rebinding is not addressed); structured logs with redaction and request timing; metrics; timeouts for slow uploads; the container and its hardening; a load test; a dependency and license review for any HEIC decoder; `HEAD` on the page and validators for its assets.
+**Deferred to Milestone 11 (not started):** authentication and API keys; rate limiting; a bound on the number of waiting requests and an overload answer (each waiting request holds its upload, up to 20 MB); `GET /v1/limits` does not yet state the WebP limit or the processing size (an addition, contract 1.1.0); 16-bit greyscale PNGs decode white (clipped, not scaled; pre-existing, also in collection); an origin and host policy (a page on another origin can make a browser post a photograph to a local service, though it cannot read the answer; DNS rebinding is not addressed); structured logs with redaction and request timing; metrics; timeouts for slow uploads; the container and its hardening; a load test; a dependency and license review for any HEIC decoder; `HEAD` on the page and validators for its assets.
 
 ## 11. Research integrity
 
@@ -292,7 +296,7 @@ In place after this milestone:
 
 ## 12. Provenance
 
-- `base_commit`: `56456dc000d81c8191227db2a7c68db0fd988848`. The code that produced this report is not that commit: it is the working tree identified by `reports/milestone_10_source_snapshot.json` (`eye-of-ra source-snapshot`): fingerprint ``82f165498a4e89e3151fbc5999d6d029d3a0cbfb5eea6b8afb32d6888ea427c4`` over 178 files (`src/`, `tests/`, `pyproject.toml`, `uv.lock`). Run `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` on the commit that finally holds the work.
+- `base_commit`: `5a9df918383c76b141f63413c8df3c1a72ff80e7` (Milestone 10 as first committed; this report was first written on `56456dc`). The code that produced this report is not that commit: it is the working tree identified by `reports/milestone_10_source_snapshot.json` (`eye-of-ra source-snapshot`): fingerprint ``f743c2ab60c300393bdd3e726501fe1c37396ffc3187d429d29b5c498ba670a9`` over 185 files (`src/`, `tests/`, `pyproject.toml`, `uv.lock`). Run `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` on the commit that finally holds the work.
 - Data, as a separate record: the evaluation inputs of Milestone 9 (`0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833`), unchanged. Model weights are identified there by their recorded checksum.
 - `contracts/`, the documents, the CI workflow and this report are outside the source snapshot; the contract is tied to the code by the drift test.
 
@@ -374,6 +378,87 @@ New findings and what was done with them:
 
 Each fix is covered by a test in the default suite. The fixes made after the recheck were not reviewed a third time.
 
+## 14b. Corrections after the second recheck (closeout, D-037)
+
+The owner asked for the decode-memory finding and the privacy-relevant logging findings to be resolved before Milestone 10 closes. `5a9df91` had already been committed and pushed under the earlier closeout authorisation, so the corrections follow it in a separate commit.
+
+**Why one decode needed so much memory.** A decoded image is one full-size buffer (3 bytes per pixel in RGB). The decoder of Milestone 10 then made a transposed copy, converted it to RGB again and turned it into bytes through a list of chunks that was joined (about 17 bytes per pixel in all); the closeout's first change removed the first two copies (about 10 bytes per pixel). WebP costs more in any case: Pillow decodes it through libwebp's animation decoder, which holds the canvas twice and returns a copy of the frame (about 24 bytes per pixel), and it allocates that canvas when the file is opened, before any size check could run. Up to 40 such decodes could run at once (the worker thread pool). Metadata costs memory whatever the pixel limit: to turn a photograph upright, `ImageOps.exif_transpose` rewrites the EXIF block, decoding every tag into Python objects (a 19 MB block cost 1.9 GB and 11 s), and Pillow parses the text chunks of a PNG on each opening, a compressed chunk expanding up to a thousandfold and held at up to 4 bytes a character.
+
+**What changed.** The pixel limit is 24 megapixels (WebP 12) and a WebP's declared canvas is read from its header before Pillow opens it; an upload above 3072 pixels is reduced before recognition, a JPEG by decoding at a reduced scale, and only the reduced pixels are copied out; only the orientation tag of an EXIF block is read, looked up as Pillow does; an uploaded PNG whose text chunks could expand past 8 million characters, or a PNG or JPEG whose header Pillow would walk in more than 65,536 steps, is refused before it is opened; the header probe is released before the pixels are decoded and each intermediate image is closed once the next exists; at most two uploads are processed at a time, a request holding its slot from decoding to the end of recognition and, if it is cancelled, until its thread has finished.
+
+**Peak process memory of one decode** (peak commit above the level before the call, Windows, one fresh process per decode, synthetic images; Python's tracemalloc would not see Pillow's allocations). "Original" is Milestone 10 before the closeout, "committed" is `5a9df91`, "now" is the final tree with the default limits (`mem/measure.py`, run after the last change):
+
+| Input | Original | Committed `5a9df91` | Now |
+|---|---|---|---|
+| JPEG 12 MP (4.1 MB file) | +209 MB | +116 MB | +29 MB (decoded at 2000 × 1500) |
+| JPEG 24 MP (8.2 MB) | +415 MB | +231 MB | +57 MB (3000 × 2000) |
+| JPEG 24 MP, EXIF orientation 6 | +415 MB | +232 MB | +58 MB (2000 × 3000) |
+| JPEG 50 MP (17 MB) | +863 MB | +480 MB | refused, +0 MB |
+| PNG 24 MP (79 KB, flat) | +416 MB | +232 MB | +163 MB (3072 × 2048) |
+| PNG 24 MP RGBA (flat) | +415 MB | +324 MB | +184 MB |
+| PNG 50 MP (161 KB, flat) | +863 MB | +480 MB | refused, +0 MB |
+| WebP 12 MP (3.2 MB) | +401 MB | +309 MB | +206 MB (3072 × 2304) |
+| WebP 24 MP (6.4 MB) | +797 MB | +613 MB | refused, +0 MB |
+| WebP 50 MP (13 MB) | +1655 MB | +1272 MB | refused, +0 MB |
+| WebP declaring a 16000 × 16000 canvas (30 bytes) | not measured | about +400 MB before refusal (recheck) | refused, +0 MB |
+
+**Metadata found by the focused recheck** (peak commit above the level before the call; the recheck's own files and probe, `recheck2/probe.py` through `make_upload_decoder`, run again on the final tree):
+
+| Input | Committed `5a9df91` (recheck) | First correction (recheck) | Now |
+|---|---|---|---|
+| PNG with a 19 MB EXIF block: orientation 6 and one SHORT tag of 9.9 million values | +1916 MB | +1916 MB, 11.1 s | +76 MB, 0.07 s (turned upright) |
+| WebP with the same EXIF block | +1938 MB | +1937 MB, 11.7 s | +78 MB, 0.08 s |
+| PNG, the same block with a RATIONAL tag | not measured | +880 MB, 41.9 s | +76 MB, 0.06 s |
+| PNG of 65 KB with 63 compressed iTXt chunks of a million characters | +489 MB | +488 MB | refused, +0 MB |
+| The same text with 24 MP RGBA pixels and orientation 6 (1.5 MB) | +804 MB | +737 MB | refused, +0 MB |
+| Largest accepted decode among the recheck's 71 files (PNG of 24,000,000 × 1 RGBA pixels) | not measured | +275 MB | +275 MB |
+
+Across the 71 files no decode took more than 0.55 s of processor time. With two decodes at a time the worst case is about 0.55 GB of decoding, where 40 concurrent 50-megapixel WebP files could previously ask for tens of gigabytes. `tests/integration/test_upload_memory.py` measures the peak working set of the operating system in a fresh process and fails above 120 MB for a 24-megapixel JPEG, 200 MB for a 24-megapixel PNG, 420 MB for a 12-megapixel WebP, 120 MB and 10 s for a 10 MB EXIF block with the orientation tag, 120 MB for a PNG with seven compressed text chunks of a million characters, and 40 MB for refused headers and for 63 such chunks (bounds the committed decoder exceeds); further tests send eight uploads at once and find two processed at a time, two decoded images held at a time (the recheck counted 28), and `/v1/health` answering, and cancel half of twelve requests and find no third decode started beside the two (the closeout's own trace had found three).
+
+**Model consistency** (`artifacts/slice-0.2.0/milestone_10_upload_consistency.json`, calibration and validation data only):
+
+| Check | Result |
+|---|---|
+| The 451 stored calibration and validation photographs, uploaded as their stored bytes | 451 decode to exactly the pixels the evaluations used (the largest is 2916 pixels, below the 3072 at which reduction starts) |
+| Orientation from the one tag against `ImageOps.exif_transpose` (`recheck2/identity.py`, rerun on the final tree; synthetic) | 352 images (sizes up to 3072 × 3072, orientations 1–8, 13 modes, JPEG, PNG and WebP): 0 differences from the committed decoder; the unit tests compare every orientation for the three formats |
+| Stress test: the 388 calibration photographs reduced to 640 pixels through the same code (production reduces only above 3072 pixels, where no stored image is) | 384 of 388 decisions unchanged; top score changed by 0.007 on average, at most 0.072; 2 of 58 known photographs near a threshold went to Unknown and 1 was accepted instead; 1 of 170 lookalikes went to Unknown; no far-OOD image changed |
+
+So every number the evaluations reported still describes the service for images of the evaluated size. A larger upload reaches the encoder through one more reduction; the encoder itself works at 224 pixels, and the stress test bounds how much a reduction can move a decision. The `ask` command reduces like the API; collection and evaluation never reduce. One behaviour changes: a JPEG whose EXIF block has a malformed tag other than the orientation, which the committed decoder refused (`ImageOps.exif_transpose` raised `struct.error`), is now decoded and turned upright, in collection as well; no collection ran and no manifest changed.
+
+**Logging (N3, N5).** Under `serve` every logger writes one ASCII JSON object per line through `interfaces/service_logging.py`, Python warnings included (their category and location, not their text, which can quote request values); local paths are shortened to paths inside the repository or the interpreter's folders (`<python>`, `<site-packages>`), the home and temporary folders are replaced whole (`<home>`, `<temp>`: a user's file names stay out), and any other absolute path, with spaces, on a network share, under any POSIX root, as a `file:` address or as `~user`, becomes `<path>`, folders of this machine being matched regardless of case on Windows; an exception is written as its type only; the access log, WebSocket handling and the multipart parser's messages are off; Pillow's warnings, which quote values from a file, are filtered, and every refused upload is logged as `upload refused` with its code and the kind or type of its cause, so a decoder failure stays visible without the file's content. `tests/integration/test_log_privacy.py` runs the logging configuration of `serve` in a fresh process, plants a value in the file name, the question, a header, a cookie, the query, the image's EXIF and comment, a malformed multipart body and an exception message, puts foreign home folders and the path forms the recheck found in a failure reason, and raises two warnings quoting the value during a request: every line parses as JSON, the expected events are there with their fields, and neither the value nor a local path appears. A real `serve` on the final tree, driven by the end-to-end run of §7 and by six large or hostile synthetic uploads carrying planted values in the file name, question, headers, cookie and query, wrote 11 lines to the standard error stream: all JSON, no planted value, no user name, no local path; the only other output is the address line on the standard output.
+
+**Configuration.** A decoder refuses image types it cannot decode; `serve` checks the settings before loading anything; every command reports an invalid setting, a list setting that is not JSON included, as `error: invalid configuration: …` with exit code 2, naming the setting, without its value and without a traceback; `serve` reports any failure while loading the pipeline in a sentence with its type; WebSocket handling is off.
+
+**Focused recheck of these corrections** (independent agent; its scripts and outputs stayed in the session's scratch folder, nothing written to the repository). It confirmed the header checks (every oversized PNG, JPEG and WebP header, and every attempt to defeat `webp_canvas_size`, refused at 0.0 to 2.8 MB), pixel identity (352 images, 0 differences), the reduction (204 images), the bound of two, its release on every failure path, the planted values kept out of the log and `openapi --check`. It found, most severe first, with what was done:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | EXIF amplification (blocker for the memory claim; pre-existing): a 19 MB block cost 1.9 GB, a RATIONAL tag 42 s | Fixed: only the orientation tag is read (+76 MB, 0.07 s); tests in a fresh process |
+| 2 | PNG text amplification (pre-existing): 488 MB for a 65 KB file, 737 MB with pixels; the probe held during the second opening | Fixed: the probe is released, intermediates closed, uploads with too much text refused before opening; tests |
+| 3 | Python warnings printed as text with paths and source lines, beside the JSON log | Fixed: warnings are records of their category and location; tests and the real `serve` run |
+| 4 | A list setting that is not JSON gave a traceback and exit 1 | Fixed: reported in a sentence, exit 2; tests |
+| 5 | Decoding and recognition took the slot separately: up to 28 decoded images waited for recognition | Fixed: one slot per request from decoding to the end of recognition (2 held at most); test. The closeout's trace then found a cancelled request freeing its slot while its thread ran (3 decodes at once): fixed, the slot is kept until the thread finishes; test |
+| 6 | Paths the redaction missed: spaces, case, other POSIX roots, WSL, `file:` addresses, forward-slash shares, `~user`, sibling folders, kept tails under home and temp | Fixed for every form listed; tests in the unit suite and in the log probe |
+| 7 | JSON lines with characters outside ASCII became invalid on a legacy console | Fixed: ASCII JSON; test |
+| 8 | Commands other than `serve` accept an image type no decoder supports (`validate-registry` exits 0) | Recorded for Milestone 11: harmless where nothing is decoded; `ask` and `serve` refuse in a sentence |
+| 9 | An oversized WebP header answered 413 when WebP is not accepted | Fixed: 415; test |
+| 10 | A WebP limit of 0 at `max_image_pixels=1` | Fixed: never below 1; test |
+| 11 | The docstring and the API description said "reduced to fit" where a JPEG may come out at half to all of the limit; `/v1/limits` names neither the WebP limit nor the processing size | Wording fixed; the two fields recorded for Milestone 11 (an addition to the contract) |
+| 12 | Plain-text lines of `serve` before it listens; an exception outside the caught types while loading would print a traceback | Any loading failure is now a sentence with its type (test); the operator sentences before listening stay plain text, and README says so |
+
+**Verification of these corrections** (a second, narrower independent agent; read-only, synthetic inputs). It confirmed the memory and logging findings resolved: the five 19 MB EXIF files at +76 MB and 0.06 to 0.09 s, the text bombs refused at 0 MB, the largest accepted text at +38 MB, every warning in a fresh process written as JSON without its text, twelve settings cases in a sentence with exit 2, the bound of two under 50 concurrent requests and under cancellation, no harmful false positive of the redaction on the service's real messages, and ASCII lines on a cp1252 console. It reproduced six further defects, all fixed in the same tree except the third:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | A 20 MB PNG of 1.4 million tiny text chunks passed the text limit and held a worker for 27 s (a JPEG of a million tiny segments: 5 s per 4 MB); pre-existing | Fixed: a PNG or JPEG whose header Pillow would walk in more than 65,536 steps is refused before opening, in 0.02 to 0.03 s, both walks bounded; tests |
+| 2 | A request cancelled while its decoding failed returned the decoding's 400 instead of being cancelled | Fixed: the cancellation wins once the thread has finished; test |
+| 3 | Under an anyio cancel scope, the wait for the thread re-receives the cancellation on every turn of the loop (CPU while the thread runs) | Not reachable under `serve` (no such scope around these endpoints); recorded for Milestone 11 with the inference deadline |
+| 4 | Redaction let through names with commas, parentheses or apostrophes, `..` out of the repository, drive-less, drive-relative and glued drive paths, `dir:/home/…` | Fixed: a path runs to the end of its line, known folders match only whole, `..` tails are `<path>`; tests in the unit suite and the log probe. A single-segment POSIX path (`/carol`) and a space inside a path under the repository stay as they are |
+| 5 | An orientation stored as 6.0 or 6/1 was not applied, where `exif_transpose` applies it | Fixed: looked up as Pillow does; 172 unusual orientation values, 0 differences; test |
+| 6 | A `.env` file that is not UTF-8 gave a traceback | Fixed: a sentence, exit 2; test |
+
+Also recorded, pre-existing and unchanged: 16-bit greyscale PNGs decode white (Pillow clips mode `I;16`), in collection as well as uploads (Milestone 11 or later, with an owner decision, since it changes pixels). The recheck's run listed an interlaced RGBA PNG as undecodable; the committed decoder and the final one both decode it in a fresh process, so that outcome came from the memory pressure of its run (about 1 GB free), not from the code.
+
 ## 15. Acceptance check of the brief
 
 The brief's twelve criteria for engineering acceptance. “Met” below means met as engineering work in this session; none of it is research or release acceptance, and the owner's review is outstanding.
@@ -389,7 +474,7 @@ The brief's twelve criteria for engineering acceptance. “Met” below means me
 | 7 | Question answering works with genuine evidence and citations | 25 real answers: every citation resolves to returned evidence and every quotation is in its cited passage; evidence carries attribution, license and source link (§7.1) | Met as a mechanism; whether the answers are correct is AC-10 to AC-12, DELEGATED / PENDING |
 | 8 | Unknown and low-confidence situations are handled honestly | Five lookalike or unrelated photographs → Unknown, no evidence, no answer; a weak match is labelled on the result and in the answer; the page-script test fails if an Unknown is given a name (§7, §8) | Met for the cases shown; the service still accepts some lookalikes, as measured in Milestone 9 and stated on the page |
 | 9 | End-to-end integration tests pass | Synthetic end to end (page calls, script execution) in the default suite; real end to end gated, 5 passed (§7.2, §8) | Met |
-| 10 | Lint, types, import contracts and relevant tests pass | §9 | Met locally; CI not run (no commit) |
+| 10 | Lint, types, import contracts and relevant tests pass | §9 | Met locally; GitHub Actions run #10 green for `5a9df91`; the run for the correction commit is recorded outside this report, which cannot name it |
 | 11 | Relevant documentation is updated | README.md, ARCHITECTURE.md §7, DECISIONS.md (D-036, D-Q13, D-Q27, D-Q32, D-Q33), IMPLEMENTATION_STATUS.md, CLAUDE.md, this report | Met |
 | 12 | No test/holdout contamination occurs | Only gallery and calibration images were read, each checked against the manifest first; no scoring command ran on test or holdout; evidence files unchanged (§11) | Met |
 

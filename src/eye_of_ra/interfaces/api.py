@@ -8,8 +8,10 @@ response models of this module are the contract: the OpenAPI document is generat
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
+import weakref
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Annotated, Any, Final
@@ -22,6 +24,7 @@ from starlette.formparsers import MultiPartParser
 from eye_of_ra import __version__
 from eye_of_ra.adapters.image_store import (
     SUPPORTED_MIME_TYPES,
+    WEBP_PIXEL_SHARE,
     ImageInputError,
     ImageProblem,
     PillowDecoder,
@@ -60,7 +63,8 @@ from eye_of_ra.interfaces.api_errors import (
     install_error_handlers,
     request_id_of,
 )
-from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder, make_store
+from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_store, make_upload_decoder
+from eye_of_ra.interfaces.service_logging import redact_paths
 from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
@@ -90,8 +94,14 @@ listed sources and checked by rules; no statement is human-verified, and a rule 
 that a statement is true.
 
 **Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the
-question length are served by `GET /v1/limits`. The type is decided from the image bytes: the file name and
-the declared content type are ignored. Images are decoded in memory and are not stored.
+question length are served by `GET /v1/limits`; a WebP image may have at most half of `max_image_pixels`,
+because decoding it needs about three times the memory. The type is decided from the image bytes: the file
+name and the declared content type are ignored. Images are decoded in memory and are not stored. An image
+larger than the service's processing size (3072 pixels on the longer side by default) is reduced before
+recognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller
+one is used as it is. A PNG whose embedded text could expand to more than 8 million characters, and a PNG or
+JPEG with more than 65,536 metadata chunks or segments, is refused. A few uploads are processed at a time and
+the others wait their turn.
 
 **Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies
 between the acceptance threshold (0) and the top of the scale (1). Neither is a probability.
@@ -350,6 +360,51 @@ class AskResponse(IdentifyResponse):
     answer: AnswerOut
 
 
+class InferenceSlots:
+    """At most ``size`` uploads are decoded and recognised at the same time; the others wait in the event
+    loop, holding no worker thread and no decoded image. A request holds one slot from decoding to the end of
+    recognition. One bound per event loop: the service runs one loop, the test client one per request."""
+
+    def __init__(self, size: int) -> None:
+        self._size = size
+        self._by_loop: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
+            weakref.WeakKeyDictionary()
+        )
+
+    @property
+    def size(self) -> int:
+        return self._size
+
+    def _semaphore(self) -> asyncio.Semaphore:
+        loop = asyncio.get_running_loop()
+        semaphore = self._by_loop.get(loop)
+        if semaphore is None:
+            semaphore = asyncio.Semaphore(self._size)
+            self._by_loop[loop] = semaphore
+        return semaphore
+
+    def hold(self) -> asyncio.Semaphore:
+        """The slot of one request, entered with ``async with`` around its decoding and recognition; the work
+        inside it runs through ``run_to_completion``."""
+        return self._semaphore()
+
+
+async def run_to_completion(function: Callable[..., Any], *arguments: Any) -> Any:
+    """``function`` in a worker thread, awaited to its end even when the request is cancelled meanwhile: a
+    running thread cannot be stopped, so the request keeps its slot until the thread has finished, and is
+    cancelled then. Otherwise a cancelled request would free its slot while its decoding still ran."""
+    work = asyncio.ensure_future(run_in_threadpool(function, *arguments))
+    cancelled: asyncio.CancelledError | None = None
+    while not work.done():
+        try:
+            await asyncio.wait({work})  # never cancels the work, never raises what the work raised
+        except asyncio.CancelledError as exc:
+            cancelled = exc
+    if cancelled is not None:
+        raise cancelled  # the request was cancelled: that wins over what the work returned or raised
+    return work.result()
+
+
 class UnsupportedConfigurationError(RuntimeError):
     """The settings ask for something this service does not do."""
 
@@ -395,8 +450,9 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
     app.add_middleware(RequestContextMiddleware)
     install_error_handlers(app)
     install_ui(app)
-    decoder = make_decoder(settings)
+    decoder = make_upload_decoder(settings)
     store = make_store(settings)
+    slots = InferenceSlots(settings.max_concurrent_inference)
     logged_reasons: set[str] = set()
 
     def unavailable() -> ApiError:
@@ -408,7 +464,7 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
         # The reason may name local paths: it goes to the log, once, and never to a client.
         if reason not in logged_reasons:
             logged_reasons.add(reason)
-            logger.warning("pipeline unavailable: %s", reason)
+            logger.warning("pipeline unavailable: %s", redact_paths(reason))
 
     def pipeline() -> SlicePipeline:
         try:
@@ -591,9 +647,11 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
     ) -> IdentifyResponse:
         started = time.perf_counter()
         await _require_single_parts(request)
-        decoded = await _read_image(image, decoder, settings)
-        active = await run_in_threadpool(pipeline)
-        result = await run_in_threadpool(active.answer, decoded, None)
+        async with slots.hold():
+            decoded = await _read_image(image, decoder, settings, request_id_of(request.scope))
+            active = await run_to_completion(pipeline)
+            result = await run_to_completion(active.answer, decoded, None)
+            del decoded
         return IdentifyResponse(
             request_id=request_id_of(request.scope),
             decision=_decision(result.decision),
@@ -622,11 +680,13 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
         started = time.perf_counter()
         await _require_single_parts(request)
         asked = question_of(question)
-        decoded = await _read_image(image, decoder, settings)
-        active = await run_in_threadpool(pipeline)
-        # The question is within the limit, so an error here is a fault of the service, not of the request:
-        # it is answered as an internal error and its text goes nowhere.
-        result = await run_in_threadpool(active.answer, decoded, asked)
+        async with slots.hold():
+            decoded = await _read_image(image, decoder, settings, request_id_of(request.scope))
+            active = await run_to_completion(pipeline)
+            # The question is within the limit, so an error here is a fault of the service, not of the
+            # request: it is answered as an internal error and its text goes nowhere.
+            result = await run_to_completion(active.answer, decoded, asked)
+            del decoded
         elapsed_ms = (time.perf_counter() - started) * 1000
         return _ask_response(result, active, visual(result), request_id_of(request.scope), elapsed_ms)
 
@@ -640,14 +700,22 @@ async def _require_single_parts(request: Request) -> None:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, INVALID_REQUEST, DUPLICATE_PARTS_DETAIL)
 
 
-async def _read_image(upload: UploadFile, decoder: PillowDecoder, settings: Settings) -> DecodedImage:
+async def _read_image(
+    upload: UploadFile, decoder: PillowDecoder, settings: Settings, request_id: str
+) -> DecodedImage:
     data = await upload.read(settings.max_image_bytes + 1)
     if not data:
         raise ApiError(status.HTTP_400_BAD_REQUEST, INVALID_IMAGE, "The uploaded file is empty.")
     try:
-        decoded, _mime = await run_in_threadpool(decoder.decode, data)
+        decoded: DecodedImage
+        decoded, _mime = await run_to_completion(decoder.decode, data)
     except ImageInputError as exc:
-        raise _image_error(exc.kind, settings) from exc
+        refusal = _image_error(exc, settings)
+        # What an operator needs and nothing the client sent: the code, and the kind or the type of the
+        # cause (a decoder failure such as struct.error stays visible as its type).
+        cause = type(exc.__cause__).__name__ if exc.__cause__ is not None else exc.kind.value
+        logger.info("upload refused", extra={"request_id": request_id, "code": refusal.code, "cause": cause})
+        raise refusal from exc
     return decoded
 
 
@@ -666,7 +734,8 @@ def _pixels_text(count: int) -> str:
     return f"{count} pixels"
 
 
-def _image_error(kind: ImageProblem, settings: Settings) -> ApiError:
+def _image_error(error: ImageInputError, settings: Settings) -> ApiError:
+    kind = error.kind
     accepted = ", ".join(mime.rpartition("/")[2].upper() for mime in settings.allowed_mime_types)
     if kind is ImageProblem.TOO_MANY_BYTES:
         return ApiError(
@@ -678,7 +747,15 @@ def _image_error(kind: ImageProblem, settings: Settings) -> ApiError:
         return ApiError(
             status.HTTP_413_CONTENT_TOO_LARGE,
             IMAGE_TOO_MANY_PIXELS,
-            f"The image has more than {_pixels_text(settings.max_image_pixels)}.",
+            f"The image has more than "
+            f"{_pixels_text(error.limit if error.limit is not None else settings.max_image_pixels)}"
+            + (" (WebP images: half the limit)." if _is_webp_limit(error, settings) else "."),
+        )
+    if kind is ImageProblem.TOO_MUCH_METADATA:
+        return ApiError(
+            status.HTTP_400_BAD_REQUEST,
+            INVALID_IMAGE,
+            "The image carries more embedded metadata than is accepted. Save it again without its metadata.",
         )
     if kind is ImageProblem.UNSUPPORTED_TYPE:
         return ApiError(
@@ -691,6 +768,10 @@ def _image_error(kind: ImageProblem, settings: Settings) -> ApiError:
         INVALID_IMAGE,
         f"The file could not be read as an image. Accepted types: {accepted}.",
     )
+
+
+def _is_webp_limit(error: ImageInputError, settings: Settings) -> bool:
+    return error.limit is not None and error.limit == max(1, settings.max_image_pixels // WEBP_PIXEL_SHARE)
 
 
 def _landmark(entry: CatalogueEntry) -> dict[str, Any]:

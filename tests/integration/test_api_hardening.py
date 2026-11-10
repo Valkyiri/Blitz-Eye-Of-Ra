@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image, ImageOps
+from PIL import Image, PngImagePlugin
 
 from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
@@ -216,13 +216,25 @@ def test_a_jpeg_with_a_multi_picture_index_is_accepted(world: ApiWorld) -> None:
 def test_metadata_that_breaks_the_decoder_is_a_refused_image(
     world: ApiWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def broken(_image: Any, **_options: Any) -> Any:
+    def broken(_image: Any, *_arguments: Any) -> Any:
         raise struct.error("required argument is not an integer")
 
-    monkeypatch.setattr(ImageOps, "exif_transpose", broken)
+    monkeypatch.setattr(Image.Image, "getexif", broken)
     response = world.client.post("/v1/identify", files=image_part(fakes.landmark_jpeg(SPHINX, 7)))
     body = _error(response, 400, api_errors.INVALID_IMAGE)
     assert "integer" not in body["detail"] and "struct" not in body["detail"]
+
+
+def test_a_png_whose_text_could_expand_too_far_is_a_refused_image(world: ApiWorld) -> None:
+    """Second recheck of the Milestone 10 closeout: compressed text chunks of a 65 KB file cost 488 MB."""
+    info = PngImagePlugin.PngInfo()
+    for number in range(12):
+        info.add_itxt(f"note{number}", "a" * 1_000_000, zip=True)
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 24)).save(buffer, format="PNG", pnginfo=info)
+    response = world.client.post("/v1/identify", files=image_part(buffer.getvalue()))
+    body = _error(response, 400, api_errors.INVALID_IMAGE)
+    assert body["detail"].startswith("The image carries more embedded metadata than is accepted.")
 
 
 def test_text_that_starts_like_a_bitmap_is_not_an_image(world: ApiWorld) -> None:
@@ -248,7 +260,7 @@ def test_refusal_sentences_use_units_a_person_reads(tmp_path: Path, registry: La
         413,
         api_errors.IMAGE_TOO_MANY_PIXELS,
     )
-    assert megapixels["detail"] == "The image has more than 50 megapixels."
+    assert megapixels["detail"] == "The image has more than 24 megapixels."
 
 
 # ----- evidence under a strict pixel limit ----------------------------------------------------------------

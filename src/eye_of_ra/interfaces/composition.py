@@ -18,7 +18,12 @@ from eye_of_ra.adapters.corpus import (
     read_corpus,
     read_corpus_metadata,
 )
-from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
+from eye_of_ra.adapters.image_store import (
+    UPLOAD_PARSER_STEPS,
+    UPLOAD_TEXT_LIMIT,
+    ImageStore,
+    PillowDecoder,
+)
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
 from eye_of_ra.adapters.recognizers import make_recognizer
@@ -77,10 +82,25 @@ def slice_paths(settings: Settings, spec: SliceSpec) -> SlicePaths:
 
 
 def make_decoder(settings: Settings) -> PillowDecoder:
+    """The decoder of collection and evaluation: nothing is resized."""
     return PillowDecoder(
         max_bytes=settings.max_image_bytes,
         max_pixels=settings.max_image_pixels,
         allowed_mimes=settings.allowed_mime_types,
+    )
+
+
+def make_upload_decoder(settings: Settings) -> PillowDecoder:
+    """The decoder of uploaded photographs (API and ``ask``): reduced to ``max_decoded_side``; a PNG with more
+    text than ``UPLOAD_TEXT_LIMIT``, and a PNG or JPEG whose header takes more than ``UPLOAD_PARSER_STEPS``
+    steps to parse, refused."""
+    return PillowDecoder(
+        max_bytes=settings.max_image_bytes,
+        max_pixels=settings.max_image_pixels,
+        allowed_mimes=settings.allowed_mime_types,
+        max_side=settings.max_decoded_side,
+        max_text=UPLOAD_TEXT_LIMIT,
+        max_steps=UPLOAD_PARSER_STEPS,
     )
 
 

@@ -170,13 +170,17 @@ def test_thumbnail_is_a_small_jpeg_without_metadata_and_never_enlarged() -> None
         assert unchanged.size == (40, 30)
 
 
-def test_a_jpeg_whose_metadata_breaks_the_library_is_refused_not_raised() -> None:
+def test_a_jpeg_whose_metadata_breaks_the_library_is_decoded_upright_not_raised() -> None:
+    """Rewriting this EXIF block raises ``struct.error`` in Pillow (``ImageOps.exif_transpose`` does): the
+    decoder of the Milestone 10 closeout reads the orientation tag only, so the photograph is decoded and
+    turned upright instead of refused."""
     assert MALFORMED_EXIF_JPEG.startswith(bytes.fromhex("ffd8ff"))
-    with pytest.raises(ImageInputError) as caught:
-        THREE_TYPES.decode(MALFORMED_EXIF_JPEG)
-    assert caught.value.kind is ImageProblem.UNDECODABLE
-    assert isinstance(caught.value.__cause__, struct.error)
-    assert str(caught.value) == "cannot decode image: error"  # the type, never the library's message
+    with Image.open(io.BytesIO(MALFORMED_EXIF_JPEG)) as image, pytest.raises(struct.error):
+        ImageOps.exif_transpose(image)
+    decoded, mime = THREE_TYPES.decode(MALFORMED_EXIF_JPEG)
+    with Image.open(io.BytesIO(MALFORMED_EXIF_JPEG)) as image:
+        assert image.getexif().get(0x0112) == 6 and image.size == (64, 48)
+    assert (decoded.width, decoded.height, mime) == (48, 64, "image/jpeg")
 
 
 @pytest.mark.parametrize(
@@ -185,10 +189,10 @@ def test_a_jpeg_whose_metadata_breaks_the_library_is_refused_not_raised() -> Non
 def test_any_failure_inside_a_decoder_is_a_refusal(
     monkeypatch: pytest.MonkeyPatch, failure: Exception
 ) -> None:
-    def broken(_image: Any, **_options: Any) -> Any:
+    def broken(_image: Any, *_arguments: Any) -> Any:
         raise failure
 
-    monkeypatch.setattr(ImageOps, "exif_transpose", broken)
+    monkeypatch.setattr(Image.Image, "getexif", broken)  # where a malformed EXIF block is read
     with pytest.raises(ImageInputError) as caught:
         THREE_TYPES.decode(fakes.synthetic_jpeg((5, 6, 7), seed=3))
     assert caught.value.kind is ImageProblem.UNDECODABLE and caught.value.__cause__ is failure

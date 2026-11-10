@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
+import logging.config
 import sys
 import time
 from pathlib import Path
@@ -53,6 +53,7 @@ from eye_of_ra.interfaces.composition import (
     load_policy,
     make_decoder,
     make_store,
+    make_upload_decoder,
     slice_paths,
 )
 
@@ -397,7 +398,7 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
     try:
-        decoded, _mime = make_decoder(settings).decode(args.image.read_bytes())
+        decoded, _mime = make_upload_decoder(settings).decode(args.image.read_bytes())
     except (OSError, ImageInputError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
@@ -443,22 +444,33 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         check_settings,
         create_app,
     )
-    from eye_of_ra.interfaces.composition import PipelineUnavailableError, cached_pipeline  # noqa: PLC0415
+    from eye_of_ra.interfaces.composition import cached_pipeline  # noqa: PLC0415
+    from eye_of_ra.interfaces.service_logging import (  # noqa: PLC0415
+        capture_warnings,
+        redact_paths,
+        service_log_config,
+    )
 
     try:
         check_settings(settings)
     except UnsupportedConfigurationError as exc:
         print(f"The settings cannot be served: {exc}", file=sys.stderr)
         return EXIT_USAGE
-    configure_service_logging(settings.log_level)
+    # The same configuration the web server applies, already while the pipeline loads.
+    log_config = service_log_config(settings.log_level)
+    logging.config.dictConfig(log_config)
+    capture_warnings()
 
     # Load the model, the gallery and the corpus before listening: a server that cannot recognise anything
     # must not start as if it could, and the first request must not wait for the model.
     try:
         pipeline = cached_pipeline(settings)
         app = create_app(lambda: pipeline, settings)
-    except (PipelineUnavailableError, OSError, RuntimeError) as exc:
-        print(f"The recognition pipeline cannot be started ({type(exc).__name__}): {exc}", file=sys.stderr)
+    except Exception as exc:
+        # Nothing can be served: reported in a sentence, not a traceback. No client exists yet, so the message
+        # is the operator's (a missing file, a malformed policy), with local paths shortened.
+        reason = redact_paths(str(exc))
+        print(f"The recognition pipeline cannot be started ({type(exc).__name__}): {reason}", file=sys.stderr)
         print(SERVE_SETUP_HELP, file=sys.stderr)
         return EXIT_FAILED
     if args.host not in LOOPBACK_HOSTS:
@@ -483,21 +495,10 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         port=args.port,
         log_level=settings.log_level.lower(),
         access_log=False,
+        log_config=log_config,
         ws="none",
     )
     return EXIT_OK
-
-
-def configure_service_logging(level: str) -> None:
-    """One handler with time, level and logger name for the messages of this package (the reason a
-    pipeline is unavailable, where an unhandled error happened); nothing else is configured here."""
-    package = logging.getLogger("eye_of_ra")
-    if not package.handlers:
-        handler = logging.StreamHandler(sys.stderr)
-        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
-        package.addHandler(handler)
-    package.setLevel(level)
-    package.propagate = False
 
 
 def _result_dict(result: Any) -> dict[str, Any]:

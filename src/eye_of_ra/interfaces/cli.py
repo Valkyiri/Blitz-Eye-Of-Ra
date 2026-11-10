@@ -11,6 +11,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
+
 from eye_of_ra import __version__
 from eye_of_ra.adapters.manifest_io import read_manifest_lines
 from eye_of_ra.adapters.registry_loader import RegistryLoadError, load_registry
@@ -80,7 +83,27 @@ def tolerate_console_encoding() -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     tolerate_console_encoding()
-    settings = Settings()
+    try:
+        settings = Settings()
+    except ValidationError as exc:
+        # The names of the settings and what is wrong with them; not the values, which may be secrets.
+        problems = "; ".join(
+            f"{'.'.join(str(part) for part in error['loc']) or 'settings'}: {error['msg']}"
+            for error in exc.errors(include_input=False, include_url=False)
+        )
+        print(f"error: invalid configuration: {problems}", file=sys.stderr)
+        return EXIT_USAGE
+    except SettingsError as exc:
+        # A list or mapping setting that is not JSON. The message names the setting, not its value.
+        print(f"error: invalid configuration: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except (UnicodeDecodeError, OSError) as exc:
+        # The .env file is not UTF-8 text or cannot be read: its content and its path are not shown.
+        print(
+            f"error: invalid configuration: the .env file cannot be read ({type(exc).__name__})",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
     args = build_parser(settings).parse_args(argv)
     try:
         return int(args.handler(args, settings))

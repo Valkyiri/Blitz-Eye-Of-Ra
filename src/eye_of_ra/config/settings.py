@@ -21,7 +21,7 @@ TEST_GATE_VARIABLES: Final = frozenset({f"{ENV_PREFIX}RUN_MODEL_TESTS"})
 IGNORED_BINARY_DIRS: Final = (REPOSITORY_ROOT / "data" / "store", REPOSITORY_ROOT / "artifacts")
 _LOG_LEVELS: Final = frozenset({"DEBUG", "INFO", "WARNING", "ERROR"})
 _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
-_DEFAULT_MAX_IMAGE_PIXELS: Final = 50_000_000
+_DEFAULT_MAX_IMAGE_PIXELS: Final = 24_000_000
 
 
 class Settings(BaseSettings):
@@ -56,6 +56,15 @@ class Settings(BaseSettings):
     strip_exif: bool = True
     max_image_bytes: int = Field(default=_DEFAULT_MAX_IMAGE_BYTES, gt=0)
     max_image_pixels: int = Field(default=_DEFAULT_MAX_IMAGE_PIXELS, gt=0)
+    """Uploads above this are refused before any pixel is decoded. 24 megapixels admits the photographs
+    of current phones (12 and 24 megapixels) and most cameras; a 24-megapixel decode needs about 100 MB
+    for JPEG and PNG and about 470 MB for WebP (reports/milestone_10_api_demo.md)."""
+    max_decoded_side: int = Field(default=3072, ge=224)
+    """An upload whose longer side exceeds this is reduced to fit before recognition. Every stored image
+    of the gallery, calibration and validation splits is smaller (2916 pixels at most), so recognition
+    of the evaluated images is unchanged; the encoder itself works at 224 pixels."""
+    max_concurrent_inference: int = Field(default=2, ge=1, le=32)
+    """How many uploads are decoded or recognised at the same time; further requests wait."""
     allowed_mime_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
     evidence_thumbnails: bool = True
     """Serve reduced copies of gallery photographs as evidence (``/v1/evidence/images/{id}``): only
