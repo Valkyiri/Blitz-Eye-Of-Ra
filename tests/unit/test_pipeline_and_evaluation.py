@@ -19,9 +19,11 @@ from eye_of_ra.application.pipeline import NO_PASSAGE_FOR_QUESTION, GalleryProve
 from eye_of_ra.domain.recognition import AbstentionPolicy, Identified, Unknown
 from eye_of_ra.domain.records import Split, ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
+from eye_of_ra.domain.split_access import SplitAccessError
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 from eye_of_ra.interfaces.composition import load_policy, provenance_from_records
 from tests import fakes
+from tests.synthetic import synthetic_grant
 
 DECODER = PillowDecoder(max_bytes=5_000_000, max_pixels=50_000_000, allowed_mimes=("image/jpeg",))
 LANDMARKS = list(fakes.LANDMARK_COLOURS)
@@ -154,8 +156,19 @@ def test_evaluation_identifies_in_set_images_and_rejects_distractors(
 ) -> None:
     sites = {landmark.id: landmark.site_id for landmark in registry.landmarks}
     policy, _ = calibrate(world["records"], world["store"], world["encoder"], world["index"], sites)
+    with pytest.raises(SplitAccessError, match="frozen test split"):
+        evaluate_slice(
+            world["records"], world["store"], world["encoder"], world["index"], policy, registry, Split.TEST
+        )
     report = evaluate_slice(
-        world["records"], world["store"], world["encoder"], world["index"], policy, registry
+        world["records"],
+        world["store"],
+        world["encoder"],
+        world["index"],
+        policy,
+        registry,
+        Split.TEST,
+        access=synthetic_grant(),
     )
     assert report["primary"]["n"] == 8
     assert report["primary"]["wrong"] == 0 and report["confusions"] == []
@@ -259,6 +272,8 @@ def test_calibrate_policy_and_evaluate_policy_report_the_versioned_configuration
         policy,
         registry,
         LANDMARKS,
+        Split.TEST,
+        access=synthetic_grant(),
     )
     assert evaluation["n_known"] == 2 * len(LANDMARKS) and evaluation["ambiguous"]["n"] == 1
     assert evaluation["far_ood"]["n"] == 3 and evaluation["near_ood"]["n"] == 3

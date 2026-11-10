@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Collection
 from pathlib import Path
 
 import numpy as np
@@ -52,4 +53,29 @@ def list_embedding_model_ids(directory: Path) -> list[str]:
         return []
     return sorted(
         json.loads(path.read_text(encoding="utf-8"))["model_id"] for path in directory.glob("*.json")
+    )
+
+
+def cached_image_ids(directory: Path, model_id: str) -> list[str]:
+    """The image ids a cache holds, read from its side file: no vector is loaded."""
+    meta = json.loads((directory / f"{embedding_stem(model_id)}.json").read_text(encoding="utf-8"))
+    return [str(image_id) for image_id in meta["image_ids"]]
+
+
+def load_embedding_subset(directory: Path, model_id: str, wanted: Collection[str]) -> EmbeddingSet:
+    """The cached vectors of the ``wanted`` images only. The cache holds every admitted image of a dataset,
+    the reserved holdout included; an evaluation loads what it may read and nothing else. The array is
+    memory-mapped and only the selected rows are copied into memory."""
+    stem = embedding_stem(model_id)
+    meta = json.loads((directory / f"{stem}.json").read_text(encoding="utf-8"))
+    image_ids = [str(image_id) for image_id in meta["image_ids"]]
+    rows = [index for index, image_id in enumerate(image_ids) if image_id in wanted]
+    mapped = np.load(directory / f"{stem}.npy", mmap_mode="r")
+    selected = np.asarray(mapped[rows]) if rows else np.zeros((0, 0), dtype=np.float32)
+    return EmbeddingSet(
+        model_id=meta["model_id"],
+        image_ids=[image_ids[index] for index in rows],
+        vectors=[tuple(row) for row in selected.tolist()],
+        seconds_per_image=meta.get("seconds_per_image"),
+        missing_files=[name for name in meta.get("missing_files", []) if name in wanted],
     )

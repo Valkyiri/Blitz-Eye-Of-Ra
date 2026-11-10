@@ -1,0 +1,225 @@
+{
+  "recorded_at": "2026-11-10T14:47:25Z",
+  "kind": "Evaluation inputs: the data an evaluation reads. This is NOT the source-code fingerprint, which is recorded separately as the source snapshot.",
+  "method": "Per layer and per group: SHA-256 over the lines '<sha256 of file bytes>  <posix path>\\n' of the files, sorted by path. Models are identified by recorded identifiers and are not hashed here.",
+  "sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+  "files": 20,
+  "complete": true,
+  "missing": [],
+  "repository_inputs": {
+    "note": "Files held in the repository; the fingerprint can be recomputed from any copy of it.",
+    "sha256": "4e569b402aa2d158863a7f4c934aa870a168eb306e0d38239aa4fd3431c73ae7",
+    "files": 13,
+    "groups": {
+      "registry": {
+        "description": "The landmark registry.",
+        "sha256": "0c9482acc5c10912958b792036b804832df704a34c8221f3eca1b3aeab534054",
+        "files": {
+          "data/landmarks.json": {
+            "sha256": "9d1d51ca4356637ff7d67d233c4a4b09087c8c9a4159578609c357aa7635b682",
+            "bytes": 47460,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      },
+      "slice_specifications": {
+        "description": "Slice specifications: the active one and the dataset versions it extends.",
+        "sha256": "be9b85fcc630dc5f8898f6ab2835227777a00b05762a1c676cc44d8ad0fd434f",
+        "files": {
+          "data/slice/slice-0.1.0.json": {
+            "sha256": "45e93dfde1986dff89926533e9b787d4a63c7ca1664aa74badc0ed6ae5c60f21",
+            "bytes": 4327,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/slice/slice-0.2.0.json": {
+            "sha256": "c9a8d548032e60e5e2113216ffb1e29886f2231b90e6961fe46b34a71af59fc8",
+            "bytes": 8196,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      },
+      "manifests": {
+        "description": "Dataset manifests with their checksum sidecars (every dataset version).",
+        "sha256": "b00b602d0f0c8e00c4da858508f1ba25453d7411e3c90c1c6d1e9e836602e792",
+        "files": {
+          "data/manifests/slice-0.1.0/manifest.jsonl": {
+            "sha256": "cf0cad0979205c781ffb3b09dc7197d7d011e743c04e1359cb9263244f5f926f",
+            "bytes": 1496247,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/manifests/slice-0.1.0/MANIFEST_SHA256": {
+            "sha256": "66bce2a0cc207f0f047478a8714b34ab0bb52649b6ea796efa37095cd0a9d55e",
+            "bytes": 81,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/manifests/slice-0.2.0/manifest.jsonl": {
+            "sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+            "bytes": 4745249,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/manifests/slice-0.2.0/MANIFEST_SHA256": {
+            "sha256": "1e526bfb12058d8b1f46b486a301798633a9b285505a6c81072eca3e0c1186e9",
+            "bytes": 81,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      },
+      "text_corpus": {
+        "description": "The slice's text corpus: chunks, corpus metadata, aliases.",
+        "sha256": "2c5b544544a8b31ce7161507b5bdbe3917a4f3b8a05e9bfbd849f126d71624f5",
+        "files": {
+          "data/corpus/slice-0.2.0/aliases.json": {
+            "sha256": "f2476adcc7f2332f1a3b251ef94ebd7064828060177d018d6aa23c234723f4ba",
+            "bytes": 17975,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/corpus/slice-0.2.0/chunks.jsonl": {
+            "sha256": "bcc7e2209b122e1290654ef920edd8a4b46069d7474afd56a6fb7e7e56e74525",
+            "bytes": 261058,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/corpus/slice-0.2.0/corpus.json": {
+            "sha256": "5f461b11966ee8a678d1d860efe400c05622de1370f428655f8306eb94a921bb",
+            "bytes": 32975,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      },
+      "source_catalogue": {
+        "description": "The catalogue of text sources.",
+        "sha256": "662b5df04571865dadd3d61caf931cb29b1f107cd4bdbbf9f006a49a23f41ddd",
+        "files": {
+          "data/corpus/sources.json": {
+            "sha256": "9bf6f6d8b8e1117a7e2664499c66e02d68c748c43978c32f115779ecca73e1da",
+            "bytes": 5463,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      },
+      "evaluation_sets": {
+        "description": "Evaluation sets: the retrieval question set and the answer set (questions and gold).",
+        "sha256": "3ad00087fdcd3b095753d50e1bca89463dd8fcd705ff17f078dd1deb6e0eb846",
+        "files": {
+          "data/corpus/eval/questions-0.1.0.json": {
+            "sha256": "c6e760d05ca286afd311bb934147fcd162503269bf130a6ea9b449066aa28145",
+            "bytes": 25649,
+            "git": "tracked, identical to the base commit"
+          },
+          "data/corpus/eval/answers-0.1.0.json": {
+            "sha256": "e73c894b8321cfa7598e66370f72373bf69bba33d6d48a492e0ce9b60bb645b7",
+            "bytes": 67389,
+            "git": "tracked, identical to the base commit"
+          }
+        }
+      }
+    }
+  },
+  "build_artifacts": {
+    "note": "Machine-local, git-ignored build outputs derived from the repository inputs, the images and the model weights. They cannot be rebuilt from the repository alone.",
+    "sha256": "431ba4f32dc8354367c1125d79e3526ea08c61959a55536cc173f6e2e3894251",
+    "files": 7,
+    "groups": {
+      "gallery": {
+        "description": "The reference gallery index built from the gallery split.",
+        "sha256": "f730fd736622c4cb93814b5d12fc18def481438e9cc718bd13e8cf3aba4ceb19",
+        "files": {
+          "artifacts/slice-0.2.0/gallery/gallery_build.json": {
+            "sha256": "284afc03e54d40ff62dc71a0bd5910431b6f76d563de42b74b35749ee3e787ee",
+            "bytes": 459,
+            "git": "git-ignored (machine-local)"
+          },
+          "artifacts/slice-0.2.0/gallery/gallery_meta.json": {
+            "sha256": "337369b4b80ae68c7ba11d187d68f7cab6033321edcc28ef8253da0da4cb375c",
+            "bytes": 12620,
+            "git": "git-ignored (machine-local)"
+          },
+          "artifacts/slice-0.2.0/gallery/gallery_vectors.npy": {
+            "sha256": "7cde1d072f22840588a756e9e90f47290f18f6a424cdc21e93823322ccdb9125",
+            "bytes": 356480,
+            "git": "git-ignored (machine-local)"
+          }
+        }
+      },
+      "calibration": {
+        "description": "The fitted abstention policy.",
+        "sha256": "381cf322ee3a1b390d050374b465799114d1af187b2a715f7437cb353fd2ecdb",
+        "files": {
+          "artifacts/slice-0.2.0/calibration.json": {
+            "sha256": "ada1a376815cc7ad0f559ee98d9908d4f06e2b9075490af41bf255eddf800926",
+            "bytes": 14168,
+            "git": "git-ignored (machine-local)"
+          }
+        }
+      },
+      "embedding_cache": {
+        "description": "Cached embeddings of the slice images under the calibrated encoder.",
+        "sha256": "171cea909cf9e160adda64712df25d1b6574645902ab001cb98026dc155a8d60",
+        "files": {
+          "artifacts/slice-0.2.0/embeddings/timm_vit_small_patch14_dinov2.lvd142m_224.npy": {
+            "sha256": "052f4bb929320f79e0beb0f07cc93f403b8369427aa727efb22255931c474853",
+            "bytes": 2158208,
+            "git": "git-ignored (machine-local)"
+          },
+          "artifacts/slice-0.2.0/embeddings/timm_vit_small_patch14_dinov2.lvd142m_224.json": {
+            "sha256": "5e0f5b56e246805da51aaba9beccd1c065e368536ac912254c1bf518534a502d",
+            "bytes": 38107,
+            "git": "git-ignored (machine-local)"
+          },
+          "artifacts/slice-0.2.0/embeddings/timm_vit_small_patch14_dinov2.lvd142m_224.asset.json": {
+            "sha256": "b6cecbb7dcc0ad025faef2f41feef1598846a0d9ddcf33652e71329fc89450a1",
+            "bytes": 370,
+            "git": "git-ignored (machine-local)"
+          }
+        }
+      }
+    }
+  },
+  "models": [
+    {
+      "component": "image encoder",
+      "model_id": "timm:vit_small_patch14_dinov2.lvd142m@224",
+      "weights": {
+        "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+        "filename": "model.safetensors",
+        "sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+      },
+      "hashed_here": false,
+      "identified_by": "The model identifier and the weights checksum that the gallery build and the embedding cache recorded when they were made (gallery_build.json, <encoder>.asset.json)."
+    },
+    {
+      "component": "text retriever",
+      "model_id": "hybrid",
+      "weights": null,
+      "hashed_here": false,
+      "identified_by": "A lexical retriever built in memory from the text corpus; no model file."
+    }
+  ],
+  "checks": [
+    {
+      "check": "the calibration was fitted on the active manifest",
+      "ok": true,
+      "detail": "calibration cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410, manifest cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+    },
+    {
+      "check": "gallery, embedding cache and calibration name one encoder",
+      "ok": true,
+      "detail": "['timm:vit_small_patch14_dinov2.lvd142m@224', 'timm:vit_small_patch14_dinov2.lvd142m@224', 'timm:vit_small_patch14_dinov2.lvd142m@224']"
+    },
+    {
+      "check": "gallery and embedding cache record the same weights checksum",
+      "ok": true,
+      "detail": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+    },
+    {
+      "check": "checksum sidecar data/manifests/slice-0.1.0/MANIFEST_SHA256 matches data/manifests/slice-0.1.0/manifest.jsonl",
+      "ok": true,
+      "detail": "cf0cad0979205c781ffb3b09dc7197d7d011e743c04e1359cb9263244f5f926f"
+    },
+    {
+      "check": "checksum sidecar data/manifests/slice-0.2.0/MANIFEST_SHA256 matches data/manifests/slice-0.2.0/manifest.jsonl",
+      "ok": true,
+      "detail": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+    }
+  ],
+  "checks_ok": true
+}

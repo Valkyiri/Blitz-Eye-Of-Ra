@@ -49,3 +49,7 @@ models/
 Thumbs.db
 .idea/
 .vscode/
+
+# Report figures are generated from the result (eye-of-ra gate3-report --update).
+# Images stay out of git (D-008); see D-Q32.
+reports/milestone_09_plots/

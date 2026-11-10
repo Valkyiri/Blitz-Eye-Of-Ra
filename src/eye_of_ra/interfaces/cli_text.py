@@ -42,6 +42,7 @@ from eye_of_ra.domain.recognition import Identified
 from eye_of_ra.domain.records import Split
 from eye_of_ra.domain.retrieval_metrics import RankingOutcome, paired_comparison
 from eye_of_ra.domain.safety import text_risks
+from eye_of_ra.domain.split_access import require_access
 from eye_of_ra.interfaces.composition import (
     PipelineUnavailableError,
     build_pipeline,
@@ -289,6 +290,10 @@ def _predictions(
     predicted landmark id, or ``None`` for an abstention. The reserved holdout split is refused."""
     if split == Split.HOLDOUT.value:
         raise PipelineUnavailableError("the holdout split is reserved and is never scored")
+    try:
+        require_access([split])
+    except ValueError as exc:  # an unknown split name, or the frozen test split (D-033)
+        raise PipelineUnavailableError(str(exc)) from exc
     pipeline = build_pipeline(settings)
     store = make_store(settings)
     predictions: dict[str, list[str | None]] = {landmark_id: [] for landmark_id in spec.landmark_ids}

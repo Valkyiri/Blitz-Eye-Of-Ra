@@ -28,6 +28,8 @@ from eye_of_ra.application.embed import embed_records
 from eye_of_ra.domain.embeddings import EmbeddingSet
 from eye_of_ra.domain.records import Split
 from eye_of_ra.domain.scoring import ScoreRule
+from eye_of_ra.domain.split_access import SplitAccessError, require_access
+from tests.synthetic import synthetic_grant
 
 IDENTITIES = ("lm_a", "lm_b", "lm_c")
 SITES = {"lm_a": "site_a", "lm_b": "site_b", "lm_c": "site_c"}
@@ -176,6 +178,7 @@ def test_benchmark_selects_on_calib_only_and_final_reports_test_with_intervals()
         IDENTITIES,
         SITES,
         final=True,
+        access=synthetic_grant(),
         final_candidates=[
             Candidate(encoder, recognizer, ScoreRule(rule)),
             Candidate("fake:test", "nearest_neighbour", ScoreRule.SIMILARITY_AND_MARGIN),
@@ -245,13 +248,33 @@ def test_selection_never_scores_test_or_holdout_images_and_only_the_final_phase_
         SITES,
         final=True,
         final_candidates=[Candidate("fake:test", "spy", ScoreRule.MAX_SCORE)],
+        access=synthetic_grant(),
     )
     scored = {vector for spy in spies for vector in spy.scored}
     assert by_split["test"] <= scored and not scored & by_split["holdout"]
     assert final["scored_splits"] == ["val", "calib", "test"]
+    with pytest.raises(SplitAccessError, match="frozen test split"):  # no grant, no test scores
+        run_benchmark(
+            records,
+            {"fake:test": embeddings},
+            factory,
+            ["spy"],
+            IDENTITIES,
+            SITES,
+            final=True,
+            final_candidates=[Candidate("fake:test", "spy", ScoreRule.MAX_SCORE)],
+        )
+    with pytest.raises(SplitAccessError, match="holdout"):  # a grant never opens the holdout
+        require_access([Split.HOLDOUT], synthetic_grant())
     for forbidden in (Split.HOLDOUT, Split.UNASSIGNED, Split.GALLERY):
         with pytest.raises(ValueError, match="never scored"):
-            fit_and_score(records, embeddings, NearestNeighbourRecognizer(), splits=(forbidden,))
+            fit_and_score(
+                records,
+                embeddings,
+                NearestNeighbourRecognizer(),
+                splits=(forbidden,),
+                access=synthetic_grant(),
+            )
 
 
 def test_fit_policy_uses_calib_known_images_only_and_select_rule_is_deterministic() -> None:

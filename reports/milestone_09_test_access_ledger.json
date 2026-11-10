@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "note": "Record of accesses to the frozen test split. One Gate 3 run is permitted; an entry of any status closes the split. The reserved holdout split is never accessed.",
+  "entries": [
+    {
+      "run_id": "gate3-final-20261110T142421Z",
+      "purpose": "gate3_final",
+      "preregistration_sha256": "7c1e15aae33c84360de6cd409b578f5947e9276cb4228857135414770a262d25",
+      "status": "completed",
+      "started_at": "2026-11-10T14:24:31Z",
+      "finished_at": "2026-11-10T14:41:15Z",
+      "command": "uv run eye-of-ra gate3-evaluate --final",
+      "preregistration": "reports/milestone_09_preregistration.json",
+      "dataset_version": "0.2.0",
+      "slice_id": "slice-0.2.0",
+      "evaluation_split": "test",
+      "frozen": {
+        "source_snapshot_sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+        "evaluation_inputs_sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+        "manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+        "calibration_sha256": "ada1a376815cc7ad0f559ee98d9908d4f06e2b9075490af41bf255eddf800926"
+      },
+      "base_commit": "dc54169292623de7797e6ca7c5df0b2a0dd14624",
+      "result_file": "reports/milestone_09_gate3_eval.json",
+      "stage_directory": "E:/Blitz Eye Of Ra/artifacts/slice-0.2.0/gate3/gate3-final-20261110T142421Z",
+      "stages_completed": [
+        "recognition",
+        "images",
+        "text_retrieval",
+        "anchored_questions",
+        "end_to_end"
+      ],
+      "result_sha256": "e5d25488958e5ec5f54a5f7415dea3bf651bf28e8988f48798226d6229d7e2ae",
+      "evaluation_seconds": 1011.1,
+      "derived_sections": "complete"
+    }
+  ]
+}

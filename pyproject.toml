@@ -70,6 +70,7 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "ANN401"]
 "src/eye_of_ra/interfaces/cli_answers.py" = ["T201"]
 "src/eye_of_ra/interfaces/cli_answer_audit.py" = ["T201"]
 "src/eye_of_ra/interfaces/cli_provenance.py" = ["T201"]
+"src/eye_of_ra/interfaces/cli_gate3.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.12"

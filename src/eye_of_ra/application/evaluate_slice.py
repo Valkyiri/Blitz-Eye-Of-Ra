@@ -1,6 +1,7 @@
-"""Use case: baseline numbers on the frozen test split (PROJECT_SPEC.md §8, Milestone 4 acceptance check).
+"""Use case: slice numbers on one evaluation split (PROJECT_SPEC.md §8, Milestone 4 acceptance check).
 
-These are the reference numbers later milestones must beat; they are recorded, not reported as benchmarks.
+Milestones 4 and 5 ran this on the frozen test split. Since Milestone 9 the test split is scored only under a
+grant of the test-access protocol (``domain.split_access``, D-033); without one the default is validation.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, ImageSink, Recogn
 from eye_of_ra.domain.recognition import AbstentionPolicy, Identified, Unknown
 from eye_of_ra.domain.records import LabelStatus, RecordStage, Split
 from eye_of_ra.domain.scoring import RecognitionPolicy
+from eye_of_ra.domain.split_access import FrozenSplitGrant, require_access
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 
 _RECALL_K = 5
@@ -32,10 +34,13 @@ def evaluate_slice(
     index: GalleryIndex,
     policy: AbstentionPolicy,
     registry: LandmarkRegistry,
-    split: Split = Split.TEST,
+    split: Split = Split.VAL,
+    *,
+    access: FrozenSplitGrant | None = None,
 ) -> dict[str, Any]:
     if split is Split.HOLDOUT:
         raise ValueError("the holdout split is reserved and is never scored")
+    require_access([split], access)
     sites: Mapping[str, str] = {landmark.id: landmark.site_id for landmark in registry.landmarks}
     selected = [
         record
@@ -121,17 +126,19 @@ def evaluate_policy(
     policy: RecognitionPolicy,
     registry: LandmarkRegistry,
     labels: Sequence[str],
-    split: Split = Split.TEST,
+    split: Split = Split.VAL,
     *,
     calibration: Mapping[str, Any] | None = None,
+    access: FrozenSplitGrant | None = None,
 ) -> dict[str, Any]:
     """Frozen-split evaluation of a versioned recognizer + policy (Milestone 5): open-set metrics with
     group-aware intervals, per-landmark errors, per-category false accepts and the ambiguous check."""
     if split is Split.HOLDOUT:
         raise ValueError("the holdout split is reserved and is never scored")
+    require_access([split], access)
     sites: Mapping[str, str] = {landmark.id: landmark.site_id for landmark in registry.landmarks}
     selected, embeddings = embeddings_for_splits(records, sink, encoder, gallery_vectors, [split])
-    scored, timing = fit_and_score(selected, embeddings, recognizer, splits=(split,))
+    scored, timing = fit_and_score(selected, embeddings, recognizer, splits=(split,), access=access)
     metrics = abstention_metrics(scored, split, policy, labels, sites, with_intervals=True)
     return {
         "split": split.value,

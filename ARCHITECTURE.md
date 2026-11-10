@@ -138,7 +138,7 @@ Distractor sets are built and evaluated separately: **near-OOD** (other countrie
 
 ### 5.3 Visual retrieval
 
-Curated gallery per identity with view-type tags (exterior wide, facade, interior, detail, night). Expected size 5–20k vectors: exact search is sufficient; approximate indexes only if the gallery grows. Retrieval quality is measured on all in-distribution test images against ground-truth identity, independent of the recognizer's decision (AC-6). **Milestone 7 (D-029):** supporting evidence is a diverse, de-duplicated, provenance-validated subset of the hits (at most two per photographer, cosine ≥ 0.97 or hash distance ≤ 8 counts as the same photograph); on the `val` + `calib` development images visual Recall@5 is 121/121 and the test split is left for Milestone 9. Geometric verification is not in the baseline; it is added only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate, using permissively licensed local features (DISK, ALIKED, SIFT) and a matcher; non-commercial models are excluded (R-9). Index candidates behind the `VectorIndex` port: FAISS, hnswlib, LanceDB, or plain exact search; chosen in M3 on simplicity, confirmed in M7.
+Curated gallery per identity with view-type tags (exterior wide, facade, interior, detail, night). Expected size 5–20k vectors: exact search is sufficient; approximate indexes only if the gallery grows. Retrieval quality is measured on all in-distribution test images against ground-truth identity, independent of the recognizer's decision (AC-6). **Milestone 7 (D-029):** supporting evidence is a diverse, de-duplicated, provenance-validated subset of the hits (at most two per photographer, cosine ≥ 0.97 or hash distance ≤ 8 counts as the same photograph); on the `val` + `calib` development images visual Recall@5 is 121/121; on the test split Milestone 9 measured 91/91 (not established at the level of 26 photographers). Geometric verification is not in the baseline; it is added only if Milestone 5 error analysis shows confusable-group errors that global features cannot separate, using permissively licensed local features (DISK, ALIKED, SIFT) and a matcher; non-commercial models are excluded (R-9). Index candidates behind the `VectorIndex` port: FAISS, hnswlib, LanceDB, or plain exact search; chosen in M3 on simplicity, confirmed in M7.
 
 ### 5.4 Text retrieval
 
@@ -173,6 +173,26 @@ The MVP ships one model adapter plus the template (D-007); further adapters ente
 Prompting: evidence-only instructions; numbered evidence ids; citation required per sentence; JSON-schema output.
 
 Grounding is evaluated as five distinct properties: **citation presence** (every factual sentence cites), **citation validity** (every citation resolves to an evidence id in the pack), **claim support** (the cited evidence entails the claim), **factual correctness** (the claim is true against gold answers), and **answer completeness** (the gold answer elements are covered). Presence and validity are enforced by schema at runtime (AC-8, AC-9). Claim support is filtered at runtime by an automatic verifier (natural-language-inference cross-encoder or LLM judge); that verifier is fallible, its agreement with human judgement is measured, and acceptance of AC-10..12 rests on human-audited samples, never on the verifier alone. Confirmed in M8 and M9.
+
+### 5.7 Research validation (Milestone 9)
+
+The Gate 3 evaluation is one application use case, `application/gate3_eval.py`, not a framework: a frozen
+plan (`Gate3Plan`: recognition variants, pipeline variants, suites, seed, replicates, ablations, acceptance
+rules) and five stages that reuse the earlier evaluation code (`benchmark`, `retrieval_eval`, `answer_eval`)
+on one split: recognition, images, text retrieval, anchored questions, end to end. Stage code lives in
+`gate3_recognition.py`, `gate3_answers.py` and `gate3_retrieval.py`; `gate3_taxonomy.py` assigns outcomes to
+the fifteen categories of `domain/error_taxonomy.py`; `gate3_report.py` renders the report's tables and
+`gate3_plots.py` its figures (SVG text, no plotting dependency) from the result file. Pipeline variants are
+built by the existing composition root with overrides (`build_pipeline(..., visual_k=0)` is recognition
+plus text-only retrieval); no component was added for an ablation (D-016).
+
+Intervals follow the unit that varies: photographer groups for image metrics, groups and questions together
+for image-question pairs (`domain.metrics.crossed_bootstrap_ratio`), questions for question-only metrics.
+
+Access to evaluation data is a domain rule, `domain/split_access.py` (D-033): the holdout is refused by every
+scoring path; the test split needs a grant that only `adapters/split_access_ledger.py` issues, once, against
+a preregistration whose fingerprints equal the code and data on disk. The commands are in
+`interfaces/cli_gate3.py`; the protocol is in reports/milestone_09_test_access_protocol.md.
 
 ## 6. Cross-cutting concerns
 

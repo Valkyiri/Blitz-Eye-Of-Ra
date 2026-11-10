@@ -213,3 +213,48 @@ def reliability(
 
 def summarize(mapping: Mapping[str, float | None], digits: int = 4) -> dict[str, float | None]:
     return {key: (round(value, digits) if value is not None else None) for key, value in mapping.items()}
+
+
+def crossed_bootstrap_ratio(
+    cells: Mapping[str, Mapping[str, tuple[float, float]]],
+    seed: int,
+    samples: int = DEFAULT_BOOTSTRAP_SAMPLES,
+    confidence: float = 0.95,
+) -> tuple[float, float] | None:
+    """Percentile interval of a ratio of sums when two things vary at once: the photographer groups the
+    images come from (rows) and the questions asked about them (columns). ``cells[group][question]`` is the
+    (numerator, denominator) contribution of that pair. Each draw resamples the groups with replacement and,
+    independently, the questions with replacement; a pair counts as often as its group times its question
+    were drawn. Resampling the groups alone would treat a fixed question set as the whole population."""
+    groups = sorted(cells)
+    columns = sorted({column for row in cells.values() for column in row})
+    if len(groups) < 2 or len(columns) < 2:  # noqa: PLR2004 - one unit cannot be resampled meaningfully
+        return None
+    rng = random.Random(seed)  # noqa: S311 - reproducible resampling, not a security context
+    values: list[float] = []
+    for _ in range(samples):
+        group_weight = Counter(rng.choice(groups) for _ in groups)
+        column_weight = Counter(rng.choice(columns) for _ in columns)
+        numerator = denominator = 0.0
+        for group, weight in group_weight.items():
+            for column, (top, bottom) in cells[group].items():
+                factor = weight * column_weight.get(column, 0)
+                if factor:
+                    numerator += factor * top
+                    denominator += factor * bottom
+        if denominator:
+            values.append(numerator / denominator)
+    if not values:
+        return None
+    tail = (1.0 - confidence) / 2
+    return quantile(values, tail), quantile(values, 1.0 - tail)
+
+
+def matched_threshold(known_scores: Sequence[float], max_rejection_rate: float) -> float | None:
+    """The highest threshold that rejects at most ``max_rejection_rate`` of ``known_scores`` (a score is
+    accepted when it is at or above the threshold). ``None`` without scores."""
+    if not known_scores:
+        return None
+    ordered = sorted(known_scores)
+    allowed = min(len(ordered) - 1, math.floor(max_rejection_rate * len(ordered) + 1e-9))
+    return ordered[allowed]

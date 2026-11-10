@@ -26,7 +26,7 @@ from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.retrievers import make_text_retriever
 from eye_of_ra.adapters.slice_loader import load_slice_spec
 from eye_of_ra.application.build_gallery import gallery_records
-from eye_of_ra.application.pipeline import SlicePipeline
+from eye_of_ra.application.pipeline import DEFAULT_VISUAL_K, SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.answer_generation import AnswerConfig, own_listing_chunks
@@ -264,9 +264,12 @@ def build_pipeline(
     answer_policy: AnswerPolicy | None = None,
     text_k: int | None = None,
     widen_evidence: bool | None = None,
+    visual_k: int | None = None,
 ) -> SlicePipeline:
-    """The production pipeline; ``fusion_policy``, ``answer_policy`` and ``text_k`` override the configured
-    values (evaluation of variants)."""
+    """The production pipeline; ``fusion_policy``, ``answer_policy``, ``text_k``, ``widen_evidence`` and
+    ``visual_k`` override the configured values (evaluation of variants). ``visual_k=0`` returns no
+    supporting photographs: with the baseline fusion policy that is recognition plus text-only retrieval,
+    the comparison system of AC-14."""
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to first use
 
     spec = load_slice_spec(settings.slice_spec_path)
@@ -321,6 +324,7 @@ def build_pipeline(
         excluded_gallery=provenance.excluded,
         max_per_group=settings.visual_max_per_group,
         text_k=text_k or settings.text_evidence_k,
+        visual_k=DEFAULT_VISUAL_K if visual_k is None else visual_k,
         answer_policy=answer_policy,
         sources=text.sources,
         answer_config=AnswerConfig(

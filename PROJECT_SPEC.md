@@ -106,7 +106,7 @@ Known confusable groups that shape labelling and evaluation: the three Giza pyra
 
 ## 5. Acceptance criteria (MVP)
 
-Targets are provisional placeholders until the Milestone 4 baseline exists and are re-confirmed with evidence at each gate (D-Q4); accuracy, latency, and cost thresholds are not commitments. All metrics are reported with 95% bootstrap confidence intervals on the frozen, source-grouped test split. **None of these has been measured yet.**
+Targets are provisional placeholders until the Milestone 4 baseline exists and are re-confirmed with evidence at each gate (D-Q4); accuracy, latency, and cost thresholds are not commitments. All metrics are reported with 95% bootstrap confidence intervals on the frozen, source-grouped test split. **Measured so far: AC-1 to AC-9 and AC-13 automatically, on agent-labelled images and development sets (reports/milestone_09_research_validation.md §14); AC-10 to AC-12 and AC-14 are DELEGATED / PENDING; none is declared passed.**
 
 | ID | Metric | Target (provisional) | Checked in |
 |---|---|---|---|

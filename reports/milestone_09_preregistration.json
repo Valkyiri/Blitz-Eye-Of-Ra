@@ -1,0 +1,442 @@
+{
+ "format_version": 1,
+ "registered_at": "2026-11-10T14:24:09Z",
+ "purpose": "gate3_final",
+ "authorization": "Milestone 9 brief (owner instruction of 2026-11-10): the frozen test split of dataset 0.2.0 may be accessed once, for the final Gate 3 evaluation, in one controlled batch.",
+ "slice_id": "slice-0.2.0",
+ "dataset_version": "0.2.0",
+ "split_version": "splits-slice-0.2.0-seed20261109",
+ "evaluation_split": "test",
+ "command": "uv run eye-of-ra gate3-evaluate --final",
+ "frozen": {
+  "source_snapshot_sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+  "evaluation_inputs_sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+  "manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+  "calibration_sha256": "ada1a376815cc7ad0f559ee98d9908d4f06e2b9075490af41bf255eddf800926"
+ },
+ "provenance": {
+  "base_commit": "dc54169292623de7797e6ca7c5df0b2a0dd14624",
+  "source_matches_base_commit": false,
+  "note": "The working tree held uncommitted source changes on top of the base commit. The base commit does NOT contain the code that ran; the source snapshot identifies it.",
+  "source_snapshot": {
+   "sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+   "files": 158,
+   "paths": [
+    "src",
+    "tests",
+    "pyproject.toml",
+    "uv.lock"
+   ],
+   "listing": "git ls-files --cached --others --exclude-standard (tracked and untracked, not ignored)",
+   "method": "SHA-256 over the lines '<sha256 of file bytes>  <posix path>\\n' of every listed file, sorted by path"
+  },
+  "evaluation_inputs": {
+   "kind": "Evaluation inputs: the data an evaluation reads. This is NOT the source-code fingerprint, which is recorded separately as the source snapshot.",
+   "sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+   "files": 20,
+   "complete": true,
+   "checks_ok": true,
+   "repository_inputs": {
+    "sha256": "4e569b402aa2d158863a7f4c934aa870a168eb306e0d38239aa4fd3431c73ae7",
+    "files": 13,
+    "groups": {
+     "registry": "0c9482acc5c10912958b792036b804832df704a34c8221f3eca1b3aeab534054",
+     "slice_specifications": "be9b85fcc630dc5f8898f6ab2835227777a00b05762a1c676cc44d8ad0fd434f",
+     "manifests": "b00b602d0f0c8e00c4da858508f1ba25453d7411e3c90c1c6d1e9e836602e792",
+     "text_corpus": "2c5b544544a8b31ce7161507b5bdbe3917a4f3b8a05e9bfbd849f126d71624f5",
+     "source_catalogue": "662b5df04571865dadd3d61caf931cb29b1f107cd4bdbbf9f006a49a23f41ddd",
+     "evaluation_sets": "3ad00087fdcd3b095753d50e1bca89463dd8fcd705ff17f078dd1deb6e0eb846"
+    }
+   },
+   "build_artifacts": {
+    "sha256": "431ba4f32dc8354367c1125d79e3526ea08c61959a55536cc173f6e2e3894251",
+    "files": 7,
+    "groups": {
+     "gallery": "f730fd736622c4cb93814b5d12fc18def481438e9cc718bd13e8cf3aba4ceb19",
+     "calibration": "381cf322ee3a1b390d050374b465799114d1af187b2a715f7437cb353fd2ecdb",
+     "embedding_cache": "171cea909cf9e160adda64712df25d1b6574645902ab001cb98026dc155a8d60"
+    }
+   },
+   "models": [
+    {
+     "component": "image encoder",
+     "model_id": "timm:vit_small_patch14_dinov2.lvd142m@224",
+     "weights": {
+      "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+      "filename": "model.safetensors",
+      "sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+     },
+     "hashed_here": false,
+     "identified_by": "The model identifier and the weights checksum that the gallery build and the embedding cache recorded when they were made (gallery_build.json, <encoder>.asset.json)."
+    },
+    {
+     "component": "text retriever",
+     "model_id": "hybrid",
+     "weights": null,
+     "hashed_here": false,
+     "identified_by": "A lexical retriever built in memory from the text corpus; no model file."
+    }
+   ]
+  }
+ },
+ "production": {
+  "recognition": {
+   "recognizer": "nearest_neighbour",
+   "rule": "similarity_and_margin",
+   "threshold": 0.6860378980636597,
+   "min_margin": 0.11121273040771484,
+   "calibration": {
+    "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+    "frr_target": 0.05,
+    "calibrated_at": "2026-11-09T17:36:58",
+    "dataset_slice_id": "slice-0.2.0",
+    "dataset_dataset_version": "0.2.0",
+    "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+    "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+   }
+  },
+  "pipeline": {
+   "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+   "text_retriever": "hybrid",
+   "fusion_policy": "diverse",
+   "answer_policy": "grounded",
+   "text_evidence_k": 3,
+   "max_answer_claims": 2,
+   "visitor_info_max_age_days": 1095,
+   "answer_intent_evidence": true,
+   "visual_max_per_group": 2
+  }
+ },
+ "plan": {
+  "version": "gate3-plan-1",
+  "bootstrap_seed": 20261109,
+  "bootstrap_samples": 1000,
+  "frr_target": 0.05,
+  "k": 5,
+  "image_question": "When was it built?",
+  "reference_recognition": "production",
+  "recognition_variants": [
+   {
+    "name": "production",
+    "recognizer": "nearest_neighbour",
+    "rule": "similarity_and_margin",
+    "thresholds": "calibration_file",
+    "description": "The selected policy (D-025): nearest neighbour, similarity and margin thresholds of the calibration file."
+   },
+   {
+    "name": "closed_set",
+    "recognizer": "nearest_neighbour",
+    "rule": null,
+    "thresholds": "none",
+    "description": "Recognition without unknown detection: every image is accepted as its nearest landmark."
+   },
+   {
+    "name": "nn_max_score",
+    "recognizer": "nearest_neighbour",
+    "rule": "max_score",
+    "thresholds": "calib_quantile",
+    "description": "Baseline unknown detection: one threshold on the nearest-neighbour similarity."
+   },
+   {
+    "name": "nn_margin",
+    "recognizer": "nearest_neighbour",
+    "rule": "margin",
+    "thresholds": "calib_quantile",
+    "description": "One threshold on the margin between the two best landmarks."
+   },
+   {
+    "name": "nn_combined",
+    "recognizer": "nearest_neighbour",
+    "rule": "combined",
+    "thresholds": "calib_quantile",
+    "description": "One threshold on similarity plus margin."
+   },
+   {
+    "name": "nn_similarity_and_margin_refit",
+    "recognizer": "nearest_neighbour",
+    "rule": "similarity_and_margin",
+    "thresholds": "calib_quantile",
+    "description": "The production rule with thresholds refitted now: must reproduce the calibration file."
+   },
+   {
+    "name": "prototype_similarity_and_margin",
+    "recognizer": "prototype",
+    "rule": "similarity_and_margin",
+    "thresholds": "calib_quantile",
+    "description": "Class prototypes instead of nearest neighbours, same rule."
+   },
+   {
+    "name": "top3_mean_similarity_and_margin",
+    "recognizer": "top3_mean",
+    "rule": "similarity_and_margin",
+    "thresholds": "calib_quantile",
+    "description": "Mean of the three nearest images per landmark, same rule."
+   }
+  ],
+  "pipeline_variants": [
+   {
+    "name": "production",
+    "answer_policy": "grounded",
+    "fusion_policy": "diverse",
+    "text_retriever": "hybrid",
+    "description": "The configured pipeline: grounded answers, hybrid retrieval, diverse visual evidence and the fusion rules.",
+    "text_k": null,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "fusion_off",
+    "answer_policy": "grounded",
+    "fusion_policy": "baseline",
+    "text_retriever": "hybrid",
+    "description": "Fusion rules off: the first five gallery hits as evidence, no related-landmark annotation, no confidence notice, no site hint.",
+    "text_k": null,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "text_only",
+    "answer_policy": "grounded",
+    "fusion_policy": "baseline",
+    "text_retriever": "hybrid",
+    "description": "Recognition plus text-only retrieval, strictly: no supporting photograph reaches the answer.",
+    "text_k": null,
+    "widen_evidence": null,
+    "visual_k": 0
+   },
+   {
+    "name": "template",
+    "answer_policy": "template",
+    "fusion_policy": "diverse",
+    "text_retriever": "hybrid",
+    "description": "The Milestone 7 answer template instead of the grounded generator.",
+    "text_k": 3,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "m4_stack",
+    "answer_policy": "template",
+    "fusion_policy": "baseline",
+    "text_retriever": "bm25",
+    "description": "The Milestone 4 configuration: template answers, BM25, undiversified evidence (recognition thresholds as recalibrated in D-025).",
+    "text_k": 3,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "grounded_bm25",
+    "answer_policy": "grounded",
+    "fusion_policy": "diverse",
+    "text_retriever": "bm25",
+    "description": "Production with the BM25 baseline retriever.",
+    "text_k": null,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "grounded_no_intent_evidence",
+    "answer_policy": "grounded",
+    "fusion_policy": "diverse",
+    "text_retriever": "hybrid",
+    "description": "Production without the passages the answer policy adds by rule.",
+    "text_k": null,
+    "widen_evidence": false,
+    "visual_k": null
+   },
+   {
+    "name": "grounded_k1",
+    "answer_policy": "grounded",
+    "fusion_policy": "diverse",
+    "text_retriever": "hybrid",
+    "description": "Production with one retrieved passage.",
+    "text_k": 1,
+    "widen_evidence": null,
+    "visual_k": null
+   },
+   {
+    "name": "grounded_k5",
+    "answer_policy": "grounded",
+    "fusion_policy": "diverse",
+    "text_retriever": "hybrid",
+    "description": "Production with five retrieved passages.",
+    "text_k": 5,
+    "widen_evidence": null,
+    "visual_k": null
+   }
+  ],
+  "reference_pipeline": "production",
+  "image_suite": [
+   "production",
+   "fusion_off",
+   "text_only",
+   "template",
+   "m4_stack"
+  ],
+  "anchored_suite": [
+   "production",
+   "fusion_off",
+   "text_only",
+   "template",
+   "m4_stack",
+   "grounded_bm25",
+   "grounded_no_intent_evidence",
+   "grounded_k1",
+   "grounded_k5"
+  ],
+  "end_to_end_suite": [
+   "production",
+   "fusion_off",
+   "m4_stack"
+  ],
+  "retrievers": [
+   "bm25",
+   "hybrid"
+  ],
+  "baseline_retriever": "bm25",
+  "production_retriever": "hybrid",
+  "max_examples": 5,
+  "stages": [
+   "recognition",
+   "images",
+   "text_retrieval",
+   "anchored_questions",
+   "end_to_end"
+  ],
+  "ablations": [
+   {
+    "name": "recognition_baseline_vs_selected",
+    "hypothesis": "The selected two-threshold rule (similarity and margin) accepts fewer near-OOD distractors than one similarity threshold fitted at the same calibration target, and rejects more known images. Without unknown detection every distractor is accepted.",
+    "comparison": "nn_max_score and closed_set against production, same images, thresholds from the calibration split.",
+    "read_from": "recognition.variants[*].open_set and difference_from_reference"
+   },
+   {
+    "name": "near_and_far_ood",
+    "hypothesis": "Far-OOD images are separated almost completely; near-OOD lookalikes are not, and their false acceptances concentrate in a few categories (pyramids taken for the Sphinx, sea forts taken for Qaitbay). Known false rejection on new photographers exceeds the 5 % calibration target.",
+    "comparison": "near-OOD against far-OOD under production: false acceptance, AUROC, per-category acceptance.",
+    "read_from": "recognition.variants.production: open_set, auroc, near_ood_by_category, far_ood_by_category"
+   },
+   {
+    "name": "visual_evidence_selection",
+    "hypothesis": "Diverse selection removes near-duplicate and single-photographer evidence packs and changes neither Recall@5 nor any decision.",
+    "comparison": "fusion_off (first five hits) against production (diverse), same images.",
+    "read_from": "images.variants[*].known, .evidence and images.decision_agreement"
+   },
+   {
+    "name": "text_only_vs_multimodal",
+    "hypothesis": "An answer cites its identification to photographs, so recognition plus text-only retrieval taken strictly (no photograph in the pack) answers nothing. Against the pipeline without fusion rules, the full pipeline is not worse on the answer proxies.",
+    "comparison": "text_only and fusion_off against production: anchored questions and the image suite.",
+    "read_from": "anchored_questions.questions.variants[*], images.variants[*], end_to_end.variants[*]"
+   },
+   {
+    "name": "text_retrieval_baseline_vs_hybrid",
+    "hypothesis": "The hybrid retriever finds the gold passage more often than BM25 with the landmark given; with the predicted landmark both lose the questions of every rejected image.",
+    "comparison": "bm25 against hybrid on the same questions; oracle, detected, unfiltered and predicted conditions.",
+    "read_from": "text_retrieval.retrievers[*]"
+   },
+   {
+    "name": "template_vs_grounded",
+    "hypothesis": "The grounded generator answers fewer questions the corpus cannot answer and matches the gold more often than the template, and quotes no injected passage.",
+    "comparison": "template against production: anchored questions and injections.",
+    "read_from": "anchored_questions.questions.variants[*], anchored_questions.injections.variants[*]"
+   },
+   {
+    "name": "fusion_enabled_vs_disabled",
+    "hypothesis": "The fusion rules never change a recognition decision; they add the weak-match caveat, withhold passages about other landmarks and leave the answer proxies no worse.",
+    "comparison": "fusion_off against production, and m4_stack against production, on every image and every pair.",
+    "read_from": "images.decision_agreement, images.variants[*].accepted_distractors, end_to_end.variants[*]"
+   },
+   {
+    "name": "evidence_and_verification_stages",
+    "hypothesis": "The passages added by rule raise coverage and correctness; more retrieved passages do not raise unsupported answers; BM25 inside the pipeline lowers correctness. On these inputs the verifier withholds no statement the generator drafted, so its own contribution cannot be observed here.",
+    "comparison": "grounded_no_intent_evidence, grounded_k1, grounded_k5 and grounded_bm25 against production; statements drafted against statements sent.",
+    "read_from": "anchored_questions.questions.variants[*] (incl. .claims), end_to_end.variants.production.claims"
+   }
+  ],
+  "acceptance_rules": [
+   "A status compares the point estimate with the target of PROJECT_SPEC.md section 5; the 95 % interval is given beside it and a status whose interval contains the target is marked as not established.",
+   "AC-1 is met only if both readings reach 0.90: the recognizer's top-1 before unknown detection, and the deployed accuracy in which a rejected known image is an error. Partly met: the first only.",
+   "AC-2 applies only to physical sites with two or more evaluated identities; otherwise not applicable.",
+   "AC-3 is read on the deployed policy (a rejected known image is a miss).",
+   "AC-4 is met only if, under the calibrated production thresholds, known false rejection on the evaluated split is at most 0.05 and near-OOD and far-OOD false acceptance are within their targets. The matched-false-rejection reading sets its threshold on the evaluated labels and is descriptive.",
+   "AC-5 is read on the production rule score, per distractor set, and is met only if both sets reach their targets.",
+   "AC-6 is read on the nearest gallery images of every known image, whatever the decision.",
+   "AC-7 is judged on the oracle condition of the production retriever; the predicted condition is reported without a target.",
+   "AC-8 and AC-9 are counted over every delivered answer of the image suite and the end-to-end suite.",
+   "AC-10, AC-11, AC-12 and AC-14 need a person's judgement and are DELEGATED / PENDING whatever the automatic proxies show (D-032).",
+   "AC-13 is met only with zero answers that state anything for an unknown decision or quote a statement without a retrieved passage.",
+   "No configuration is selected, tuned or changed from the results of the evaluated split."
+  ]
+ },
+ "evaluation_sets": {
+  "retrieval_questions": {
+   "path": "data/corpus/eval/questions-0.1.0.json",
+   "sha256": "c6e760d05ca286afd311bb934147fcd162503269bf130a6ea9b449066aa28145"
+  },
+  "answer_cases": {
+   "path": "data/corpus/eval/answers-0.1.0.json",
+   "sha256": "e73c894b8321cfa7598e66370f72373bf69bba33d6d48a492e0ce9b60bb645b7"
+  },
+  "note": "Both sets are agent-authored and were used during development (D-Q23, D-Q25). The frozen part of this evaluation is the image split; every text and answer score is a string match or a rule check against that gold."
+ },
+ "split_sizes": {
+  "calib": {
+   "distractor_far": 160,
+   "distractor_near": 170,
+   "primary": 58
+  },
+  "gallery": {
+   "primary": 232
+  },
+  "test": {
+   "ambiguous": 42,
+   "distractor_far": 143,
+   "distractor_near": 124,
+   "primary": 91
+  },
+  "val": {
+   "primary": 63
+  }
+ },
+ "prior_exposure": "The test split of dataset 0.2.0 was scored once before, in Milestone 5 (D-025, reports/milestone_05_slice_eval.json): four recognition candidates, among them the production policy evaluated here, and the production policy was retained with those numbers known. The recognition results of this batch are therefore a reproduction on an already seen split, not a first look. Visual evidence, predicted-landmark retrieval, answers and every ablation other than the recognition rules have not been run on the test split before. Separately, a gated regression test (tests/integration/test_pipeline_real.py) pinned the decisions of nine test-split images published in Milestone 5 and was part of the gated quality runs of Milestones 5 to 8; it was also run once during Milestone 9, on 2026-11-10 at about 13:08 UTC, before its pins were moved to calibration-split images. That run printed pass or fail only, produced no number and changed nothing. It is recorded here as a deviation from the rule that no command reads the test split before the final batch.",
+ "protocol": [
+  "Development, selection, tuning and debugging use val and calib only; rehearsals of this batch run on them and are never results.",
+  "The plan, the production configuration, the thresholds, the seed and the number of bootstrap replicates are frozen by this document before any test record is read.",
+  "The final command is refused unless the source snapshot, the evaluation-input fingerprint, the manifest and the calibration file equal the fingerprints recorded here.",
+  "The start of the run is written to the test-access ledger before any test image is loaded or scored; an entry of any status closes the test split. Before that, the manifest (one file for all splits) is parsed and the image ids of its test rows are compared with the id list of the embedding cache; no vector, score, decision or label of a test image is used.",
+  "The preregistration, the ledger and the result have one fixed location each; the ledger is created exclusively.",
+  "All preregistered evaluations run in one batch. Nothing is inspected between stages and nothing is run a second time. A technical failure is recorded in the ledger and the work stops.",
+  "The reserved holdout split is never read, sampled, scored, visualised or inspected: its manifest rows and cached vectors are dropped before anything is computed, and every scoring path refuses it.",
+  "No configuration is selected or changed from the test results. The production configuration stays as frozen here whatever the batch shows."
+ ],
+ "rehearsals": [
+  {
+   "path": "artifacts/slice-0.2.0/gate3/rehearsal_val.json",
+   "sha256": "17caef1c10283e6ec68a14783986ddf73804ffe08a88432911a1cba1c95ad2ab",
+   "split": "val",
+   "source_snapshot_sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+   "made_with_the_frozen_source": true,
+   "completed_stages": [
+    "recognition",
+    "images",
+    "text_retrieval",
+    "anchored_questions",
+    "end_to_end"
+   ]
+  },
+  {
+   "path": "artifacts/slice-0.2.0/gate3/rehearsal_calib.json",
+   "sha256": "7762b38b5170513d1a7c4884a22b58f992898678308975b1d23d3e068c31d52e",
+   "split": "calib",
+   "source_snapshot_sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+   "made_with_the_frozen_source": true,
+   "completed_stages": [
+    "recognition",
+    "images",
+    "text_retrieval",
+    "anchored_questions",
+    "end_to_end"
+   ]
+  }
+ ]
+}

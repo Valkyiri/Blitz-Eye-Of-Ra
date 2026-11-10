@@ -63,6 +63,12 @@ CONFLICTING_EVIDENCE = "conflicting_evidence"
 """Two returned passages disagree on a measurement or construction date (domain.claims)."""
 WIDER_SCOPE_EVIDENCE = "wider_scope_evidence"
 INTENT_EVIDENCE_ADDED = "intent_evidence_added"
+DEFAULT_VISUAL_K = 5
+CITATION_CHECK_FAILED = "Citation verification failed."
+"""Abstention reason of an answer the pipeline withdrew because its citations did not verify."""
+GENERATION_ERROR = "ANS-GENERATION-ERROR"
+"""Issue code of an answer that failed closed on an internal error while it was generated."""
+"""Supporting photographs returned with an identification."""
 """A returned passage comes from a site- or mention-scoped document and may concern a related monument."""
 
 
@@ -99,7 +105,7 @@ class SlicePipeline:
         recognizer: Recognizer | None = None,
         policy_metadata: Mapping[str, Any] | None = None,
         search_k: int = 20,
-        visual_k: int = 5,
+        visual_k: int = DEFAULT_VISUAL_K,
         text_k: int = 3,
         aliases: AliasTable | None = None,
         conflicts: Sequence[Conflict] = (),
@@ -233,7 +239,7 @@ class SlicePipeline:
         answer, report = self._answer_for(pack, question, asked)
         issues = list(verify_citations(answer, pack))
         if issues:
-            answer = GroundedAnswer((), (), abstained=True, abstain_reason="Citation verification failed.")
+            answer = GroundedAnswer((), (), abstained=True, abstain_reason=CITATION_CHECK_FAILED)
         if report is not None:
             issues.extend(report.issues)
         return PipelineResult(decision, hits, pack, answer, tuple(issues), report)
@@ -282,7 +288,7 @@ class SlicePipeline:
             )
             return enforce(draft, report), report
         except Exception as exc:  # fail closed on any generation or verification defect
-            failure = ValidationIssue("ANS-GENERATION-ERROR", f"{type(exc).__name__} while answering")
+            failure = ValidationIssue(GENERATION_ERROR, f"{type(exc).__name__} while answering")
             abstained = GroundedAnswer(
                 (), (), abstained=True, abstain_reason="The answer could not be produced safely."
             )

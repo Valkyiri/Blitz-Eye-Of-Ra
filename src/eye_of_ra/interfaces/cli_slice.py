@@ -43,7 +43,7 @@ from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.recognition import AbstentionPolicy
-from eye_of_ra.domain.records import RecordStage
+from eye_of_ra.domain.records import RecordStage, Split
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.interfaces.composition import (
     PipelineUnavailableError,
@@ -124,7 +124,13 @@ def register(commands: Any, settings: Settings) -> None:
         help="unknown-detection score rule (default: the Milestone 4 two-threshold rule)",
     )
     calibrate_cmd.add_argument("--frr-target", type=float, default=0.05, help="known false-rejection target")
-    evaluate = add("evaluate-slice", "baseline numbers on the test split", cmd_evaluate)
+    evaluate = add("evaluate-slice", "slice numbers on a development split", cmd_evaluate)
+    evaluate.add_argument(
+        "--split",
+        choices=(Split.VAL.value, Split.CALIB.value),
+        default=Split.VAL.value,
+        help="development split to score; the frozen test split is scored only by gate3-evaluate (D-033)",
+    )
     evaluate.add_argument("--out", type=Path, default=None, help="write the evaluation JSON here")
     ask = add("ask", "identify a landmark in an image and answer with citations", cmd_ask)
     ask.add_argument("image", type=Path, help="image file")
@@ -353,7 +359,9 @@ def cmd_evaluate(args: argparse.Namespace, settings: Settings) -> int:
     records = read_manifest_records(paths.manifest)
     if loaded.recognizer_name is None:
         assert isinstance(loaded.policy, AbstentionPolicy)  # noqa: S101 - legacy format guarantees this
-        report = evaluate_slice(records, make_store(settings), encoder, index, loaded.policy, registry)
+        report = evaluate_slice(
+            records, make_store(settings), encoder, index, loaded.policy, registry, Split(args.split)
+        )
     else:
         assert isinstance(loaded.policy, RecognitionPolicy)  # noqa: S101 - format version 2 guarantees this
         report = evaluate_policy(
@@ -365,9 +373,10 @@ def cmd_evaluate(args: argparse.Namespace, settings: Settings) -> int:
             loaded.policy,
             registry,
             spec.landmark_ids,
+            Split(args.split),
             calibration=loaded.metadata,
         )
-    out = args.out or (paths.artifacts_dir / "slice_eval.json")
+    out = args.out or (paths.artifacts_dir / f"slice_eval_{args.split}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps(report, indent=1))

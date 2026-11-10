@@ -30,6 +30,7 @@ from eye_of_ra.domain.ports import Recognizer
 from eye_of_ra.domain.recognition import Identified
 from eye_of_ra.domain.records import LabelStatus, RecordStage, Split
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule, ranked_scores, unknown_score
+from eye_of_ra.domain.split_access import FrozenSplitGrant, require_access
 
 DEFAULT_FRR_TARGET = 0.05
 DEFAULT_RULES: tuple[ScoreRule, ...] = (
@@ -93,16 +94,19 @@ def fit_and_score(
     embeddings: EmbeddingSet,
     recognizer: Recognizer,
     splits: Collection[Split] = SELECTION_SPLITS,
+    *,
+    access: FrozenSplitGrant | None = None,
 ) -> tuple[list[ScoredImage], dict[str, float]]:
     """Fit on the gallery split (certain primary labels) and score the images of ``splits`` only. The default
-    scores val and calib (selection); the frozen test split is scored only when a caller names it explicitly
-    (final evaluation). Holdout, unassigned and gallery images are never scored and asking for them is an
-    error. Returns the scored images and timing in seconds."""
+    scores val and calib (selection); the frozen test split is scored only for a caller that holds a grant
+    of the test-access protocol (``domain.split_access``, D-033). Holdout, unassigned and gallery images are
+    never scored and asking for them is an error. Returns the scored images and timing in seconds."""
     requested = set(splits)
     forbidden = requested - SCORABLE_SPLITS
     if forbidden:
         names = ", ".join(sorted(split.value for split in forbidden))
         raise ValueError(f"split(s) {names} are never scored (holdout is reserved; gallery is the index)")
+    require_access(requested, access)
     vectors = embeddings.as_mapping()
     gallery = [
         record
@@ -236,7 +240,7 @@ def abstention_metrics(
         accepted = [s for s in items if _accepted(policy, s)]
         by_category: dict[str, dict[str, Any]] = {}
         for category in sorted({str(s.distractor_category) for s in items}):
-            members = [s for s in items if s.distractor_category == category]
+            members = [s for s in items if str(s.distractor_category) == category]
             members_accepted = [s for s in members if _accepted(policy, s)]
             by_category[category] = {
                 "n": len(members),
@@ -347,10 +351,12 @@ def run_benchmark(
     frr_target: float = DEFAULT_FRR_TARGET,
     final: bool = False,
     final_candidates: Sequence[Candidate] = (),
+    access: FrozenSplitGrant | None = None,
 ) -> dict[str, Any]:
     """Selection phase: val recognition and calib abstention metrics for every candidate; test and holdout
     images are not scored at all. Final phase: the given candidates on the frozen test split with calib
-    thresholds and bootstrap intervals (the only path that scores test images). Holdout is never scored."""
+    thresholds and bootstrap intervals; it scores test images and therefore needs ``access``, a grant of the
+    test-access protocol (D-033). Holdout is never scored."""
     splits = (*SELECTION_SPLITS, Split.TEST) if final else SELECTION_SPLITS
     results: dict[str, Any] = {
         "frr_target": frr_target,
@@ -370,7 +376,7 @@ def run_benchmark(
         }
         for name in recognizer_names:
             recognizer = recognizer_factory(name)
-            scored, timing = fit_and_score(selected, embedding_set, recognizer, splits)
+            scored, timing = fit_and_score(selected, embedding_set, recognizer, splits, access=access)
             scored_cache[(model_id, name)] = (scored, timing, recognizer.score_floor)
     wanted = {(c.encoder, c.recognizer, c.rule) for c in final_candidates} if final else None
     for (model_id, name), (scored, timing, floor) in scored_cache.items():

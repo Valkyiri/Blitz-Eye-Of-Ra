@@ -38,6 +38,11 @@ jobs:
       - name: Architecture boundaries
         run: uv run lint-imports
 
+      # The figures of the Milestone 9 report are generated from the committed result and are not stored
+      # in git (D-008, D-Q32). Two artifact tests compare them with the result, so they are written first.
+      - name: Regenerate report figures
+        run: uv run eye-of-ra gate3-report --update
+
       - name: Tests with coverage
         run: uv run pytest --cov --cov-report=term-missing
 

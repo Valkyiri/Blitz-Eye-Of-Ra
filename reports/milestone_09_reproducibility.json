@@ -1,0 +1,147 @@
+{
+ "kind": "gate3_reproducibility_manifest",
+ "generated_at": "2026-11-10T15:30:54Z",
+ "run": {
+  "run_id": "gate3-final-20261110T142421Z",
+  "kind": "gate3_final",
+  "split": "test",
+  "command": "uv run eye-of-ra gate3-evaluate --final",
+  "started_at": "2026-11-10T14:24:23Z",
+  "finished_at": "2026-11-10T14:41:14Z",
+  "evaluation_seconds": 1011.1
+ },
+ "dataset": {
+  "slice_id": "slice-0.2.0",
+  "dataset_version": "0.2.0",
+  "split_version": "splits-slice-0.2.0-seed20261109"
+ },
+ "preregistration": {
+  "path": "reports/milestone_09_preregistration.json",
+  "sha256": "7c1e15aae33c84360de6cd409b578f5947e9276cb4228857135414770a262d25"
+ },
+ "frozen": {
+  "source_snapshot_sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+  "evaluation_inputs_sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+  "manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+  "calibration_sha256": "ada1a376815cc7ad0f559ee98d9908d4f06e2b9075490af41bf255eddf800926"
+ },
+ "provenance": {
+  "base_commit": "dc54169292623de7797e6ca7c5df0b2a0dd14624",
+  "source_matches_base_commit": false,
+  "note": "The working tree held uncommitted source changes on top of the base commit. The base commit does NOT contain the code that ran; the source snapshot identifies it.",
+  "source_snapshot": {
+   "sha256": "fbc62a32608034eeb53842461350240e0c05f3e152dec515166f359ffc6ba4a0",
+   "files": 158,
+   "paths": [
+    "src",
+    "tests",
+    "pyproject.toml",
+    "uv.lock"
+   ],
+   "listing": "git ls-files --cached --others --exclude-standard (tracked and untracked, not ignored)",
+   "method": "SHA-256 over the lines '<sha256 of file bytes>  <posix path>\\n' of every listed file, sorted by path"
+  },
+  "evaluation_inputs": {
+   "kind": "Evaluation inputs: the data an evaluation reads. This is NOT the source-code fingerprint, which is recorded separately as the source snapshot.",
+   "sha256": "0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833",
+   "files": 20,
+   "complete": true,
+   "checks_ok": true,
+   "repository_inputs": {
+    "sha256": "4e569b402aa2d158863a7f4c934aa870a168eb306e0d38239aa4fd3431c73ae7",
+    "files": 13,
+    "groups": {
+     "registry": "0c9482acc5c10912958b792036b804832df704a34c8221f3eca1b3aeab534054",
+     "slice_specifications": "be9b85fcc630dc5f8898f6ab2835227777a00b05762a1c676cc44d8ad0fd434f",
+     "manifests": "b00b602d0f0c8e00c4da858508f1ba25453d7411e3c90c1c6d1e9e836602e792",
+     "text_corpus": "2c5b544544a8b31ce7161507b5bdbe3917a4f3b8a05e9bfbd849f126d71624f5",
+     "source_catalogue": "662b5df04571865dadd3d61caf931cb29b1f107cd4bdbbf9f006a49a23f41ddd",
+     "evaluation_sets": "3ad00087fdcd3b095753d50e1bca89463dd8fcd705ff17f078dd1deb6e0eb846"
+    }
+   },
+   "build_artifacts": {
+    "sha256": "431ba4f32dc8354367c1125d79e3526ea08c61959a55536cc173f6e2e3894251",
+    "files": 7,
+    "groups": {
+     "gallery": "f730fd736622c4cb93814b5d12fc18def481438e9cc718bd13e8cf3aba4ceb19",
+     "calibration": "381cf322ee3a1b390d050374b465799114d1af187b2a715f7437cb353fd2ecdb",
+     "embedding_cache": "171cea909cf9e160adda64712df25d1b6574645902ab001cb98026dc155a8d60"
+    }
+   },
+   "models": [
+    {
+     "component": "image encoder",
+     "model_id": "timm:vit_small_patch14_dinov2.lvd142m@224",
+     "weights": {
+      "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+      "filename": "model.safetensors",
+      "sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+     },
+     "hashed_here": false,
+     "identified_by": "The model identifier and the weights checksum that the gallery build and the embedding cache recorded when they were made (gallery_build.json, <encoder>.asset.json)."
+    },
+    {
+     "component": "text retriever",
+     "model_id": "hybrid",
+     "weights": null,
+     "hashed_here": false,
+     "identified_by": "A lexical retriever built in memory from the text corpus; no model file."
+    }
+   ]
+  }
+ },
+ "environment": {
+  "python": "3.13.9",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "packages": {
+   "numpy": "2.5.4",
+   "torch": "2.15.0",
+   "timm": "1.0.31",
+   "pillow": "13.0.0",
+   "pydantic": "2.14.3"
+  },
+  "eye_of_ra": "0.4.0.dev0"
+ },
+ "resampling": {
+  "seed": 20261109,
+  "replicates": 1000,
+  "confidence": 0.95,
+  "methods": {
+   "image metrics": "percentile bootstrap over photographer groups (source_group_id), the unit of split assignment: domain.metrics.group_bootstrap_interval",
+   "image-question metrics": "percentile bootstrap resampling photographer groups and questions together: domain.metrics.crossed_bootstrap_ratio",
+   "question metrics": "percentile bootstrap of the mean over questions, 1000 replicates, seed 20261109: domain.retrieval_metrics.bootstrap_mean_ci"
+  }
+ },
+ "commands": {
+  "rehearsals (development data, repeatable)": [
+   "uv run eye-of-ra gate3-evaluate --split val",
+   "uv run eye-of-ra gate3-evaluate --split calib"
+  ],
+  "preregistration": "uv run eye-of-ra gate3-preregister --rehearsal <val.json> --rehearsal <calib.json>",
+  "final run (once; the ledger refuses a second)": "uv run eye-of-ra gate3-evaluate --final",
+  "report": [
+   "uv run eye-of-ra gate3-report --update",
+   "uv run eye-of-ra gate3-report --check",
+   "uv run eye-of-ra gate3-report --check-manifest reports/milestone_09_reproducibility.json"
+  ],
+  "provenance": [
+   "uv run eye-of-ra source-snapshot",
+   "uv run eye-of-ra evaluation-inputs"
+  ]
+ },
+ "reproduction": "Every table and figure of the report is regenerated from the result file by gate3-report. The rehearsals repeat on development data. The final run cannot be repeated under this protocol: a reproduction on the test split (AC-16, Milestone 12) needs an explicit owner go-ahead and its own ledger entry (reports/milestone_09_test_access_protocol.md, section 5). Image binaries, model weights and build artifacts are machine-local (D-008); they are identified by the evaluation-input fingerprint and the recorded weights checksum, not stored in git.",
+ "files": {
+  "reports/milestone_09_preregistration.json": "7c1e15aae33c84360de6cd409b578f5947e9276cb4228857135414770a262d25",
+  "reports/milestone_09_test_access_ledger.json": "e3f870bd0126bbbb5050cdc85454b362b14deac66ae5a711ec964a7d88a92c86",
+  "reports/milestone_09_gate3_eval.json": "e5d25488958e5ec5f54a5f7415dea3bf651bf28e8988f48798226d6229d7e2ae",
+  "reports/milestone_09_test_access_protocol.md": "7b0fb10f1b5c57a1245861a971dd82402aa8e07e8a1ddecf52ad41c9b203e49d",
+  "reports/milestone_09_research_validation.md": "444f34d48750b5e5ac795c7a22ea0fce790146ac70367eda8347169c1edd7d89",
+  "reports/milestone_09_plots/near_ood_categories.svg": "73d3d7fd340bf65c75b0fc36d74e318a966745106db1ee9927ffaa32df1421c7",
+  "reports/milestone_09_plots/operating_points.svg": "71f46548e5c2e958fe517fe075388cc4c011f7ad360729300ac1f641df6b9a95",
+  "reports/milestone_09_plots/reliability.svg": "a3564d6df191721c2eff510615e6df8dd8ac0c74ef80c79f550f5512f530aac5",
+  "reports/milestone_09_plots/risk_coverage.svg": "0445e7022368f3a5d63d0901537d179f71b2fad94f3ac675592ad76526f8a4a7",
+  "reports/milestone_09_plots/similarity_margin.svg": "2e54e8f97aa7ba516e8ea3a97f68b3f17cb3bd6526a558463e9ed69b5e95d9f3"
+ }
+}

@@ -1,11 +1,13 @@
 """Production-path regression pins on the real slice-0.2.0 artifacts (gallery, calibration, images).
 
 Runs only with ``EYE_OF_RA_RUN_MODEL_TESTS=1`` and the git-ignored 0.2.0 artifacts present. The unit suite
-covers the pipeline with fakes; this pins what the deployed composition does on real frozen-test images under
-the stored calibration: the policy metadata the API reports, one confidently accepted image per identity,
-near-OOD images from categories the Milestone 5 report lists as fully rejected, a far-OOD image and an
-ambiguous Giza image (site-or-abstain). Every image is a frozen 0.2.0 test-split image, so this test never
-touches the holdout split. A change here means the recognizer, thresholds, gallery or dataset changed.
+covers the pipeline with fakes; this pins what the deployed composition does on real images under the stored
+calibration: the policy metadata the API reports, one confidently accepted image per identity, clearly
+rejected near-OOD images of four lookalike categories and a far-OOD image. Every image is a
+**calibration-split** image. Until Milestone 9 these pins were nine test-split images; since the test-access
+protocol (D-033) the frozen test split is read by the Gate 3 batch only, and the holdout by nothing, so the
+pins moved to development data and the ambiguous-view pin was dropped (ambiguous images exist only in the
+test and holdout splits, D-Q24). A change here means the recognizer, thresholds, gallery or dataset changed.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import os
 
 import pytest
 
-from eye_of_ra.adapters.manifest_io import MANIFEST_SHA256_FILE
+from eye_of_ra.adapters.manifest_io import MANIFEST_SHA256_FILE, read_manifest_records
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.recognition import Identified, Unknown
 from tests.conftest import REPO_ROOT
@@ -36,18 +38,19 @@ pytestmark = [
 ]
 
 ACCEPTED_KNOWN = {
-    "img_b5d42bdc2b420e3b": "lm_great_sphinx",
-    "img_6e8338bf30022beb": "lm_hatshepsut_temple",
-    "img_fcbd165cdff37ce9": "lm_abu_simbel_great_temple",
-    "img_bb1874a0f4aff964": "lm_qaitbay_citadel",
+    "img_a6513b56e4ad8f18": "lm_great_sphinx",
+    "img_0fcb51336ca985ad": "lm_hatshepsut_temple",
+    "img_5673544b6592b003": "lm_abu_simbel_great_temple",
+    "img_988da27bab18868d": "lm_qaitbay_citadel",
 }
 REJECTED_UNKNOWN = {
-    "img_c0b5f644748d5e71": "near-OOD: Mortuary Temple of Mentuhotep II (next to Hatshepsut's temple)",
-    "img_e6472d3a3a21c8bb": "near-OOD: Temple of Dendur (Nubian temple)",
-    "img_c1b4a4282b245109": "near-OOD: Bourtzi sea castle (confusable with Qaitbay)",
-    "img_641a276ad639c3e6": "far-OOD: forest",
+    "img_d2b47241aeb95ba5": "near-OOD: Meidum Pyramid",
+    "img_11007cd4bf3ca3f4": "near-OOD: Temple of Seti I in Abydos",
+    "img_3ac7be9c185208fa": "near-OOD: Red Pyramid",
+    "img_326bcf0b698037cb": "near-OOD: Temple of Kalabsha (Nubian temple)",
+    "img_14b3b2f3a5500335": "far-OOD: forest",
 }
-AMBIGUOUS_GIZA = "img_a847ffa25ff984d6"
+PINNED_SPLIT = "calib"
 
 
 @pytest.fixture(scope="module")
@@ -69,9 +72,19 @@ def test_deployed_policy_metadata_names_recognizer_rule_and_dataset(settings: Se
     assert metadata["dataset_manifest_sha256"] == recorded
 
 
-def test_frozen_test_images_keep_their_decisions_under_the_stored_calibration(settings: Settings) -> None:
+def test_pinned_development_images_keep_their_decisions_under_the_stored_calibration(
+    settings: Settings,
+) -> None:
     from eye_of_ra.interfaces.composition import build_pipeline, make_store  # noqa: PLC0415
 
+    pinned = {**ACCEPTED_KNOWN, **REJECTED_UNKNOWN}
+    splits = {
+        str(record.get("image_id")): record.get("split")
+        for record in read_manifest_records(MANIFEST_DIR_020 / "manifest.jsonl")
+        if record.get("image_id") in pinned
+    }
+    # Checked before any image is loaded: never a test image, never a holdout image.
+    assert set(splits.values()) == {PINNED_SPLIT} and len(splits) == len(pinned)
     pipeline = build_pipeline(settings)
     store = make_store(settings)
     for image_id, landmark_id in ACCEPTED_KNOWN.items():
@@ -82,8 +95,3 @@ def test_frozen_test_images_keep_their_decisions_under_the_stored_calibration(se
     for image_id, description in REJECTED_UNKNOWN.items():
         decision, _hits = pipeline.identify(store.load(image_id))
         assert isinstance(decision, Unknown), (image_id, description, decision)
-    decision, _hits = pipeline.identify(store.load(AMBIGUOUS_GIZA))
-    if isinstance(decision, Identified):  # site-or-abstain rule (D-015)
-        assert decision.hypotheses[0].site_id == "site_giza_necropolis"
-    else:
-        assert isinstance(decision, Unknown)

@@ -171,7 +171,14 @@ def cmd_benchmark(args: argparse.Namespace, settings: Settings) -> int:
     rules = tuple(ScoreRule(rule) for rule in args.rules.split(",")) if args.rules else DEFAULT_RULES
     final = args.phase == "final"
     candidates = _parse_candidates(args.final_candidates) if final else []
-    if final and not candidates:
+    if final:
+        print(
+            "error: the final phase scored the frozen test split (Milestone 5). Since Milestone 9 the test "
+            "split is scored only by the preregistered Gate 3 batch, once (gate3-evaluate, D-033).",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    if final and not candidates:  # pragma: no cover - kept for the record of the Milestone 5 path
         print("error: --final-candidates is required for the final phase", file=sys.stderr)
         return EXIT_USAGE
     sites = {landmark.id: landmark.site_id for landmark in registry.landmarks}

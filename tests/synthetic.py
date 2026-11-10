@@ -13,6 +13,7 @@ from typing import Any
 
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.records import ManifestLine, Source, candidate_id_for, image_id_for
+from eye_of_ra.domain.split_access import PURPOSE_GATE3, FrozenSplitGrant
 
 DATASET_VERSION = "0.1.0"
 SPLIT_VERSION = "splits-test-seed1"
@@ -25,6 +26,11 @@ LICENSE_URLS = {
     "CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
 }
 _TABLE = LicenseTable()
+
+
+def synthetic_grant(run_id: str = "synthetic-run") -> FrozenSplitGrant:
+    """A grant for the test split of SYNTHETIC records only. Real grants come from the ledger adapter."""
+    return FrozenSplitGrant(run_id, PURPOSE_GATE3, synthetic_sha256("preregistration"))
 
 
 def synthetic_sha256(seed: str) -> str:
