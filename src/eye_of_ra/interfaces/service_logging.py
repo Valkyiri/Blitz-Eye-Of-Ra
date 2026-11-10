@@ -22,7 +22,7 @@ import time
 import warnings
 from collections.abc import Callable
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Final, TextIO
 
 from eye_of_ra.config.settings import REPOSITORY_ROOT
@@ -122,7 +122,8 @@ def display_path(filename: str) -> str:
     """A source file as it may appear in a log line: within the repository or the interpreter, else its
     name."""
     shown = redact_paths(filename)
-    return Path(filename).name if shown in _PLACEHOLDERS else shown
+    # PureWindowsPath splits at both separators, so a Windows path seen on POSIX keeps only its name too.
+    return PureWindowsPath(filename).name if shown in _PLACEHOLDERS else shown
 
 
 class JsonLogFormatter(logging.Formatter):

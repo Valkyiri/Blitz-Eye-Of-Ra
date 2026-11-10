@@ -254,7 +254,7 @@ Commands run on the final tree (the tree of the source snapshot in §12), with t
 | `python -m ruff format --check .` | `204 files already formatted` |
 | `python -m mypy` | `Success: no issues found in 178 source files` |
 | `lint-imports` | 4 contracts kept, 0 broken (layers; domain standard-library only; application without adapters, interfaces, config; adapters on domain only) |
-| `python -m pytest --cov=eye_of_ra --cov-report=term` | `849 passed, 9 skipped in 272.38s`; total coverage **89.83 %** (required 80 %); includes the 15 page-script tests under Node.js and the memory and logging tests in fresh processes |
+| `python -m pytest --cov=eye_of_ra --cov-report=term` | `849 passed, 9 skipped in 295.24s`; total coverage **89.83 %** (required 80 %); includes the 15 page-script tests under Node.js and the memory and logging tests in fresh processes |
 | `EYE_OF_RA_RUN_MODEL_TESTS=1 python -m pytest tests/integration/test_demo_real.py tests/integration/test_pipeline_real.py tests/integration/test_encoder_real.py tests/integration/test_gate3_cli.py` | `27 passed in 322.24s` (the 9 gated tests, among them the 5 of the real-service demonstration, and the 18 ungated ones of the Gate 3 file; development data only) |
 | `python -m pip_audit` | `No known vulnerabilities found` (the project itself is skipped: not on PyPI) |
 | `eye-of-ra validate-registry` | `RESULT: OK` |
@@ -265,7 +265,7 @@ Commands run on the final tree (the tree of the source snapshot in §12), with t
 | `eye-of-ra answer-audit-package --check` | `CURRENT: … matches the current answers (6f3f3976bda8); audit DELEGATED / PENDING` (regenerated at the closeout, §11; the corrections of §14b do not touch the answer layer) |
 | `eye-of-ra evaluation-inputs --check reports/milestone_09_evaluation_inputs.json` | `SAME: inputs 0c9a774c…` |
 | `eye-of-ra openapi --check` | `CURRENT: contracts/openapi-v1.json matches the application (8 paths)` (regenerated: the description of the uploads changed, no route, model or error code) |
-| `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` | `SAME: source f743c2ab…` |
+| `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` | `SAME: source e9927f47…` |
 | `uv lock --check` | `Resolved 108 packages` (the lock file is unchanged) |
 | `node --check` on `app.js` and `tests/js/page_harness.js` | no output (syntax valid) |
 
@@ -296,7 +296,7 @@ In place after this milestone:
 
 ## 12. Provenance
 
-- `base_commit`: `5a9df918383c76b141f63413c8df3c1a72ff80e7` (Milestone 10 as first committed; this report was first written on `56456dc`). The code that produced this report is not that commit: it is the working tree identified by `reports/milestone_10_source_snapshot.json` (`eye-of-ra source-snapshot`): fingerprint ``f743c2ab60c300393bdd3e726501fe1c37396ffc3187d429d29b5c498ba670a9`` over 185 files (`src/`, `tests/`, `pyproject.toml`, `uv.lock`). Run `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` on the commit that finally holds the work.
+- `base_commit`: `56b8654de9f2e29b3e871ee17b55f8d9ea4b1d04` (the closeout corrections, whose CI failed on one Linux-only test, §14b; Milestone 10 was first committed as `5a9df91`, and this report first written on `56456dc`). The code that produced this report is not that commit: it is the working tree identified by `reports/milestone_10_source_snapshot.json` (`eye-of-ra source-snapshot`): fingerprint ``e9927f470f82e4f1fbd98cf1534359bff2299a4035d2cf90cae74127a03811b6`` over 185 files (`src/`, `tests/`, `pyproject.toml`, `uv.lock`). Run `eye-of-ra source-snapshot --check reports/milestone_10_source_snapshot.json` on the commit that finally holds the work.
 - Data, as a separate record: the evaluation inputs of Milestone 9 (`0c9a774c98625121e48834cef3731c7749640125640c1bc14a21f3619a23f833`), unchanged. Model weights are identified there by their recorded checksum.
 - `contracts/`, the documents, the CI workflow and this report are outside the source snapshot; the contract is tied to the code by the drift test.
 
@@ -456,6 +456,8 @@ So every number the evaluations reported still describes the service for images 
 | 4 | Redaction let through names with commas, parentheses or apostrophes, `..` out of the repository, drive-less, drive-relative and glued drive paths, `dir:/home/…` | Fixed: a path runs to the end of its line, known folders match only whole, `..` tails are `<path>`; tests in the unit suite and the log probe. A single-segment POSIX path (`/carol`) and a space inside a path under the repository stay as they are |
 | 5 | An orientation stored as 6.0 or 6/1 was not applied, where `exif_transpose` applies it | Fixed: looked up as Pillow does; 172 unusual orientation values, 0 differences; test |
 | 6 | A `.env` file that is not UTF-8 gave a traceback | Fixed: a sentence, exit 2; test |
+
+**CI of the correction commit.** `56b8654` failed GitHub Actions run #11 on Linux in one test (848 passed): `display_path` returned a Windows path whole on POSIX, where `Path` does not split at backslashes: a real defect of the kind these corrections address, since a log line on Linux would have carried a foreign path. The name is now taken with `PureWindowsPath`, which splits at both separators, a POSIX case was added to the test, and the full suite passed again on Windows (849 passed, 9 skipped). The fix is in the commit that follows `56b8654`; that commit's CI result is recorded outside this report.
 
 Also recorded, pre-existing and unchanged: 16-bit greyscale PNGs decode white (Pillow clips mode `I;16`), in collection as well as uploads (Milestone 11 or later, with an owner decision, since it changes pixels). The recheck's run listed an interlaced RGBA PNG as undecodable; the committed decoder and the final one both decode it in a fresh process, so that outcome came from the memory pressure of its run (about 1 GB free), not from the code.
 

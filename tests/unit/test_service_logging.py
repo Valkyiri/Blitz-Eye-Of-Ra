@@ -100,7 +100,9 @@ def test_source_locations_are_shown_within_the_repository_or_the_interpreter() -
             == "<site-packages>/fastapi/routing.py"
         )
     assert display_path(json.__file__).startswith("<python>")
+    # only the name, on every platform (CI on Linux once showed the whole Windows path)
     assert display_path(r"Q:\elsewhere\thing.py") == "thing.py"
+    assert display_path("/srv/elsewhere/thing.py") == "thing.py"
 
 
 def test_a_record_becomes_one_json_object_with_the_allowed_fields_only() -> None:
