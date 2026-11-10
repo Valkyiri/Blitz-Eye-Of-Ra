@@ -52,7 +52,8 @@ eye_of_ra/
   interfaces/
     api/           HTTP app, schemas, auth, rate limiting, composition root
     cli/           indexing, evaluation, manifest validation
-    demo/          single-page demonstration UI calling the v1 API (M10, demo only)
+    demo/          single-page demonstration UI calling the v1 API (M10, demo only; built as
+                   interfaces/static/ and interfaces/web_ui.py, see §7)
   evaluation/
     metrics/       classification, OOD, retrieval, attribution
     runners/       benchmark orchestration, report writer
@@ -202,16 +203,35 @@ a preregistration whose fingerprints equal the code and data on disk. The comman
 - **Configuration**: typed runtime settings plus versioned experiment configs; one composition root; environment overrides; no configuration read inside `domain` or `application`.
 - **Internationalization** (NFR-12, D-010): `lang` on every text object; NFC normalization; registry holds Arabic names and aliases; generator receives a target-language parameter.
 
-## 7. API contract (v1, provisional)
+## 7. API contract (v1) and demonstration page
+
+Built in Milestone 10 (D-036). The contract is the OpenAPI document the application generates (`contracts/openapi-v1.json`, contract version 1.0.0); `eye-of-ra openapi` writes it, `--check` and a test compare it with the application, and it is never edited by hand. Response schemas are typed models in `interfaces/api.py`, mapped from domain types; requests and responses that the application actually produces are validated against the committed schemas in the tests.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/v1/identify` | Image → hypotheses, decision, visual evidence, versions, timings |
-| POST | `/v1/ask` | Image + optional question → grounded answer, citations, evidence pack, decision |
-| GET | `/v1/landmarks`, `/v1/landmarks/{id}` | Registry |
-| GET | `/v1/health`, `/v1/version` | Liveness; model and index versions |
+| POST | `/v1/identify` | Image → decision (`identified` or `unknown` with a reason), hypotheses, visual evidence, versions, timings |
+| POST | `/v1/ask` | Image + optional question → the same decision, text evidence and a grounded answer (sentences, citations, typed claims with six rule checks each, notices) |
+| GET | `/v1/landmarks`, `/v1/landmarks/{id}` | The catalogue: identities with reference photographs in the gallery of the running service, described from the registry (`domain/catalogue.py`), with the quotable documents of the corpus. Not the registry |
+| GET | `/v1/evidence/images/{image_id}` | Reduced copy of a gallery photograph whose license and attribution passed validation; nothing else in the image store can be served |
+| GET | `/v1/health`, `/v1/version`, `/v1/limits` | Liveness; model, index, dataset, policy and contract versions; upload and question limits |
+| GET | `/v1/openapi.json` | The contract |
+| GET | `/`, `/static/{name}` | The demonstration page and its two assets (not part of the contract) |
 
-Schemas are defined once as typed models mapped from domain types; the OpenAPI document is generated and contract-tested in Milestone 10. A single-page demonstration UI that calls these endpoints ships in Milestone 10 for demos only. Indexing and evaluation are CLI-only.
+**Errors.** One shape for every error (`interfaces/api_errors.py`): `code` (the contract: `invalid_image`, `image_too_large`, `image_too_many_pixels`, `unsupported_image_type`, `invalid_question`, `invalid_request`, `malformed_request`, `request_too_large`, `landmark_not_found`, `evidence_image_not_found`, `not_found`, `method_not_allowed`, `pipeline_unavailable`, `internal_error`), `detail` (one of the fixed sentences of the package: never a path, a trace, the wording of an exception or of the framework, or client input), `request_id` (also the `X-Request-ID` header) and `errors` (field problems of a 422). Status codes: 400, 404, 405, 413, 415, 422, 500, 503.
+
+**Request path.** Three plain ASGI middlewares wrap the application. From the outside in: one gives the request its id and completes the response headers (content security policy, `nosniff`, no framing, no referrer, `no-store` unless a response sets its own caching); one is the last resort for an exception nothing handled: the client gets the fixed 500 with the same headers, the log gets the type, the request id and the innermost code locations, and the exception goes no further, even when sending the 500 fails, so the web server never logs its message; one refuses a body larger than the image limit plus 64 KiB, at once from `Content-Length` or as soon as the bytes received exceed it. A request with a second `image` or `question` part is refused, and no trailing-slash redirect is issued (its target would come from the `Host` header). The multipart parser keeps an upload in memory up to that limit, so no photograph is written to a temporary file. The image bytes go to `PillowDecoder`, which reads type and size from the header before anything is decoded, runs only the decoders of the accepted types, turns any failure of a decoder into a refusal, and names the kind of every refusal (too many bytes, too many pixels, unsupported type, undecodable); the file name and the declared content type are not consulted. Library warnings and multipart-parser messages that quote values from an upload are not printed, and `serve` writes no access log and handles no WebSocket. Decoding and the pipeline run in the worker thread pool, so the event loop keeps serving the page and thumbnails during inference.
+
+**Page flow.** `interfaces/static/` holds one HTML document, one stylesheet and one script, served by `interfaces/web_ui.py` from a fixed list of names. No framework, no build step, no external resource.
+
+| Step | Browser | Service |
+|---|---|---|
+| Open | `GET /`, `/static/app.css`, `/static/app.js`; then `GET /v1/limits`, `/v1/version`, `/v1/landmarks` | Limits from settings; versions and catalogue from the loaded pipeline (503 `pipeline_unavailable` when there is none, which the page states) |
+| Choose | The file is checked on the device (type, size) and previewed from a local object URL | Nothing is sent |
+| Identify | `POST /v1/identify` (multipart; the file name is not sent) | decode → encode → recognise → decision → visual evidence with provenance |
+| Ask | `POST /v1/ask` with the same photograph and the question | the same, then text retrieval for the identified landmark, fusion, generation from quoted statements, claim verification, citation check |
+| Show | Name or **Unknown**, score against the threshold, weak-match and coverage notes; sentences with citation labels, rule checks per statement, notices; evidence cards with attribution, license and source link; `GET /v1/evidence/images/{id}` for reduced copies | Thumbnails only for validated gallery photographs |
+
+The page writes service text into the document as text only, makes links from http(s) addresses only and takes thumbnails from the evidence path of the same origin only; the content security policy allows no inline script or style and no other origin. The research notice and the statuses of D-035 are part of the page. `serve` loads the pipeline before it listens. Authentication, rate limiting, origin and host policy, structured logs and metrics belong to Milestone 11. Indexing and evaluation stay CLI-only.
 
 ## 8. Provisional technology stack
 

@@ -7,7 +7,7 @@ Rules, in words:
 2. Evidence of either stream is restricted to the identified landmark. A text passage that names another
    registry landmark is annotated (``related_landmark_ids``) and is not quoted unless the question itself
    asked about that landmark.
-3. Uncertainty is explicit: a low calibrated confidence, a single-photographer evidence set, fewer than two
+3. Uncertainty is explicit: a low rescaled match score, a single-photographer evidence set, fewer than two
    supporting photographs, weak textual support and conflicting numbers each raise a flag.
 4. An ``Unknown`` decision whose competing hypotheses all share one physical site yields a *site hint*
    (the site and the candidate monuments) and nothing else: no evidence item is attached to a monument the

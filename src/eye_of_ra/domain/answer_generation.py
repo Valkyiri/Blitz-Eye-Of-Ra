@@ -43,6 +43,7 @@ from eye_of_ra.domain.answers import (
     Citation,
     ClaimKind,
     GroundedAnswer,
+    match_score_sentence,
     unknown_answer,
 )
 from eye_of_ra.domain.corpus import CorpusChunk, SourceScope
@@ -441,11 +442,7 @@ def _identification(
         if groups
         else "unrecorded photographers"
     )
-    second = (
-        f"The calibrated recognition confidence is {decision.confidence:.2f} (a rescaled score, not a "
-        f"probability); {len(supporting)} reference photograph{'s' if len(supporting) != 1 else ''} by "
-        f"{photographers} support the match {marks}."
-    )
+    second = match_score_sentence(decision.confidence, len(supporting), photographers, marks)
     draft.add(AnswerClaim(ClaimKind.CONFIDENCE, second, landmark.id, labels), ids)
     if low:
         draft.notice(

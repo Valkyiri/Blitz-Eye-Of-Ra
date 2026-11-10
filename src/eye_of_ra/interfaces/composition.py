@@ -31,8 +31,10 @@ from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
 from eye_of_ra.domain.answer_generation import AnswerConfig, own_listing_chunks
 from eye_of_ra.domain.answers import AnswerPolicy
+from eye_of_ra.domain.catalogue import CatalogueSource
 from eye_of_ra.domain.claims import Conflict
 from eye_of_ra.domain.corpus import CorpusChunk, SourceKind
+from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
 from eye_of_ra.domain.ports import Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy
@@ -193,6 +195,7 @@ class TextEvidenceStack:
     aliases: AliasTable
     conflicts: tuple[Conflict, ...]
     sources: dict[str, SourceInfo]
+    documents: tuple[CatalogueSource, ...] = ()
 
 
 def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkRegistry) -> TextEvidenceStack:
@@ -203,7 +206,9 @@ def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkR
     metadata = read_corpus_metadata(corpus_dir)
     conflicts = tuple(read_conflicts(metadata))
     retriever = make_text_retriever(settings.text_retriever, chunks, aliases)
-    return TextEvidenceStack(tuple(chunks), retriever, aliases, conflicts, source_records(metadata))
+    return TextEvidenceStack(
+        tuple(chunks), retriever, aliases, conflicts, source_records(metadata), catalogue_sources(metadata)
+    )
 
 
 def usable_text_evidence(
@@ -258,6 +263,37 @@ def source_records(metadata: Mapping[str, Any]) -> dict[str, SourceInfo]:
     return records
 
 
+def catalogue_sources(metadata: Mapping[str, Any]) -> tuple[CatalogueSource, ...]:
+    """The documents of the corpus as the landmark catalogue lists them: only those of the source
+    catalogue (a title and a publisher, see ``source_records``) that name their landmark, their license
+    and their scope and have an http(s) address. A document that lacks any of these is left out, and
+    a local path never enters the catalogue."""
+    listed: list[CatalogueSource] = []
+    quotable = source_records(metadata)
+    for doc_id, document in documents_by_id(metadata).items():
+        url, landmark_id = str(document.get("url") or ""), str(document.get("landmark_id") or "")
+        license_id, scope = str(document.get("license") or ""), str(document.get("scope") or "")
+        if doc_id not in quotable or not (landmark_id and license_id and scope):
+            continue
+        if not url.startswith(("https://", "http://")):
+            continue
+        info = quotable[doc_id]
+        listed.append(
+            CatalogueSource(
+                doc_id=doc_id,
+                landmark_id=landmark_id,
+                title=info.title,
+                publisher=info.publisher,
+                kind=info.kind,
+                url=url,
+                license=license_id,
+                scope=scope,
+                retrieved_at=info.retrieved_date,
+            )
+        )
+    return tuple(listed)
+
+
 def build_pipeline(
     settings: Settings,
     fusion_policy: FusionPolicy | None = None,
@@ -304,7 +340,7 @@ def build_pipeline(
             answer_policy = AnswerPolicy(settings.answer_policy)
         except ValueError as exc:
             raise PipelineUnavailableError(f"unknown answer policy {settings.answer_policy!r}") from exc
-    return SlicePipeline(
+    pipeline = SlicePipeline(
         registry=registry,
         encoder=TimmEncoder(encoder_name, image_size),
         index=index,
@@ -334,8 +370,14 @@ def build_pipeline(
         listing_chunks=own_listing_chunks(text.chunks, text.aliases),
         fact_chunks=structured_chunks(text.chunks),
         conflict_chunks=conflicting_chunks(text.chunks, text.conflicts),
+        source_documents=text.documents,
         widen_evidence=settings.answer_intent_evidence if widen_evidence is None else widen_evidence,
     )
+    try:
+        pipeline.catalogue  # noqa: B018 - built now so that a gallery the registry cannot describe stops here
+    except DomainError as exc:
+        raise PipelineUnavailableError(f"gallery and registry disagree: {exc}") from exc
+    return pipeline
 
 
 @lru_cache(maxsize=1)

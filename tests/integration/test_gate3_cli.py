@@ -161,6 +161,20 @@ def results() -> dict[str, Any]:
     return loaded
 
 
+@pytest.fixture(scope="module")
+def figures(results: dict[str, Any]) -> Path:
+    """The report figures on disk. They are generated from the committed result and stay out of git
+    (D-008, D-036), so a fresh checkout has none: a missing figure is written here exactly as
+    ``gate3-report --update`` writes it. A figure that exists is never overwritten, so a stale or edited
+    one still fails the comparisons below, and so does a rendering that differs from the manifest."""
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    for name, content in render_plots(results).items():
+        target = PLOTS / name
+        if not target.exists():
+            target.write_text(content, encoding="utf-8", newline="\n")
+    return PLOTS
+
+
 def test_the_result_is_the_one_preregistered_run_on_the_test_split(results: dict[str, Any]) -> None:
     assert (
         results["kind"] == "gate3_final" and results["is_result"] is True and results["smoke_limit"] is None
@@ -250,15 +264,21 @@ def test_every_evaluated_image_is_a_test_image(results: dict[str, Any]) -> None:
     assert results["inputs"]["records_by_split"].keys() == {"calib", "gallery", "test"}
 
 
-def test_the_report_tables_and_plots_are_generated_from_the_result(results: dict[str, Any]) -> None:
+def test_the_report_tables_and_plots_are_generated_from_the_result(
+    results: dict[str, Any], figures: Path
+) -> None:
     text = REPORT.read_text(encoding="utf-8")
     assert check_blocks(text, render_blocks(results), required=BLOCK_NAMES) == []
-    for name, content in render_plots(results).items():
-        assert (PLOTS / name).read_text(encoding="utf-8") == content, name
+    rendered = render_plots(results)
+    assert sorted(path.name for path in figures.glob("*.svg")) == sorted(rendered)
+    for name, content in rendered.items():
+        assert (figures / name).read_text(encoding="utf-8") == content, name
         assert f"milestone_09_plots/{name}" in text  # every figure is shown in the report
 
 
-def test_the_reproducibility_manifest_names_the_artifacts_as_they_are(results: dict[str, Any]) -> None:
+def test_the_reproducibility_manifest_names_the_artifacts_as_they_are(
+    results: dict[str, Any], figures: Path
+) -> None:
     manifest = json.loads((ROOT / cli_gate3.MANIFEST).read_text(encoding="utf-8"))
     assert manifest["run"]["run_id"] == results["run_id"] and manifest["frozen"] == results["frozen"]
     assert manifest["environment"] == results["environment"] and manifest["environment"]["python"]

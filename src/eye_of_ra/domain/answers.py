@@ -163,6 +163,20 @@ ABSTAIN_MESSAGES: Final = {
 }
 
 
+def match_score_sentence(score: float, photographs: int, photographers: str, marks: str) -> str:
+    """The second sentence of an identified answer: the match score and the photographs that support it.
+
+    The number is the decision's rescaled score (0 at the acceptance threshold, 1 at the top of the
+    recognizer's scale). It is not a probability and it is not calibrated: on the frozen test split its
+    reliability error was 0.41 (Milestone 9), so the sentence calls it a score and says what it is not."""
+    return (
+        f"The match score is {score:.2f} on a scale from 0 at the acceptance threshold to 1 at the top (a "
+        f"rescaled score of the recognizer, not a probability that the identification is right); "
+        f"{photographs} reference photograph{'s' if photographs != 1 else ''} by {photographers} support the "
+        f"match {marks}."
+    )
+
+
 def compose_answer(
     pack: EvidencePack,
     registry: LandmarkRegistry,
@@ -176,7 +190,7 @@ def compose_answer(
     With a question, only passages whose ``support`` reaches ``min_support`` are quoted: a passage that was
     merely returned by search does not count as evidence for the question (Milestone 6 brief §5). A passage
     that names another registry landmark is quoted only if the question asked about it (``asked_landmarks``).
-    The second sentence states the calibrated confidence and how many photographs by how many
+    The second sentence states the rescaled match score and how many photographs by how many
     photographers support the match, so a close gallery match never reads as certainty (Milestone 7).
     """
     if isinstance(pack.decision, Unknown):
@@ -208,11 +222,7 @@ def compose_answer(
         if groups
         else "unrecorded photographers"
     )
-    sentences.append(
-        f"The calibrated recognition confidence is {decision.confidence:.2f} (a rescaled score, not a "
-        f"probability); {len(supporting)} reference photograph{'s' if len(supporting) != 1 else ''} by "
-        f"{photographers} support the match {marks}."
-    )
+    sentences.append(match_score_sentence(decision.confidence, len(supporting), photographers, marks))
 
     passages = [
         item

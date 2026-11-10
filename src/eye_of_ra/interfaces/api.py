@@ -1,42 +1,208 @@
-"""Versioned HTTP API (v1) for the vertical slice: health, version, identify and ask.
+"""Versioned HTTP API (v1): health, version, limits, the landmark catalogue, identify, ask and evidence
+thumbnails, plus the demonstration page that calls them (``web_ui``).
 
-Images are validated and decoded in memory and never persisted (NFR-5). Nothing user-supplied is logged.
+Images are validated and decoded in memory and never persisted (NFR-5). Nothing user-supplied is logged. The
+response models of this module are the contract: the OpenAPI document is generated from them
+(``eye-of-ra openapi``) and a test compares the committed copy with the running application.
 """
 
 from __future__ import annotations
 
+import logging
 import time
-import uuid
 from collections.abc import Callable
-from typing import Annotated, Any
+from functools import lru_cache
+from typing import Annotated, Any, Final
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi import FastAPI, File, Form, Path, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+from starlette.formparsers import MultiPartParser
 
 from eye_of_ra import __version__
-from eye_of_ra.adapters.image_store import ImageInputError, PillowDecoder
+from eye_of_ra.adapters.image_store import (
+    SUPPORTED_MIME_TYPES,
+    ImageInputError,
+    ImageProblem,
+    PillowDecoder,
+)
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.catalogue import CatalogueEntry, find_entry
 from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.grounding import ClaimVerdict
+from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
+from eye_of_ra.domain.queries import sanitize_question
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
-from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder
+from eye_of_ra.interfaces.api_errors import (
+    ASK_ERROR_RESPONSES,
+    DUPLICATE_PARTS_DETAIL,
+    EVIDENCE_IMAGE_NOT_FOUND,
+    GENERAL_ERROR_RESPONSES,
+    IDENTIFY_ERROR_RESPONSES,
+    IMAGE_TOO_LARGE,
+    IMAGE_TOO_MANY_PIXELS,
+    INVALID_IMAGE,
+    INVALID_QUESTION,
+    INVALID_REQUEST,
+    LANDMARK_NOT_FOUND,
+    MULTIPART_OVERHEAD_BYTES,
+    PIPELINE_ERROR_RESPONSES,
+    PIPELINE_UNAVAILABLE,
+    PIPELINE_UNAVAILABLE_DETAIL,
+    UNSUPPORTED_IMAGE_TYPE,
+    ApiError,
+    BodyLimitMiddleware,
+    ErrorResponse,
+    RequestContextMiddleware,
+    UnhandledErrorMiddleware,
+    install_error_handlers,
+    request_id_of,
+)
+from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder, make_store
+from eye_of_ra.interfaces.web_ui import install_ui
+
+logger = logging.getLogger("eye_of_ra.api")
+
+API_CONTRACT_VERSION: Final = "1.0.0"
+"""Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
+change of meaning needs ``/v2``."""
+OPENAPI_PATH: Final = "/v1/openapi.json"
+THUMBNAIL_PATH: Final = "/v1/evidence/images/{image_id}"
+THUMBNAIL_MAX_SIDE: Final = 360
+THUMBNAIL_CACHE_SIZE: Final = 256
+QUESTION_SCAN_FACTOR: Final = 16
+"""A question longer than this many times the limit is refused without being normalised first."""
+RESEARCH_NOTICE: Final = (
+    "This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark "
+    "detection remains under validation."
+)
+_BYTES_PER_MB: Final = 1024 * 1024
+_BYTES_PER_KB: Final = 1024
+_PIXELS_PER_MP: Final = 1_000_000
+_DESCRIPTION: Final = f"""{RESEARCH_NOTICE}
+
+**What it does.** `POST /v1/identify` takes a photograph and returns a decision: one of the supported
+landmarks (`GET /v1/landmarks`) or `unknown`. `POST /v1/ask` returns the same decision with a grounded
+answer whose sentences cite the evidence returned with it. An answer is made of statements quoted from the
+listed sources and checked by rules; no statement is human-verified, and a rule check does not establish
+that a statement is true.
+
+**Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the
+question length are served by `GET /v1/limits`. The type is decided from the image bytes: the file name and
+the declared content type are ignored. Images are decoded in memory and are not stored.
+
+**Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies
+between the acceptance threshold (0) and the top of the scale (1). Neither is a probability.
+
+**Errors.** Every error is an `ErrorResponse` with a stable `code`, a `detail` for a person and the
+`request_id` that is also sent as `X-Request-ID`. A `detail` is a fixed sentence: it never contains a path,
+a trace or what the client sent. Besides the responses listed with each operation, any address can answer
+404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared
+`Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses
+as soon as the bytes read pass that limit).
+"""
+_TAGS: Final = [
+    {"name": "service", "description": "Liveness, versions and limits."},
+    {"name": "catalogue", "description": "The landmarks this service can recognise."},
+    {"name": "recognition", "description": "Identification and grounded answers for an uploaded photograph."},
+    {"name": "evidence", "description": "Reduced copies of the reference photographs shown as evidence."},
+]
+
+
+class HealthOut(BaseModel):
+    status: str
+
+
+class LimitsOut(BaseModel):
+    """What a request must respect. The image type is decided from the bytes of the upload."""
+
+    max_image_bytes: int
+    max_image_pixels: int
+    max_request_bytes: int
+    allowed_image_types: list[str]
+    max_question_chars: int
+    images_persisted: bool = Field(
+        description="Whether uploaded photographs are kept after the response. Always false: this service "
+        "has no code that stores an upload."
+    )
+
+
+class PlaceOut(BaseModel):
+    id: str
+    name_en: str
+    name_ar: str
+
+
+class SourceOut(BaseModel):
+    """A text source that can be quoted about a landmark, as pinned in the corpus."""
+
+    doc_id: str
+    title: str
+    publisher: str
+    kind: str
+    url: str
+    license: str
+    scope: str = Field(description="`landmark`, `site` or `mention`: what the document is about.")
+    retrieved_at: str | None = None
+
+
+class LandmarkOut(BaseModel):
+    """A landmark this service can recognise: it has reference photographs in the gallery."""
+
+    id: str
+    name_en: str
+    name_ar: str
+    aliases_en: list[str]
+    kind: str
+    era: str
+    site: PlaceOut
+    region: PlaceOut
+    reference_images: int = Field(description="Reference photographs of this landmark in the gallery index.")
+    text_sources: int = Field(description="Documents of the text corpus that can be quoted about it.")
+    validation_status: str = Field(
+        description="The registry's status of the identity; `unvalidated` until its labels are audited."
+    )
+
+
+class LandmarkDetailOut(LandmarkOut):
+    sources: list[SourceOut]
+
+
+class LandmarkListResponse(BaseModel):
+    dataset_version: str | None
+    count: int
+    landmarks: list[LandmarkOut]
 
 
 class HypothesisOut(BaseModel):
     landmark_id: str
     site_id: str
-    score: float
-    confidence: float
+    score: float = Field(
+        description="Identity score of the recognizer (cosine similarity to the closest reference "
+        "photograph for the nearest-neighbour recognizer). Not a probability."
+    )
+    confidence: float = Field(
+        description="Where the decision score lies between the acceptance threshold (0) and the top of the "
+        "scale (1). A rescaling of the score, not a calibrated probability."
+    )
 
 
 class DecisionOut(BaseModel):
-    status: str
-    reason: str | None
-    level: str | None
-    confidence: float | None
-    hypotheses: list[HypothesisOut]
+    status: str = Field(description="`identified` or `unknown`.")
+    reason: str | None = Field(
+        description="Why the image was not identified: `low_similarity`, `low_margin`, `no_gallery` or "
+        "`input_rejected`. Null when identified."
+    )
+    level: str | None = Field(description="`monument` or `site` for an identification, else null.")
+    confidence: float | None = Field(
+        description="Rescaled decision score in [0, 1] for an identification, else null. Not a probability."
+    )
+    hypotheses: list[HypothesisOut] = Field(
+        description="Candidates in descending score order. For an `unknown` decision they are diagnostics, "
+        "not an identification."
+    )
 
 
 class ImageEvidenceOut(BaseModel):
@@ -49,6 +215,11 @@ class ImageEvidenceOut(BaseModel):
     attribution_text: str | None
     source_group_id: str | None = None
     rank: int | None = None
+    thumbnail_url: str | None = Field(
+        default=None,
+        description="Path of a reduced copy of the photograph on this service, or null when none is served. "
+        "Show it only together with the attribution, the license and the source link.",
+    )
 
 
 class SiteHintOut(BaseModel):
@@ -161,6 +332,7 @@ class VersionsOut(BaseModel):
     text_retriever: str | None = None
     fusion_policy: str | None = None
     answer_policy: str | None = None
+    contract: str | None = None
 
 
 class IdentifyResponse(BaseModel):
@@ -178,70 +350,364 @@ class AskResponse(IdentifyResponse):
     answer: AnswerOut
 
 
+class UnsupportedConfigurationError(RuntimeError):
+    """The settings ask for something this service does not do."""
+
+
+def check_settings(settings: Settings) -> None:
+    """Refuse settings the service cannot honour, before anything is loaded."""
+    if settings.persist_user_images:
+        # No code stores an upload. Starting anyway would let a client or an operator believe otherwise.
+        raise UnsupportedConfigurationError(
+            "persist_user_images is not implemented: uploads are never stored"
+        )
+    unknown = sorted(set(settings.allowed_mime_types) - SUPPORTED_MIME_TYPES)
+    if not settings.allowed_mime_types or unknown:
+        raise UnsupportedConfigurationError(
+            f"allowed_mime_types must be a non-empty subset of {sorted(SUPPORTED_MIME_TYPES)}; "
+            f"not decodable here: {unknown}"
+        )
+
+
 def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) -> FastAPI:
-    app = FastAPI(title="Blitz: Eye of Ra", version=__version__)
+    check_settings(settings)
+    # The multipart parser logs malformed bodies with byte values taken from them: not to the console.
+    logging.getLogger("python_multipart").setLevel(logging.ERROR)
+    app = FastAPI(
+        title="Blitz: Eye of Ra",
+        version=API_CONTRACT_VERSION,
+        summary="Egyptian landmark recognition with grounded, cited answers (research demonstration).",
+        description=_DESCRIPTION,
+        openapi_url=OPENAPI_PATH,
+        docs_url=None,
+        redoc_url=None,
+        openapi_tags=_TAGS,
+        responses=GENERAL_ERROR_RESPONSES,
+        redirect_slashes=False,  # a redirect would be built from the Host header of the request
+    )
+    max_request_bytes = settings.max_image_bytes + MULTIPART_OVERHEAD_BYTES
+    # Starlette moves an uploaded file to a temporary file on disk once it passes this size. Raising it to
+    # the largest accepted upload keeps every photograph in memory until the request ends.
+    MultiPartParser.spool_max_size = max(MultiPartParser.spool_max_size, max_request_bytes)
+    # The middleware added last is the outermost: headers, then the last-resort 500, then the body limit.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=max_request_bytes)
+    app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(RequestContextMiddleware)
+    install_error_handlers(app)
+    install_ui(app)
     decoder = make_decoder(settings)
+    store = make_store(settings)
+    logged_reasons: set[str] = set()
+
+    def unavailable() -> ApiError:
+        return ApiError(
+            status.HTTP_503_SERVICE_UNAVAILABLE, PIPELINE_UNAVAILABLE, PIPELINE_UNAVAILABLE_DETAIL
+        )
+
+    def log_unavailable(reason: str) -> None:
+        # The reason may name local paths: it goes to the log, once, and never to a client.
+        if reason not in logged_reasons:
+            logged_reasons.add(reason)
+            logger.warning("pipeline unavailable: %s", reason)
 
     def pipeline() -> SlicePipeline:
         try:
             return get_pipeline()
         except PipelineUnavailableError as exc:
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+            log_unavailable(str(exc))
+            raise unavailable() from exc
 
-    @app.get("/v1/health")
+    def catalogue(active: SlicePipeline) -> tuple[CatalogueEntry, ...]:
+        try:
+            return active.catalogue
+        except DomainError as exc:  # the gallery holds an identity the registry cannot describe
+            log_unavailable(f"catalogue: {exc}")
+            raise unavailable() from exc
+
+    @lru_cache(maxsize=THUMBNAIL_CACHE_SIZE)
+    def reduced_copy(image_id: str) -> bytes:
+        return store.thumbnail(image_id, THUMBNAIL_MAX_SIDE)  # a failure raises and is not cached
+
+    def thumbnail_url(image_id: str) -> str | None:
+        if settings.evidence_thumbnails and store.exists(image_id):
+            return THUMBNAIL_PATH.format(image_id=image_id)
+        return None
+
+    def visual(result: PipelineResult) -> list[ImageEvidenceOut]:
+        return [
+            ImageEvidenceOut(**_image_evidence(item), thumbnail_url=thumbnail_url(item.image_id))
+            for item in result.pack.visual
+        ]
+
+    def question_of(raw: str | None) -> str | None:
+        too_long = ApiError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            INVALID_QUESTION,
+            f"The question exceeds {settings.max_question_chars} characters.",
+        )
+        if raw is not None and len(raw) > QUESTION_SCAN_FACTOR * settings.max_question_chars:
+            raise too_long
+        try:
+            return sanitize_question(raw, settings.max_question_chars)
+        except DomainError as exc:
+            raise too_long from exc
+
+    @app.get("/v1/health", response_model=HealthOut, tags=["service"], summary="Liveness")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get("/v1/version")
+    @app.get(
+        "/v1/version",
+        response_model=VersionsOut,
+        responses=PIPELINE_ERROR_RESPONSES,
+        tags=["service"],
+        summary="Model, index, dataset and policy versions",
+    )
     def version() -> VersionsOut:
         return _versions(pipeline())
 
-    @app.post("/v1/identify", response_model=IdentifyResponse)
-    async def identify(image: Annotated[UploadFile, File()]) -> IdentifyResponse:
-        started = time.perf_counter()
-        decoded = await _read_image(image, decoder, settings)
+    @app.get("/v1/limits", response_model=LimitsOut, tags=["service"], summary="Upload and question limits")
+    def limits() -> LimitsOut:
+        return LimitsOut(
+            max_image_bytes=settings.max_image_bytes,
+            max_image_pixels=settings.max_image_pixels,
+            max_request_bytes=max_request_bytes,
+            allowed_image_types=list(settings.allowed_mime_types),
+            max_question_chars=settings.max_question_chars,
+            images_persisted=False,
+        )
+
+    @app.get(
+        "/v1/landmarks",
+        response_model=LandmarkListResponse,
+        responses=PIPELINE_ERROR_RESPONSES,
+        tags=["catalogue"],
+        summary="The landmarks this service can recognise",
+    )
+    def landmarks() -> LandmarkListResponse:
         active = pipeline()
-        result = active.answer(decoded, None)
+        entries = catalogue(active)
+        return LandmarkListResponse(
+            dataset_version=active.policy_metadata.get("dataset_dataset_version"),
+            count=len(entries),
+            landmarks=[LandmarkOut(**_landmark(entry)) for entry in entries],
+        )
+
+    @app.get(
+        "/v1/landmarks/{landmark_id}",
+        response_model=LandmarkDetailOut,
+        responses={
+            status.HTTP_404_NOT_FOUND: {
+                "model": ErrorResponse,
+                "description": "No supported landmark has this id (`landmark_not_found`).",
+            },
+            status.HTTP_422_UNPROCESSABLE_CONTENT: {
+                "model": ErrorResponse,
+                "description": "The id is not a landmark id (`invalid_request`).",
+            },
+            **PIPELINE_ERROR_RESPONSES,
+        },
+        tags=["catalogue"],
+        summary="One supported landmark with its text sources",
+    )
+    def landmark(
+        landmark_id: Annotated[str, Path(pattern="^lm_[a-z0-9_]{1,80}$", description="A landmark id.")],
+    ) -> LandmarkDetailOut:
+        entry = find_entry(catalogue(pipeline()), landmark_id)
+        if entry is None:
+            raise ApiError(
+                status.HTTP_404_NOT_FOUND,
+                LANDMARK_NOT_FOUND,
+                "This service does not recognise a landmark with this id. GET /v1/landmarks lists the "
+                "supported ones.",
+            )
+        return LandmarkDetailOut(
+            **_landmark(entry),
+            sources=[
+                SourceOut(
+                    doc_id=source.doc_id,
+                    title=source.title,
+                    publisher=source.publisher,
+                    kind=source.kind,
+                    url=source.url,
+                    license=source.license,
+                    scope=source.scope,
+                    retrieved_at=source.retrieved_at or None,
+                )
+                for source in entry.sources
+            ],
+        )
+
+    @app.get(
+        THUMBNAIL_PATH,
+        response_class=Response,
+        responses={
+            status.HTTP_200_OK: {
+                "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}},
+                "description": f"A JPEG no larger than {THUMBNAIL_MAX_SIDE} pixels on its longer side.",
+            },
+            status.HTTP_404_NOT_FOUND: {
+                "model": ErrorResponse,
+                "description": "No reduced copy is served for this id (`evidence_image_not_found`).",
+            },
+            status.HTTP_422_UNPROCESSABLE_CONTENT: {
+                "model": ErrorResponse,
+                "description": "The id is not an image id (`invalid_request`).",
+            },
+            **PIPELINE_ERROR_RESPONSES,
+        },
+        tags=["evidence"],
+        summary="A reduced copy of a reference photograph",
+        description="Served for any photograph of the gallery whose license and attribution passed "
+        "validation, and only when the service is configured to serve them. Display it with the "
+        "attribution, the license and the source link of the evidence item it belongs to.",
+    )
+    def evidence_image(
+        image_id: Annotated[str, Path(pattern="^img_[0-9a-f]{16}$", description="A gallery image id.")],
+    ) -> Response:
+        missing = ApiError(
+            status.HTTP_404_NOT_FOUND,
+            EVIDENCE_IMAGE_NOT_FOUND,
+            "No reduced copy is served for this image id.",
+        )
+        if not settings.evidence_thumbnails or pipeline().evidence_provenance(image_id) is None:
+            raise missing
+        try:
+            data = reduced_copy(image_id)
+        except ImageInputError as exc:  # no file on this machine, or one that cannot be read
+            raise missing from exc
+        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.post(
+        "/v1/identify",
+        response_model=IdentifyResponse,
+        responses=IDENTIFY_ERROR_RESPONSES,
+        tags=["recognition"],
+        summary="Identify the landmark in a photograph, or say that it is unknown",
+    )
+    async def identify(
+        request: Request,
+        image: Annotated[UploadFile, File(description="The photograph, once (see GET /v1/limits).")],
+    ) -> IdentifyResponse:
+        started = time.perf_counter()
+        await _require_single_parts(request)
+        decoded = await _read_image(image, decoder, settings)
+        active = await run_in_threadpool(pipeline)
+        result = await run_in_threadpool(active.answer, decoded, None)
         return IdentifyResponse(
-            request_id=str(uuid.uuid4()),
+            request_id=request_id_of(request.scope),
             decision=_decision(result.decision),
-            visual_evidence=[ImageEvidenceOut(**_image_evidence(item)) for item in result.pack.visual],
+            visual_evidence=visual(result),
             versions=_versions(active),
             timings_ms={"total": (time.perf_counter() - started) * 1000},
             site_hint=_site_hint(result),
             coverage_flags=sorted(result.pack.coverage_flags),
         )
 
-    @app.post("/v1/ask", response_model=AskResponse)
+    @app.post(
+        "/v1/ask",
+        response_model=AskResponse,
+        responses=ASK_ERROR_RESPONSES,
+        tags=["recognition"],
+        summary="Identify the landmark and answer a question about it from cited evidence",
+    )
     async def ask(
-        image: Annotated[UploadFile, File()], question: Annotated[str | None, Form()] = None
+        request: Request,
+        image: Annotated[UploadFile, File(description="The photograph, once (see GET /v1/limits).")],
+        question: Annotated[
+            str | None,
+            Form(description="A question about the landmark. Without one the answer is an overview."),
+        ] = None,
     ) -> AskResponse:
         started = time.perf_counter()
+        await _require_single_parts(request)
+        asked = question_of(question)
         decoded = await _read_image(image, decoder, settings)
-        active = pipeline()
-        try:
-            result = active.answer(decoded, question)
-        except DomainError as exc:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-        return _ask_response(result, active, (time.perf_counter() - started) * 1000)
+        active = await run_in_threadpool(pipeline)
+        # The question is within the limit, so an error here is a fault of the service, not of the request:
+        # it is answered as an internal error and its text goes nowhere.
+        result = await run_in_threadpool(active.answer, decoded, asked)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        return _ask_response(result, active, visual(result), request_id_of(request.scope), elapsed_ms)
 
     return app
 
 
-async def _read_image(upload: UploadFile, decoder: PillowDecoder, settings: Settings) -> Any:
+async def _require_single_parts(request: Request) -> None:
+    """One image and at most one question: a second part of either name would be dropped silently."""
+    form = await request.form()  # the form the framework has already parsed for this request
+    if len(form.getlist("image")) > 1 or len(form.getlist("question")) > 1:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, INVALID_REQUEST, DUPLICATE_PARTS_DETAIL)
+
+
+async def _read_image(upload: UploadFile, decoder: PillowDecoder, settings: Settings) -> DecodedImage:
     data = await upload.read(settings.max_image_bytes + 1)
-    if len(data) > settings.max_image_bytes:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="image too large")
+    if not data:
+        raise ApiError(status.HTTP_400_BAD_REQUEST, INVALID_IMAGE, "The uploaded file is empty.")
     try:
-        decoded, _mime = decoder.decode(data)
+        decoded, _mime = await run_in_threadpool(decoder.decode, data)
     except ImageInputError as exc:
-        code = (
-            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
-            if "unsupported" in str(exc)
-            else status.HTTP_400_BAD_REQUEST
-        )
-        raise HTTPException(code, detail=str(exc)) from exc
+        raise _image_error(exc.kind, settings) from exc
     return decoded
+
+
+def _bytes_text(count: int) -> str:
+    """The limit as a person reads it, never rounded below the limit (400,000 bytes is 390.6 KB)."""
+    if count >= _BYTES_PER_MB:
+        return f"{count / _BYTES_PER_MB:.4g} MB"
+    if count >= _BYTES_PER_KB:
+        return f"{count / _BYTES_PER_KB:.4g} KB"
+    return f"{count} bytes"
+
+
+def _pixels_text(count: int) -> str:
+    if count >= _PIXELS_PER_MP:
+        return f"{count / _PIXELS_PER_MP:.4g} megapixels"
+    return f"{count} pixels"
+
+
+def _image_error(kind: ImageProblem, settings: Settings) -> ApiError:
+    accepted = ", ".join(mime.rpartition("/")[2].upper() for mime in settings.allowed_mime_types)
+    if kind is ImageProblem.TOO_MANY_BYTES:
+        return ApiError(
+            status.HTTP_413_CONTENT_TOO_LARGE,
+            IMAGE_TOO_LARGE,
+            f"The image is larger than {_bytes_text(settings.max_image_bytes)}.",
+        )
+    if kind is ImageProblem.TOO_MANY_PIXELS:
+        return ApiError(
+            status.HTTP_413_CONTENT_TOO_LARGE,
+            IMAGE_TOO_MANY_PIXELS,
+            f"The image has more than {_pixels_text(settings.max_image_pixels)}.",
+        )
+    if kind is ImageProblem.UNSUPPORTED_TYPE:
+        return ApiError(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            UNSUPPORTED_IMAGE_TYPE,
+            f"This image type is not accepted. Accepted types: {accepted}.",
+        )
+    return ApiError(
+        status.HTTP_400_BAD_REQUEST,
+        INVALID_IMAGE,
+        f"The file could not be read as an image. Accepted types: {accepted}.",
+    )
+
+
+def _landmark(entry: CatalogueEntry) -> dict[str, Any]:
+    landmark = entry.landmark
+    return {
+        "id": landmark.id,
+        "name_en": landmark.name_en,
+        "name_ar": landmark.name_ar,
+        "aliases_en": list(landmark.aliases_en),
+        "kind": landmark.kind,
+        "era": landmark.era,
+        "site": PlaceOut(id=entry.site.id, name_en=entry.site.name_en, name_ar=entry.site.name_ar),
+        "region": PlaceOut(id=entry.region.id, name_en=entry.region.name_en, name_ar=entry.region.name_ar),
+        "reference_images": entry.reference_images,
+        "text_sources": len(entry.sources),
+        "validation_status": landmark.validation_status.value,
+    }
 
 
 def _versions(active: SlicePipeline) -> VersionsOut:
@@ -263,6 +729,7 @@ def _versions(active: SlicePipeline) -> VersionsOut:
         text_retriever=meta.get("text_retriever"),
         fusion_policy=meta.get("fusion_policy"),
         answer_policy=meta.get("answer_policy"),
+        contract=API_CONTRACT_VERSION,
     )
 
 
@@ -351,12 +818,18 @@ def _image_evidence(item: Any) -> dict[str, Any]:
     }
 
 
-def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: float) -> AskResponse:
+def _ask_response(
+    result: PipelineResult,
+    active: SlicePipeline,
+    visual_evidence: list[ImageEvidenceOut],
+    request_id: str,
+    elapsed_ms: float,
+) -> AskResponse:
     answer = result.answer
     return AskResponse(
-        request_id=str(uuid.uuid4()),
+        request_id=request_id,
         decision=_decision(result.decision),
-        visual_evidence=[ImageEvidenceOut(**_image_evidence(item)) for item in result.pack.visual],
+        visual_evidence=visual_evidence,
         text_evidence=[
             TextEvidenceOut(
                 chunk_id=item.chunk_id,

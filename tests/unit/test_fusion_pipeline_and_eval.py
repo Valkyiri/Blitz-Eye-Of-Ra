@@ -133,7 +133,7 @@ def test_diverse_policy_changes_evidence_but_never_the_decision(world: dict[str,
     assert all(item.rank is not None for item in diverse.pack.visual)
     assert VISUAL_EVIDENCE_SINGLE_GROUP not in diverse.pack.coverage_flags
     assert baseline.pack.site_hint is None and diverse.pack.site_hint is None
-    assert diverse.answer.sentences[1].startswith("The calibrated recognition confidence")
+    assert diverse.answer.sentences[1].startswith("The match score is ")
     assert diverse.verification == () and baseline.verification == ()
 
 
@@ -160,7 +160,7 @@ def test_low_confidence_identification_is_flagged_not_hidden(world: dict[str, An
     result = _pipeline(world, FusionPolicy.DIVERSE, low_confidence=1.01).answer(image)
     assert isinstance(result.decision, Identified)
     assert LOW_CONFIDENCE_IDENTIFICATION in result.pack.coverage_flags
-    assert not result.answer.abstained and "confidence" in result.answer.sentences[1]
+    assert not result.answer.abstained and result.answer.sentences[1].startswith("The match score is ")
 
 
 def test_unknown_images_keep_an_empty_pack_under_both_policies(world: dict[str, Any]) -> None:

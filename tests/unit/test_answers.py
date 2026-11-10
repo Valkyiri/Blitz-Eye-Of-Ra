@@ -29,7 +29,9 @@ def test_identified_answer_cites_visual_and_text_evidence(registry: LandmarkRegi
     assert not answer.abstained
     assert answer.sentences[0].startswith("This photograph shows the Citadel of Qaitbay")
     assert "[V1]" in answer.sentences[0]
-    assert answer.sentences[1].startswith("The calibrated recognition confidence is 0.80")
+    assert answer.sentences[1].startswith("The match score is 0.80 on a scale from 0 at the acceptance")
+    assert "not a probability that the identification is right" in answer.sentences[1]
+    assert "calibrated" not in answer.sentences[1] and "confidence" not in answer.sentences[1]
     assert "1 reference photograph by unrecorded photographers" in answer.sentences[1]
     assert answer.sentences[2].endswith("[T1]")
     assert answer.labels == {"V1": "img_0000000000000001", "T1": text.chunk_id}

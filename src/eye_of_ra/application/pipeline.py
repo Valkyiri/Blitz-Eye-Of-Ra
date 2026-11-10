@@ -20,6 +20,7 @@ from eye_of_ra.domain.answer_generation import (
     generate_answer,
 )
 from eye_of_ra.domain.answers import AnswerPolicy, GroundedAnswer, compose_answer, verify_citations
+from eye_of_ra.domain.catalogue import CatalogueEntry, CatalogueSource, build_catalogue
 from eye_of_ra.domain.claims import Conflict, conflicts_among
 from eye_of_ra.domain.corpus import CorpusChunk, SourceScope
 from eye_of_ra.domain.errors import ValidationIssue
@@ -123,6 +124,7 @@ class SlicePipeline:
         fact_chunks: Mapping[str, Sequence[CorpusChunk]] | None = None,
         widen_evidence: bool = True,
         conflict_chunks: Mapping[str, CorpusChunk] | None = None,
+        source_documents: Sequence[CatalogueSource] = (),
     ) -> None:
         if isinstance(policy, RecognitionPolicy) and recognizer is None:
             raise ValueError("a RecognitionPolicy needs a fitted recognizer")
@@ -154,6 +156,8 @@ class SlicePipeline:
         self._fact_chunks = {key: tuple(value) for key, value in (fact_chunks or {}).items()}
         self._widen_evidence = widen_evidence
         self._conflict_chunks = dict(conflict_chunks or {})
+        self._source_documents = tuple(source_documents)
+        self._catalogue: tuple[CatalogueEntry, ...] | None = None
 
     @property
     def model_id(self) -> str:
@@ -211,6 +215,23 @@ class SlicePipeline:
     @property
     def min_margin(self) -> float:
         return self._policy.min_margin
+
+    @property
+    def catalogue(self) -> tuple[CatalogueEntry, ...]:
+        """The identities this pipeline can recognise: those with reference photographs in its gallery
+        index, described from the registry, with the text sources of its corpus. Never the whole
+        registry."""
+        if self._catalogue is None:
+            self._catalogue = build_catalogue(
+                self._registry, self._index.landmark_ids, self._source_documents
+            )
+        return self._catalogue
+
+    def evidence_provenance(self, image_id: str) -> GalleryProvenance | None:
+        """The validated provenance of a gallery photograph that may be shown as evidence, or ``None``
+        for any other id (an image outside the gallery, or one excluded for its license or missing
+        attribution)."""
+        return self._provenance.get(image_id)
 
     def identify(self, image: DecodedImage) -> tuple[RecognitionDecision, tuple[GalleryHit, ...]]:
         return self.identify_vector(self._encoder.encode([image])[0])

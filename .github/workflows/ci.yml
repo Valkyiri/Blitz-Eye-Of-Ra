@@ -46,6 +46,10 @@ jobs:
       - name: Tests with coverage
         run: uv run pytest --cov --cov-report=term-missing
 
+      # The committed OpenAPI document must be the one the application generates (D-036).
+      - name: API contract matches the application
+        run: uv run eye-of-ra openapi --check
+
       - name: Dependency vulnerability audit
         run: uv run pip-audit
 

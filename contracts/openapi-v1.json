@@ -1,0 +1,1847 @@
+{
+  "components": {
+    "schemas": {
+      "AnswerOut": {
+        "properties": {
+          "abstain_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstain Reason"
+          },
+          "abstained": {
+            "title": "Abstained",
+            "type": "boolean"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimOut"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "lang": {
+            "title": "Lang",
+            "type": "string"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeOut"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "question_intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Intent"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "status": {
+            "default": "answered",
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_with_notices": {
+            "default": "",
+            "title": "Text With Notices",
+            "type": "string"
+          },
+          "verification_issues": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationIssueOut"
+            },
+            "title": "Verification Issues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "sentences",
+          "citations",
+          "abstained",
+          "abstain_reason",
+          "lang"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
+      "AskResponse": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/AnswerOut"
+          },
+          "coverage_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Coverage Flags",
+            "type": "array"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionOut"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/TextEvidenceOut"
+            },
+            "title": "Text Evidence",
+            "type": "array"
+          },
+          "timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Timings Ms",
+            "type": "object"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/VersionsOut"
+          },
+          "visual_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ImageEvidenceOut"
+            },
+            "title": "Visual Evidence",
+            "type": "array"
+          }
+        },
+        "required": [
+          "request_id",
+          "decision",
+          "visual_evidence",
+          "versions",
+          "timings_ms",
+          "text_evidence",
+          "answer"
+        ],
+        "title": "AskResponse",
+        "type": "object"
+      },
+      "Body_ask_v1_ask_post": {
+        "properties": {
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The photograph, once (see GET /v1/limits).",
+            "title": "Image",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A question about the landmark. Without one the answer is an overview.",
+            "title": "Question"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_ask_v1_ask_post",
+        "type": "object"
+      },
+      "Body_identify_v1_identify_post": {
+        "properties": {
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The photograph, once (see GET /v1/limits).",
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_identify_v1_identify_post",
+        "type": "object"
+      },
+      "CitationOut": {
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sentence_index": {
+            "title": "Sentence Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "evidence_id",
+          "sentence_index"
+        ],
+        "title": "CitationOut",
+        "type": "object"
+      },
+      "ClaimOut": {
+        "description": "One answer sentence as a typed claim (Milestone 8): its kind, the evidence it cites and, for a\nstatement quoted from a text source, the quoted words and the date the source gives for them.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "contradicted_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contradicted By",
+            "type": "array"
+          },
+          "corroborated_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Corroborated By",
+            "type": "array"
+          },
+          "disputed": {
+            "default": false,
+            "title": "Disputed",
+            "type": "boolean"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "listing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "sentence_index": {
+            "title": "Sentence Index",
+            "type": "integer"
+          },
+          "source_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Class"
+          },
+          "source_doc_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Doc Ids",
+            "type": "array"
+          },
+          "subject_landmark_id": {
+            "title": "Subject Landmark Id",
+            "type": "string"
+          },
+          "time_sensitive": {
+            "default": false,
+            "title": "Time Sensitive",
+            "type": "boolean"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimVerificationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sentence_index",
+          "kind",
+          "subject_landmark_id",
+          "labels",
+          "evidence_ids"
+        ],
+        "title": "ClaimOut",
+        "type": "object"
+      },
+      "ClaimVerificationOut": {
+        "description": "What the rule-based verifier found for one claim: one result per question (``passed``, ``failed`` or\n``not_applicable``), the level of factual support and the reason in words. These are rule checks on the\nretrieved evidence; none of them establishes that a statement is true.",
+        "properties": {
+          "citation_validity": {
+            "title": "Citation Validity",
+            "type": "string"
+          },
+          "entity_scope": {
+            "title": "Entity Scope",
+            "type": "string"
+          },
+          "factual_support": {
+            "title": "Factual Support",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "question_relevance": {
+            "title": "Question Relevance",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "temporal_support": {
+            "title": "Temporal Support",
+            "type": "string"
+          },
+          "verbatim_integrity": {
+            "title": "Verbatim Integrity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation_validity",
+          "verbatim_integrity",
+          "entity_scope",
+          "question_relevance",
+          "temporal_support",
+          "factual_support",
+          "outcome",
+          "reason"
+        ],
+        "title": "ClaimVerificationOut",
+        "type": "object"
+      },
+      "DecisionOut": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rescaled decision score in [0, 1] for an identification, else null. Not a probability.",
+            "title": "Confidence"
+          },
+          "hypotheses": {
+            "description": "Candidates in descending score order. For an `unknown` decision they are diagnostics, not an identification.",
+            "items": {
+              "$ref": "#/components/schemas/HypothesisOut"
+            },
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`monument` or `site` for an identification, else null.",
+            "title": "Level"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the image was not identified: `low_similarity`, `low_margin`, `no_gallery` or `input_rejected`. Null when identified.",
+            "title": "Reason"
+          },
+          "status": {
+            "description": "`identified` or `unknown`.",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "level",
+          "confidence",
+          "hypotheses"
+        ],
+        "title": "DecisionOut",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "description": "The body of every error response of the v1 API.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "request_id"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FieldErrorOut": {
+        "description": "One problem with one part of a request. The submitted value is never echoed.",
+        "properties": {
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "message",
+          "type"
+        ],
+        "title": "FieldErrorOut",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "HypothesisOut": {
+        "properties": {
+          "confidence": {
+            "description": "Where the decision score lies between the acceptance threshold (0) and the top of the scale (1). A rescaling of the score, not a calibrated probability.",
+            "title": "Confidence",
+            "type": "number"
+          },
+          "landmark_id": {
+            "title": "Landmark Id",
+            "type": "string"
+          },
+          "score": {
+            "description": "Identity score of the recognizer (cosine similarity to the closest reference photograph for the nearest-neighbour recognizer). Not a probability.",
+            "title": "Score",
+            "type": "number"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "landmark_id",
+          "site_id",
+          "score",
+          "confidence"
+        ],
+        "title": "HypothesisOut",
+        "type": "object"
+      },
+      "IdentifyResponse": {
+        "properties": {
+          "coverage_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Coverage Flags",
+            "type": "array"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionOut"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Timings Ms",
+            "type": "object"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/VersionsOut"
+          },
+          "visual_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ImageEvidenceOut"
+            },
+            "title": "Visual Evidence",
+            "type": "array"
+          }
+        },
+        "required": [
+          "request_id",
+          "decision",
+          "visual_evidence",
+          "versions",
+          "timings_ms"
+        ],
+        "title": "IdentifyResponse",
+        "type": "object"
+      },
+      "ImageEvidenceOut": {
+        "properties": {
+          "attribution_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution Text"
+          },
+          "image_id": {
+            "title": "Image Id",
+            "type": "string"
+          },
+          "landmark_id": {
+            "title": "Landmark Id",
+            "type": "string"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "similarity": {
+            "title": "Similarity",
+            "type": "number"
+          },
+          "source_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Group Id"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Path of a reduced copy of the photograph on this service, or null when none is served. Show it only together with the attribution, the license and the source link.",
+            "title": "Thumbnail Url"
+          },
+          "view_type": {
+            "title": "View Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_id",
+          "landmark_id",
+          "similarity",
+          "view_type",
+          "source_url",
+          "license",
+          "attribution_text"
+        ],
+        "title": "ImageEvidenceOut",
+        "type": "object"
+      },
+      "LandmarkDetailOut": {
+        "properties": {
+          "aliases_en": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases En",
+            "type": "array"
+          },
+          "era": {
+            "title": "Era",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "reference_images": {
+            "description": "Reference photographs of this landmark in the gallery index.",
+            "title": "Reference Images",
+            "type": "integer"
+          },
+          "region": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "site": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text_sources": {
+            "description": "Documents of the text corpus that can be quoted about it.",
+            "title": "Text Sources",
+            "type": "integer"
+          },
+          "validation_status": {
+            "description": "The registry's status of the identity; `unvalidated` until its labels are audited.",
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name_en",
+          "name_ar",
+          "aliases_en",
+          "kind",
+          "era",
+          "site",
+          "region",
+          "reference_images",
+          "text_sources",
+          "validation_status",
+          "sources"
+        ],
+        "title": "LandmarkDetailOut",
+        "type": "object"
+      },
+      "LandmarkListResponse": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Version"
+          },
+          "landmarks": {
+            "items": {
+              "$ref": "#/components/schemas/LandmarkOut"
+            },
+            "title": "Landmarks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dataset_version",
+          "count",
+          "landmarks"
+        ],
+        "title": "LandmarkListResponse",
+        "type": "object"
+      },
+      "LandmarkOut": {
+        "description": "A landmark this service can recognise: it has reference photographs in the gallery.",
+        "properties": {
+          "aliases_en": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases En",
+            "type": "array"
+          },
+          "era": {
+            "title": "Era",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "reference_images": {
+            "description": "Reference photographs of this landmark in the gallery index.",
+            "title": "Reference Images",
+            "type": "integer"
+          },
+          "region": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "site": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "text_sources": {
+            "description": "Documents of the text corpus that can be quoted about it.",
+            "title": "Text Sources",
+            "type": "integer"
+          },
+          "validation_status": {
+            "description": "The registry's status of the identity; `unvalidated` until its labels are audited.",
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name_en",
+          "name_ar",
+          "aliases_en",
+          "kind",
+          "era",
+          "site",
+          "region",
+          "reference_images",
+          "text_sources",
+          "validation_status"
+        ],
+        "title": "LandmarkOut",
+        "type": "object"
+      },
+      "LimitsOut": {
+        "description": "What a request must respect. The image type is decided from the bytes of the upload.",
+        "properties": {
+          "allowed_image_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Image Types",
+            "type": "array"
+          },
+          "images_persisted": {
+            "description": "Whether uploaded photographs are kept after the response. Always false: this service has no code that stores an upload.",
+            "title": "Images Persisted",
+            "type": "boolean"
+          },
+          "max_image_bytes": {
+            "title": "Max Image Bytes",
+            "type": "integer"
+          },
+          "max_image_pixels": {
+            "title": "Max Image Pixels",
+            "type": "integer"
+          },
+          "max_question_chars": {
+            "title": "Max Question Chars",
+            "type": "integer"
+          },
+          "max_request_bytes": {
+            "title": "Max Request Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_image_bytes",
+          "max_image_pixels",
+          "max_request_bytes",
+          "allowed_image_types",
+          "max_question_chars",
+          "images_persisted"
+        ],
+        "title": "LimitsOut",
+        "type": "object"
+      },
+      "NoticeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name_en",
+          "name_ar"
+        ],
+        "title": "PlaceOut",
+        "type": "object"
+      },
+      "SiteHintOut": {
+        "properties": {
+          "candidate_landmark_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidate Landmark Ids",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "candidate_landmark_ids",
+          "reason"
+        ],
+        "title": "SiteHintOut",
+        "type": "object"
+      },
+      "SourceOut": {
+        "description": "A text source that can be quoted about a landmark, as pinned in the corpus.",
+        "properties": {
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "scope": {
+            "description": "`landmark`, `site` or `mention`: what the document is about.",
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_id",
+          "title",
+          "publisher",
+          "kind",
+          "url",
+          "license",
+          "scope"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "TextEvidenceOut": {
+        "properties": {
+          "attribution_text": {
+            "title": "Attribution Text",
+            "type": "string"
+          },
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "landmark_id": {
+            "title": "Landmark Id",
+            "type": "string"
+          },
+          "lang": {
+            "title": "Lang",
+            "type": "string"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "related_landmark_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Related Landmark Ids",
+            "type": "array"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "support": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "landmark_id",
+          "text",
+          "source_url",
+          "license",
+          "attribution_text",
+          "lang",
+          "score"
+        ],
+        "title": "TextEvidenceOut",
+        "type": "object"
+      },
+      "VerificationIssueOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "VerificationIssueOut",
+        "type": "object"
+      },
+      "VersionsOut": {
+        "properties": {
+          "answer_policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Policy"
+          },
+          "api": {
+            "title": "Api",
+            "type": "string"
+          },
+          "calibrated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibrated At"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract"
+          },
+          "dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Version"
+          },
+          "fusion_policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fusion Policy"
+          },
+          "gallery_size": {
+            "title": "Gallery Size",
+            "type": "integer"
+          },
+          "license_table": {
+            "title": "License Table",
+            "type": "string"
+          },
+          "manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Sha256"
+          },
+          "min_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Margin"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "package": {
+            "title": "Package",
+            "type": "string"
+          },
+          "recognizer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognizer"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "split_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split Version"
+          },
+          "text_retriever": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Retriever"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "api",
+          "package",
+          "model_id",
+          "gallery_size",
+          "license_table"
+        ],
+        "title": "VersionsOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.\n\n**What it does.** `POST /v1/identify` takes a photograph and returns a decision: one of the supported\nlandmarks (`GET /v1/landmarks`) or `unknown`. `POST /v1/ask` returns the same decision with a grounded\nanswer whose sentences cite the evidence returned with it. An answer is made of statements quoted from the\nlisted sources and checked by rules; no statement is human-verified, and a rule check does not establish\nthat a statement is true.\n\n**Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the\nquestion length are served by `GET /v1/limits`. The type is decided from the image bytes: the file name and\nthe declared content type are ignored. Images are decoded in memory and are not stored.\n\n**Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies\nbetween the acceptance threshold (0) and the top of the scale (1). Neither is a probability.\n\n**Errors.** Every error is an `ErrorResponse` with a stable `code`, a `detail` for a person and the\n`request_id` that is also sent as `X-Request-ID`. A `detail` is a fixed sentence: it never contains a path,\na trace or what the client sent. Besides the responses listed with each operation, any address can answer\n404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared\n`Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses\nas soon as the bytes read pass that limit).\n",
+    "summary": "Egyptian landmark recognition with grounded, cited answers (research demonstration).",
+    "title": "Blitz: Eye of Ra",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/ask": {
+      "post": {
+        "operationId": "ask_v1_ask_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ask_v1_ask_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The upload is not a readable image (`invalid_image`), or the body is not readable multipart form data (`malformed_request`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The image has too many bytes or pixels (`image_too_large`, `image_too_many_pixels`), or the whole request body is above the limit (`request_too_large`)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The image is of a type that is not accepted (`unsupported_image_type`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is not valid: the image is missing, or a part is sent more than once (`invalid_request`); or the question is longer than the limit (`invalid_question`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "Identify the landmark and answer a question about it from cited evidence",
+        "tags": [
+          "recognition"
+        ]
+      }
+    },
+    "/v1/evidence/images/{image_id}": {
+      "get": {
+        "description": "Served for any photograph of the gallery whose license and attribution passed validation, and only when the service is configured to serve them. Display it with the attribution, the license and the source link of the evidence item it belongs to.",
+        "operationId": "evidence_image_v1_evidence_images__image_id__get",
+        "parameters": [
+          {
+            "description": "A gallery image id.",
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "description": "A gallery image id.",
+              "pattern": "^img_[0-9a-f]{16}$",
+              "title": "Image Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "A JPEG no larger than 360 pixels on its longer side."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No reduced copy is served for this id (`evidence_image_not_found`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The id is not an image id (`invalid_request`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "A reduced copy of a reference photograph",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "health_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          }
+        },
+        "summary": "Liveness",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/identify": {
+      "post": {
+        "operationId": "identify_v1_identify_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_identify_v1_identify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The upload is not a readable image (`invalid_image`), or the body is not readable multipart form data (`malformed_request`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The image has too many bytes or pixels (`image_too_large`, `image_too_many_pixels`), or the whole request body is above the limit (`request_too_large`)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The image is of a type that is not accepted (`unsupported_image_type`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is not valid: the image is missing, or the image or a question part is sent more than once (`invalid_request`). A single question part is ignored."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "Identify the landmark in a photograph, or say that it is unknown",
+        "tags": [
+          "recognition"
+        ]
+      }
+    },
+    "/v1/landmarks": {
+      "get": {
+        "operationId": "landmarks_v1_landmarks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandmarkListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "The landmarks this service can recognise",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/v1/landmarks/{landmark_id}": {
+      "get": {
+        "operationId": "landmark_v1_landmarks__landmark_id__get",
+        "parameters": [
+          {
+            "description": "A landmark id.",
+            "in": "path",
+            "name": "landmark_id",
+            "required": true,
+            "schema": {
+              "description": "A landmark id.",
+              "pattern": "^lm_[a-z0-9_]{1,80}$",
+              "title": "Landmark Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandmarkDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No supported landmark has this id (`landmark_not_found`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The id is not a landmark id (`invalid_request`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "One supported landmark with its text sources",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/v1/limits": {
+      "get": {
+        "operationId": "limits_v1_limits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          }
+        },
+        "summary": "Upload and question limits",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/version": {
+      "get": {
+        "operationId": "version_v1_version_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The recognition pipeline is not available (`pipeline_unavailable`)."
+          }
+        },
+        "summary": "Model, index, dataset and policy versions",
+        "tags": [
+          "service"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Liveness, versions and limits.",
+      "name": "service"
+    },
+    {
+      "description": "The landmarks this service can recognise.",
+      "name": "catalogue"
+    },
+    {
+      "description": "Identification and grounded answers for an uploaded photograph.",
+      "name": "recognition"
+    },
+    {
+      "description": "Reduced copies of the reference photographs shown as evidence.",
+      "name": "evidence"
+    }
+  ]
+}

@@ -224,7 +224,7 @@ def test_answer_states_confidence_and_photographers_and_skips_related_passages(
     )
     pack = EvidencePack(decision, visual, (related, plain))
     answer = compose_answer(pack, registry, question="Who built the citadel?")
-    assert answer.sentences[1].startswith("The calibrated recognition confidence is 0.35")
+    assert answer.sentences[1].startswith("The match score is 0.35")
     assert "2 reference photographs by 2 photographers" in answer.sentences[1]
     assert answer.sentences[1].endswith("[V1][V2].")
     quoted = list(answer.sentences[2:])

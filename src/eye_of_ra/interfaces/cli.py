@@ -23,6 +23,7 @@ from eye_of_ra.domain.errors import DomainError, ValidationIssue
 from eye_of_ra.interfaces import (
     cli_answer_audit,
     cli_answers,
+    cli_api,
     cli_fusion,
     cli_gate3,
     cli_provenance,
@@ -64,6 +65,7 @@ def build_parser(settings: Settings) -> argparse.ArgumentParser:
     cli_answer_audit.register(commands, settings)
     cli_provenance.register(commands, settings)
     cli_gate3.register(commands, settings)
+    cli_api.register(commands, settings)
     return parser
 
 

@@ -198,7 +198,7 @@ def test_identify_and_ask_expose_fusion_fields(client: TestClient) -> None:
     ).json()
     assert ask["versions"]["fusion_policy"] == "diverse"
     assert all("related_landmark_ids" in item for item in ask["text_evidence"])
-    assert ask["answer"]["sentences"][1].startswith("The calibrated recognition confidence")
+    assert ask["answer"]["sentences"][1].startswith("The match score is ")
     unknown = client.post(
         "/v1/identify", files={"image": ("q.jpg", fakes.distractor_jpeg(5), "image/jpeg")}
     ).json()

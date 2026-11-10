@@ -40,7 +40,7 @@ first and the rest follows when the annotation files are back.
 ## Procedure
 
 1. `eye-of-ra answer-audit-package --check` reports CURRENT (this package: 147 answers,
-   133 claims, content hash `88f7a0c3fa76a39e35bf6249bdaa3b11d6b14b2aa9f7a31dd251b8f2a436e422`). If it reports STALE,
+   133 claims, content hash `6f3f3976bda830504fbd98aac853534755a874b2cfa39b342f3aa690ee351232`). If it reports STALE,
    regenerate the package before anyone starts.
 2. Write a bundle for each annotator and give each only their bundle.
 3. Collect each annotator's two files into `annotations/` of this package.

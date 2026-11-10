@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 import time
 from pathlib import Path
@@ -58,6 +59,12 @@ from eye_of_ra.interfaces.composition import (
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+SERVE_SETUP_HELP = (
+    "The demonstration needs the built slice: the manifest, the image store, the gallery index, the "
+    "calibration file, the text corpus and the cached encoder weights. README.md (Demonstration) lists the "
+    "steps: build-corpus, build-gallery and calibrate for the slice. Nothing is served in their absence."
+)
 
 
 def register(commands: Any, settings: Settings) -> None:
@@ -136,7 +143,7 @@ def register(commands: Any, settings: Settings) -> None:
     ask.add_argument("image", type=Path, help="image file")
     ask.add_argument("--question", default=None, help="optional question about the landmark")
     ask.add_argument("--json", action="store_true", help="print the full result as JSON")
-    serve = add("serve", "run the v1 HTTP API", cmd_serve)
+    serve = add("serve", "run the v1 HTTP API and the demonstration page", cmd_serve)
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
 
@@ -431,12 +438,66 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     import uvicorn  # noqa: PLC0415 - server import deferred to use
 
-    from eye_of_ra.interfaces.api import create_app  # noqa: PLC0415
-    from eye_of_ra.interfaces.composition import cached_pipeline  # noqa: PLC0415
+    from eye_of_ra.interfaces.api import (  # noqa: PLC0415
+        UnsupportedConfigurationError,
+        check_settings,
+        create_app,
+    )
+    from eye_of_ra.interfaces.composition import PipelineUnavailableError, cached_pipeline  # noqa: PLC0415
 
-    app = create_app(lambda: cached_pipeline(settings), settings)
-    uvicorn.run(app, host=args.host, port=args.port, log_level=settings.log_level.lower())
+    try:
+        check_settings(settings)
+    except UnsupportedConfigurationError as exc:
+        print(f"The settings cannot be served: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    configure_service_logging(settings.log_level)
+
+    # Load the model, the gallery and the corpus before listening: a server that cannot recognise anything
+    # must not start as if it could, and the first request must not wait for the model.
+    try:
+        pipeline = cached_pipeline(settings)
+        app = create_app(lambda: pipeline, settings)
+    except (PipelineUnavailableError, OSError, RuntimeError) as exc:
+        print(f"The recognition pipeline cannot be started ({type(exc).__name__}): {exc}", file=sys.stderr)
+        print(SERVE_SETUP_HELP, file=sys.stderr)
+        return EXIT_FAILED
+    if args.host not in LOOPBACK_HOSTS:
+        print(
+            f"WARNING: listening on {args.host}. This demonstration has no authentication and no rate "
+            "limiting (Milestone 11); do not expose it to a network you do not control.",
+            file=sys.stderr,
+        )
+    shown = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host  # noqa: S104 - printed, not bound
+    shown = f"[{shown}]" if ":" in shown else shown
+    print(
+        f"Eye of Ra demonstration: http://{shown}:{args.port}/ "
+        f"({len(pipeline.catalogue)} landmarks; API under /v1, contract at /v1/openapi.json)",
+        flush=True,
+    )
+    # No access log: it would record client addresses. The application logs what an operator needs (why
+    # a pipeline is unavailable, where an unhandled error happened) and nothing a client sent.
+    # ws='none': no WebSocket handling, so a WebSocket library installed later cannot log handshakes.
+    uvicorn.run(
+        app,
+        host=args.host,
+        port=args.port,
+        log_level=settings.log_level.lower(),
+        access_log=False,
+        ws="none",
+    )
     return EXIT_OK
+
+
+def configure_service_logging(level: str) -> None:
+    """One handler with time, level and logger name for the messages of this package (the reason a
+    pipeline is unavailable, where an unhandled error happened); nothing else is configured here."""
+    package = logging.getLogger("eye_of_ra")
+    if not package.handlers:
+        handler = logging.StreamHandler(sys.stderr)
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+        package.addHandler(handler)
+    package.setLevel(level)
+    package.propagate = False
 
 
 def _result_dict(result: Any) -> dict[str, Any]:

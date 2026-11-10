@@ -5,7 +5,7 @@
   "agreement_measured": false,
   "human_validation": "DELEGATED / PENDING",
   "delegation": "The audit is delegated to an independent second developer and is scheduled after the last milestone of the project (D-032). Engineering does not wait for it; no criterion that needs this audit is reported as passed until it has been done.",
-  "content_sha256": "88f7a0c3fa76a39e35bf6249bdaa3b11d6b14b2aa9f7a31dd251b8f2a436e422",
+  "content_sha256": "6f3f3976bda830504fbd98aac853534755a874b2cfa39b342f3aa690ee351232",
   "handoff": {
     "rule": "key.json must never be supplied to an annotator before that annotator has finished and returned both annotation files; see HANDOFF.md.",
     "give_to_annotators": [
@@ -34,15 +34,15 @@
   "claim_support_target_ac10": 0.95,
   "annotators": [],
   "note": "Prepared by software. No answer has been judged by a person. The three later states change only when annotators return completed templates and the scoring command is run on them.",
-  "prepared_at": "2026-11-10T11:01:41Z",
+  "prepared_at": "2026-11-10T18:19:06Z",
   "package_version": "0.4.0.dev0",
   "provenance": {
-    "base_commit": "735d097f60ad903e784032b5881a17b60745d5a2",
+    "base_commit": "56456dc000d81c8191227db2a7c68db0fd988848",
     "source_matches_base_commit": false,
     "note": "The working tree held uncommitted source changes on top of the base commit. The base commit does NOT contain the code that ran; the source snapshot identifies it.",
     "source_snapshot": {
-      "sha256": "c0e57b5c19f11e39adf66d471adeba734206677075d5fac6a5f151331c3c4f1d",
-      "files": 141,
+      "sha256": "90e74641c846d0e5afcf5bec77d3db7fc3ab80b53d4481ad16c419ae1004b462",
+      "files": 178,
       "paths": [
         "src",
         "tests",

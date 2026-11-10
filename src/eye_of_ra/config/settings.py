@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     max_image_bytes: int = Field(default=_DEFAULT_MAX_IMAGE_BYTES, gt=0)
     max_image_pixels: int = Field(default=_DEFAULT_MAX_IMAGE_PIXELS, gt=0)
     allowed_mime_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
+    evidence_thumbnails: bool = True
+    """Serve reduced copies of gallery photographs as evidence (``/v1/evidence/images/{id}``): only
+    photographs whose license and attribution passed validation, always shown with both. When off,
+    evidence is listed with its source link and attribution only."""
 
     @field_validator("log_level")
     @classmethod
