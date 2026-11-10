@@ -404,11 +404,18 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
             f"site hint: {result.pack.site_hint.site_id} "
             f"{[c.landmark_id for c in result.pack.site_hint.candidates]}"
         )
+    print(f"answer status: {result.answer.status.value}")
     print("answer:" if not result.answer.abstained else f"abstained: {result.answer.abstain_reason}")
     if not result.answer.abstained:
         print(result.answer.text)
         for citation in result.answer.citations:
             print(f"  [{citation.label}] -> {citation.evidence_id}")
+        for notice in result.answer.notices:
+            print(f"  notice {notice.code}: {notice.text}")
+        for verdict in result.claim_verdicts:
+            print(f"  claim {verdict.index} {verdict.outcome.value}: {verdict.reason}")
+    for issue in result.verification:
+        print(f"  withheld: {issue.render()}")
     return EXIT_OK
 
 
@@ -425,6 +432,7 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
 
 def _result_dict(result: Any) -> dict[str, Any]:
     decision = result.decision
+    verdicts = result.claim_verdicts
     return {
         "decision": {
             "status": "unknown" if hasattr(decision, "reason") else "identified",
@@ -472,8 +480,30 @@ def _result_dict(result: Any) -> dict[str, Any]:
         ),
         "answer": {
             "text": result.answer.text,
+            "text_with_notices": result.answer.full_text,
             "citations": [{"label": c.label, "evidence_id": c.evidence_id} for c in result.answer.citations],
             "abstained": result.answer.abstained,
             "abstain_reason": result.answer.abstain_reason,
+            "status": result.answer.status.value,
+            "question_intent": result.answer.question_intent,
+            "notices": [{"code": n.code, "text": n.text} for n in result.answer.notices],
+            "claims": [
+                {
+                    "kind": claim.kind.value,
+                    "labels": list(claim.labels),
+                    "quote": claim.quote,
+                    "time_sensitive": claim.time_sensitive,
+                    "as_of": claim.as_of,
+                    "disputed": claim.disputed,
+                    "scope": claim.scope,
+                    "source_doc_ids": list(claim.source_doc_ids),
+                    "source_class": claim.source_class,
+                    "corroborated_by": list(claim.corroborated_by),
+                    "contradicted_by": list(claim.contradicted_by),
+                    "verification": verdicts[index].as_dict() if index < len(verdicts) else None,
+                }
+                for index, claim in enumerate(result.answer.claims)
+            ],
+            "verification_issues": [issue.code for issue in result.verification],
         },
     }

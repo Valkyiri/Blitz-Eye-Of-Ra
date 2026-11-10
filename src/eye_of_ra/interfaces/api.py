@@ -18,6 +18,7 @@ from eye_of_ra.adapters.image_store import ImageInputError, PillowDecoder
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.errors import DomainError
+from eye_of_ra.domain.grounding import ClaimVerdict
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
 from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_decoder
@@ -78,13 +79,69 @@ class CitationOut(BaseModel):
     sentence_index: int
 
 
+class ClaimVerificationOut(BaseModel):
+    """What the rule-based verifier found for one claim: one result per question (``passed``, ``failed`` or
+    ``not_applicable``), the level of factual support and the reason in words. These are rule checks on the
+    retrieved evidence; none of them establishes that a statement is true."""
+
+    citation_validity: str
+    verbatim_integrity: str
+    entity_scope: str
+    question_relevance: str
+    temporal_support: str
+    factual_support: str
+    outcome: str
+    reason: str
+
+
+class ClaimOut(BaseModel):
+    """One answer sentence as a typed claim (Milestone 8): its kind, the evidence it cites and, for a
+    statement quoted from a text source, the quoted words and the date the source gives for them."""
+
+    sentence_index: int
+    kind: str
+    subject_landmark_id: str
+    labels: list[str]
+    evidence_ids: list[str]
+    quote: str | None = None
+    listing: str | None = None
+    time_sensitive: bool = False
+    as_of: str | None = None
+    disputed: bool = False
+    scope: str | None = None
+    source_doc_ids: list[str] = Field(default_factory=list)
+    source_class: str | None = None
+    corroborated_by: list[str] = Field(default_factory=list)
+    contradicted_by: list[str] = Field(default_factory=list)
+    verification: ClaimVerificationOut | None = None
+
+
+class NoticeOut(BaseModel):
+    code: str
+    text: str
+
+
+class VerificationIssueOut(BaseModel):
+    code: str
+    message: str
+    location: str | None = None
+
+
 class AnswerOut(BaseModel):
     text: str
+    """The cited sentences joined (unchanged since Milestone 4): every sentence carries a citation."""
+    text_with_notices: str = ""
+    """The sentences with the notices in reading order, for display (added in Milestone 8)."""
     sentences: list[str]
     citations: list[CitationOut]
     abstained: bool
     abstain_reason: str | None
     lang: str
+    status: str = "answered"
+    question_intent: str | None = None
+    claims: list[ClaimOut] = Field(default_factory=list)
+    notices: list[NoticeOut] = Field(default_factory=list)
+    verification_issues: list[VerificationIssueOut] = Field(default_factory=list)
 
 
 class VersionsOut(BaseModel):
@@ -103,6 +160,7 @@ class VersionsOut(BaseModel):
     calibrated_at: str | None = None
     text_retriever: str | None = None
     fusion_policy: str | None = None
+    answer_policy: str | None = None
 
 
 class IdentifyResponse(BaseModel):
@@ -204,7 +262,49 @@ def _versions(active: SlicePipeline) -> VersionsOut:
         calibrated_at=meta.get("calibrated_at"),
         text_retriever=meta.get("text_retriever"),
         fusion_policy=meta.get("fusion_policy"),
+        answer_policy=meta.get("answer_policy"),
     )
+
+
+def _verification(verdict: ClaimVerdict) -> ClaimVerificationOut:
+    return ClaimVerificationOut(
+        citation_validity=verdict.citation_validity.value,
+        verbatim_integrity=verdict.verbatim_integrity.value,
+        entity_scope=verdict.entity_scope.value,
+        question_relevance=verdict.question_relevance.value,
+        temporal_support=verdict.temporal_support.value,
+        factual_support=verdict.factual_support.value,
+        outcome=verdict.outcome.value,
+        reason=verdict.reason,
+    )
+
+
+def _claims(result: PipelineResult) -> list[ClaimOut]:
+    """The claims of the answer that was sent (rejected ones were removed before this point), each with
+    the verifier's results for it."""
+    labels = result.answer.labels
+    verdicts = result.claim_verdicts
+    return [
+        ClaimOut(
+            sentence_index=index,
+            kind=claim.kind.value,
+            subject_landmark_id=claim.subject_landmark_id,
+            labels=list(claim.labels),
+            evidence_ids=[labels[label] for label in claim.labels if label in labels],
+            quote=claim.quote,
+            listing=claim.listing,
+            time_sensitive=claim.time_sensitive,
+            as_of=claim.as_of,
+            disputed=claim.disputed,
+            scope=claim.scope,
+            source_doc_ids=list(claim.source_doc_ids),
+            source_class=claim.source_class,
+            corroborated_by=list(claim.corroborated_by),
+            contradicted_by=list(claim.contradicted_by),
+            verification=_verification(verdicts[index]) if index < len(verdicts) else None,
+        )
+        for index, claim in enumerate(result.answer.claims)
+    ]
 
 
 def _site_hint(result: PipelineResult) -> SiteHintOut | None:
@@ -279,6 +379,7 @@ def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: flo
         site_hint=_site_hint(result),
         answer=AnswerOut(
             text=answer.text,
+            text_with_notices=answer.full_text,
             sentences=list(answer.sentences),
             citations=[
                 CitationOut(label=c.label, evidence_id=c.evidence_id, sentence_index=c.sentence_index)
@@ -287,6 +388,14 @@ def _ask_response(result: PipelineResult, active: SlicePipeline, elapsed_ms: flo
             abstained=answer.abstained,
             abstain_reason=answer.abstain_reason,
             lang=answer.lang,
+            status=answer.status.value,
+            question_intent=answer.question_intent,
+            claims=_claims(result),
+            notices=[NoticeOut(code=notice.code, text=notice.text) for notice in answer.notices],
+            verification_issues=[
+                VerificationIssueOut(code=issue.code, message=issue.message, location=issue.location)
+                for issue in result.verification
+            ],
         ),
         versions=_versions(active),
         timings_ms={"total": elapsed_ms},

@@ -25,6 +25,7 @@ from eye_of_ra.application.fusion_eval import evaluate_fusion, examples_from_rec
 from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
+from eye_of_ra.domain.answers import AnswerPolicy
 from eye_of_ra.domain.records import Split
 from eye_of_ra.domain.retrieval_metrics import percentile
 from eye_of_ra.domain.visual_evidence import FusionPolicy
@@ -39,6 +40,8 @@ from eye_of_ra.interfaces.composition import (
 EXIT_OK = 0
 EXIT_USAGE = 2
 DEFAULT_QUESTIONS = Path("data/corpus/eval/questions-0.1.0.json")
+FUSION_EVAL_TEXT_K = 3
+"""Text passages per answer in the Milestone 7 evaluation (the pipeline default at that time)."""
 
 
 def register(commands: Any, settings: Settings) -> None:
@@ -82,7 +85,10 @@ def cmd_evaluate_fusion(args: argparse.Namespace, settings: Settings) -> int:
         return EXIT_USAGE
     try:
         pipelines: dict[str, SlicePipeline] = {
-            policy.value: build_pipeline(settings, fusion_policy=policy) for policy in policies
+            policy.value: build_pipeline(
+                settings, fusion_policy=policy, answer_policy=AnswerPolicy.TEMPLATE, text_k=FUSION_EVAL_TEXT_K
+            )
+            for policy in policies
         }
     except PipelineUnavailableError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -115,14 +121,14 @@ def cmd_evaluate_fusion(args: argparse.Namespace, settings: Settings) -> int:
     )
     report["evaluation_seconds"] = round(time.perf_counter() - started, 1)
     if args.latency_sample > 0:
-        report["latency_ms"] = _latency(
+        report["latency_ms"] = measure_latency(
             pipelines, records, paths.manifest, settings, examples, args.latency_sample
         )
     report.update(
         {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "package_version": __version__,
-            "git_commit": _git_commit(),
+            "git_commit": git_commit(),
             "slice_id": spec.slice_id,
             "dataset_version": spec.dataset_version,
             "splits": [split.value for split in splits],
@@ -160,7 +166,7 @@ def cmd_evaluate_fusion(args: argparse.Namespace, settings: Settings) -> int:
     return EXIT_OK
 
 
-def _latency(
+def measure_latency(
     pipelines: dict[str, SlicePipeline],
     records: list[dict[str, Any]],
     manifest: Path,
@@ -196,7 +202,7 @@ def _latency(
     return timings
 
 
-def _git_commit() -> str | None:
+def git_commit() -> str | None:
     try:
         result = subprocess.run(
             ["git", "rev-parse", "HEAD"],  # noqa: S607 - git resolved on PATH, as the CI runner does

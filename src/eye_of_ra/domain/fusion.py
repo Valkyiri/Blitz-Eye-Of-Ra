@@ -44,6 +44,7 @@ __all__ = [
     "SiteHint",
     "annotate_related_landmarks",
     "confidence_flags",
+    "ensure_related_annotation",
     "hypotheses_by_site",
     "quotable",
     "site_hint_for",
@@ -89,6 +90,16 @@ def annotate_related_landmarks(
             dataclasses.replace(passage, related_landmark_ids=tuple(sorted(others)) if about_other else ())
         )
     return tuple(annotated)
+
+
+def ensure_related_annotation(
+    passages: Sequence[TextEvidence], landmark_id: str, aliases: AliasTable | None
+) -> tuple[TextEvidence, ...]:
+    """``passages`` with related-landmark annotation, computed here when the fusion policy did not (the
+    ``baseline`` policy leaves passages unannotated), so answer rules never depend on the fusion policy."""
+    if aliases is None or any(item.related_landmark_ids for item in passages):
+        return tuple(passages)
+    return annotate_related_landmarks(passages, landmark_id, aliases)
 
 
 def quotable(passage: TextEvidence, asked_about: Sequence[str] = ()) -> bool:

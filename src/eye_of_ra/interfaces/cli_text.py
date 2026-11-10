@@ -41,6 +41,7 @@ from eye_of_ra.domain.corpus import SourceError
 from eye_of_ra.domain.recognition import Identified
 from eye_of_ra.domain.records import Split
 from eye_of_ra.domain.retrieval_metrics import RankingOutcome, paired_comparison
+from eye_of_ra.domain.safety import text_risks
 from eye_of_ra.interfaces.composition import (
     PipelineUnavailableError,
     build_pipeline,
@@ -104,6 +105,11 @@ def cmd_check_corpus(args: argparse.Namespace, settings: Settings) -> int:
             problems.append(f"chunk {chunk.chunk_id}: document {chunk.doc_id} is not recorded in corpus.json")
         if chunk.landmark_id not in spec.landmark_ids:
             problems.append(f"chunk {chunk.chunk_id}: landmark {chunk.landmark_id} is not in the slice")
+        risks = text_risks(chunk.text)
+        if risks:
+            # Instruction-like or markup text in a source is never quoted by the answer layer; in the built
+            # corpus it is an integrity finding to be looked at before the corpus is used.
+            problems.append(f"chunk {chunk.chunk_id}: text is unsafe to quote ({', '.join(sorted(risks))})")
     if str(meta.get("slice_id")) != spec.slice_id:
         problems.append(
             f"corpus.json slice_id {meta.get('slice_id')!r} differs from the spec {spec.slice_id!r}"

@@ -7,14 +7,21 @@ evidence pack -> deterministic grounded answer -> citation verification.
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from eye_of_ra.domain.aliases import AliasTable
-from eye_of_ra.domain.answers import GroundedAnswer, compose_answer, verify_citations
+from eye_of_ra.domain.answer_generation import (
+    CORE_FACT_INTENTS,
+    VISITOR_FACT_INTENTS,
+    AnswerConfig,
+    generate_answer,
+)
+from eye_of_ra.domain.answers import AnswerPolicy, GroundedAnswer, compose_answer, verify_citations
 from eye_of_ra.domain.claims import Conflict, conflicts_among
-from eye_of_ra.domain.corpus import SourceScope
+from eye_of_ra.domain.corpus import CorpusChunk, SourceScope
 from eye_of_ra.domain.errors import ValidationIssue
 from eye_of_ra.domain.evidence import EvidencePack, TextEvidence
 from eye_of_ra.domain.fusion import (
@@ -26,11 +33,14 @@ from eye_of_ra.domain.fusion import (
     quotable,
     site_hint_for,
 )
+from eye_of_ra.domain.grounding import ClaimVerdict, VerificationReport, enforce, verify_claims
 from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, Recognizer, TextRetriever
 from eye_of_ra.domain.queries import MAX_QUESTION_CHARS, PARTIAL_SUPPORT, sanitize_question, support_score
+from eye_of_ra.domain.question_analysis import analyse_question
 from eye_of_ra.domain.recognition import AbstentionPolicy, GalleryHit, Identified, RecognitionDecision
 from eye_of_ra.domain.scoring import RecognitionPolicy
+from eye_of_ra.domain.source_statements import SourceInfo
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 from eye_of_ra.domain.visual_evidence import (
     DEFAULT_MAX_PER_GROUP,
@@ -52,6 +62,7 @@ QUESTION_NAMES_OTHER_LANDMARK = "question_names_other_landmark"
 CONFLICTING_EVIDENCE = "conflicting_evidence"
 """Two returned passages disagree on a measurement or construction date (domain.claims)."""
 WIDER_SCOPE_EVIDENCE = "wider_scope_evidence"
+INTENT_EVIDENCE_ADDED = "intent_evidence_added"
 """A returned passage comes from a site- or mention-scoped document and may concern a related monument."""
 
 
@@ -62,6 +73,17 @@ class PipelineResult:
     pack: EvidencePack
     answer: GroundedAnswer
     verification: tuple[ValidationIssue, ...]
+    claim_verification: VerificationReport | None = None
+    """Per-claim verdicts of the grounded answer before rejected claims were removed."""
+
+    @property
+    def claim_verdicts(self) -> tuple[ClaimVerdict, ...]:
+        """The verdicts of the claims of the answer as sent, aligned with ``answer.claims`` (empty for the
+        template policy and for an abstention)."""
+        if self.claim_verification is None or self.answer.abstained:
+            return ()
+        kept = self.claim_verification.kept()
+        return kept if len(kept) == len(self.answer.claims) else ()
 
 
 class SlicePipeline:
@@ -87,6 +109,14 @@ class SlicePipeline:
         max_per_group: int = DEFAULT_MAX_PER_GROUP,
         near_duplicate_similarity: float = NEAR_DUPLICATE_SIMILARITY,
         low_confidence: float = LOW_CONFIDENCE,
+        answer_policy: AnswerPolicy = AnswerPolicy.GROUNDED,
+        sources: Mapping[str, SourceInfo] | None = None,
+        answer_config: AnswerConfig | None = None,
+        clock: Callable[[], date] = date.today,
+        listing_chunks: Mapping[str, Sequence[CorpusChunk]] | None = None,
+        fact_chunks: Mapping[str, Sequence[CorpusChunk]] | None = None,
+        widen_evidence: bool = True,
+        conflict_chunks: Mapping[str, CorpusChunk] | None = None,
     ) -> None:
         if isinstance(policy, RecognitionPolicy) and recognizer is None:
             raise ValueError("a RecognitionPolicy needs a fitted recognizer")
@@ -110,6 +140,14 @@ class SlicePipeline:
         self._max_per_group = max_per_group
         self._near_duplicate_similarity = near_duplicate_similarity
         self._low_confidence = low_confidence
+        self._answer_policy = answer_policy
+        self._sources = dict(sources or {})
+        self._answer_config = answer_config or AnswerConfig(low_confidence=low_confidence)
+        self._clock = clock
+        self._listing_chunks = {key: tuple(value) for key, value in (listing_chunks or {}).items()}
+        self._fact_chunks = {key: tuple(value) for key, value in (fact_chunks or {}).items()}
+        self._widen_evidence = widen_evidence
+        self._conflict_chunks = dict(conflict_chunks or {})
 
     @property
     def model_id(self) -> str:
@@ -136,11 +174,33 @@ class SlicePipeline:
                 "threshold": self._policy.min_similarity,
                 "min_margin": self._policy.min_margin,
             }
-        return {**base, "fusion_policy": self._fusion_policy.value, **self._policy_metadata}
+        return {
+            **base,
+            "fusion_policy": self._fusion_policy.value,
+            "answer_policy": self._answer_policy.value,
+            **self._policy_metadata,
+        }
 
     @property
     def fusion_policy(self) -> FusionPolicy:
         return self._fusion_policy
+
+    @property
+    def answer_policy(self) -> AnswerPolicy:
+        return self._answer_policy
+
+    @property
+    def aliases(self) -> AliasTable | None:
+        return self._aliases
+
+    @property
+    def sources(self) -> Mapping[str, SourceInfo]:
+        """The pinned source catalogue: only its documents may be quoted by the grounded policy."""
+        return self._sources
+
+    @property
+    def registry(self) -> LandmarkRegistry:
+        return self._registry
 
     @property
     def min_margin(self) -> float:
@@ -170,11 +230,63 @@ class SlicePipeline:
         decision, hits = self.identify_vector(vector)
         asked = self._asked_landmarks(question)
         pack = self._fuse(decision, hits, question, asked)
-        answer = compose_answer(pack, self._registry, question, asked_landmarks=asked)
-        issues = verify_citations(answer, pack)
+        answer, report = self._answer_for(pack, question, asked)
+        issues = list(verify_citations(answer, pack))
         if issues:
             answer = GroundedAnswer((), (), abstained=True, abstain_reason="Citation verification failed.")
-        return PipelineResult(decision, hits, pack, answer, tuple(issues))
+        if report is not None:
+            issues.extend(report.issues)
+        return PipelineResult(decision, hits, pack, answer, tuple(issues), report)
+
+    def answer_pack(
+        self, pack: EvidencePack, question: str | None = None
+    ) -> tuple[GroundedAnswer, VerificationReport | None]:
+        """The answer this pipeline's policy gives for a given evidence pack, with the claim verification
+        report of the grounded policy. Evaluation uses it to answer from packs it has altered."""
+        question = sanitize_question(question, self._max_question_chars)
+        return self._answer_for(pack, question, self._asked_landmarks(question))
+
+    def _answer_for(
+        self, pack: EvidencePack, question: str | None, asked: tuple[str, ...]
+    ) -> tuple[GroundedAnswer, VerificationReport | None]:
+        if self._answer_policy is AnswerPolicy.TEMPLATE:
+            return compose_answer(pack, self._registry, question, asked_landmarks=asked), None
+        return self._grounded_answer(pack, question, asked)
+
+    def _grounded_answer(
+        self, pack: EvidencePack, question: str | None, asked: tuple[str, ...]
+    ) -> tuple[GroundedAnswer, VerificationReport]:
+        """Generate, verify every claim and remove what fails. Any error while doing so yields an abstention:
+        a defect must never surface as a confident answer."""
+        try:
+            today = self._clock()
+            draft = generate_answer(
+                pack,
+                self._registry,
+                question,
+                aliases=self._aliases,
+                sources=self._sources,
+                today=today,
+                config=self._answer_config,
+            )
+            report = verify_claims(
+                draft,
+                pack,
+                self._registry,
+                question=question,
+                aliases=self._aliases,
+                asked_landmarks=asked,
+                sources=self._sources,
+                today=today,
+                config=self._answer_config,
+            )
+            return enforce(draft, report), report
+        except Exception as exc:  # fail closed on any generation or verification defect
+            failure = ValidationIssue("ANS-GENERATION-ERROR", f"{type(exc).__name__} while answering")
+            abstained = GroundedAnswer(
+                (), (), abstained=True, abstain_reason="The answer could not be produced safely."
+            )
+            return abstained, VerificationReport((), (failure,))
 
     def _asked_landmarks(self, question: str | None) -> tuple[str, ...]:
         if not question or self._aliases is None:
@@ -208,7 +320,11 @@ class SlicePipeline:
         flags: set[str] = set(selection.flags)
         text: tuple[TextEvidence, ...]
         if question:
-            found = self._retriever.search(question, [landmark_id], self._text_k)
+            found = list(self._retriever.search(question, [landmark_id], self._text_k))
+            extra = self._intent_evidence(question, landmark_id, {hit.chunk_id for hit in found})
+            if extra:
+                found.extend(extra)
+                flags.add(INTENT_EVIDENCE_ADDED)
             text = tuple(dataclasses.replace(hit, support=support_score(question, hit.text)) for hit in found)
             if not text:
                 flags.add(NO_PASSAGE_FOR_QUESTION)
@@ -230,6 +346,54 @@ class SlicePipeline:
         if self._conflicts and conflicts_among(self._conflicts, [item.chunk_id for item in text]):
             flags.add(CONFLICTING_EVIDENCE)
         return EvidencePack(decision, selection.evidence, text, frozenset(flags))
+
+    def _intent_evidence(self, question: str, landmark_id: str, seen: set[str]) -> list[TextEvidence]:
+        """Passages the grounded answer policy adds by rule, after the retrieved ones and never instead of
+        them. (1) The same search without the landmark's name: retrieval is already restricted to the
+        landmark, so its name only crowds out the word the question is about. (2) For a core-fact question
+        (what, where, when built, by whom, how big) the landmark's structured statements and opening
+        passages. (3) For hours, prices and opening its own guide listing. (4) For a core-fact question the
+        passages recorded at corpus build as conflicting with a passage already present. The retriever and
+        its ranking are unchanged; added passages rank after the retrieved ones. (5) For a *how many*
+        question a search for the counted thing with the landmark's own name."""
+        if self._answer_policy is not AnswerPolicy.GROUNDED or not self._widen_evidence:
+            return []
+        extra: list[TextEvidence] = []
+        if self._aliases is not None:
+            focused = self._aliases.without_mentions(question, landmark_id)
+            if focused and focused != self._aliases.normalised(question):
+                extra.extend(self._retriever.search(focused, [landmark_id], self._text_k))
+        profile = analyse_question(question, landmark_id, self._aliases)
+        intent = profile.intent
+        landmark = self._registry.landmark(landmark_id)
+        if profile.counted_word and landmark is not None:
+            # (5) For "how many X": a search for X together with the landmark's own name. A count for the
+            # monument is easily outranked by a count for its site or by the question's other words.
+            counted = f"{landmark.name_en} {profile.counted_word}"
+            extra.extend(self._retriever.search(counted, [landmark_id], self._text_k))
+        if intent in CORE_FACT_INTENTS:
+            extra.extend(chunk.as_evidence(0.0) for chunk in self._fact_chunks.get(landmark_id, ()))
+            extra.extend(self._retriever.overview(landmark_id, self._text_k))
+        elif intent in VISITOR_FACT_INTENTS:
+            listings = self._listing_chunks.get(landmark_id, ())[: self._text_k]
+            extra.extend(chunk.as_evidence(0.0) for chunk in listings)
+        if intent in CORE_FACT_INTENTS:
+            # (4) A passage the corpus build recorded as disagreeing with one of these on a measure or a
+            # date: without it a disputed value would be quoted as if it were the only one.
+            present = seen | {item.chunk_id for item in extra}
+            for conflict in self._conflicts:
+                if conflict.landmark_id == landmark_id and conflict.chunk_ids & present:
+                    extra.extend(
+                        self._conflict_chunks[chunk_id].as_evidence(0.0)
+                        for chunk_id in sorted(conflict.chunk_ids - present)
+                        if chunk_id in self._conflict_chunks
+                    )
+        added: list[TextEvidence] = []
+        for item in extra:
+            if item.chunk_id not in seen:
+                seen.add(item.chunk_id)
+                added.append(item)
+        return added
 
     def _candidate_vectors(
         self, hits: tuple[GalleryHit, ...], landmark_id: str

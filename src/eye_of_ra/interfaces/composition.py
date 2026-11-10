@@ -4,12 +4,20 @@ instantiated for production use."""
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from eye_of_ra.adapters.corpus import read_aliases, read_conflicts, read_corpus, read_corpus_metadata
+from eye_of_ra.adapters.corpus import (
+    CorpusError,
+    documents_by_id,
+    read_aliases,
+    read_conflicts,
+    read_corpus,
+    read_corpus_metadata,
+)
 from eye_of_ra.adapters.image_store import ImageStore, PillowDecoder
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
@@ -21,14 +29,17 @@ from eye_of_ra.application.build_gallery import gallery_records
 from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.aliases import AliasTable
+from eye_of_ra.domain.answer_generation import AnswerConfig, own_listing_chunks
+from eye_of_ra.domain.answers import AnswerPolicy
 from eye_of_ra.domain.claims import Conflict
-from eye_of_ra.domain.corpus import CorpusChunk
+from eye_of_ra.domain.corpus import CorpusChunk, SourceKind
 from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
 from eye_of_ra.domain.ports import Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
 from eye_of_ra.domain.slice import SliceSpec
+from eye_of_ra.domain.source_statements import SourceInfo
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
 from eye_of_ra.domain.urls import normalize_url
 from eye_of_ra.domain.visual_evidence import FusionPolicy, GalleryProvenance
@@ -181,6 +192,7 @@ class TextEvidenceStack:
     retriever: TextRetriever
     aliases: AliasTable
     conflicts: tuple[Conflict, ...]
+    sources: dict[str, SourceInfo]
 
 
 def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkRegistry) -> TextEvidenceStack:
@@ -188,13 +200,73 @@ def load_text_evidence(settings: Settings, corpus_dir: Path, registry: LandmarkR
     and recorded conflicts. Any corpus defect raises ``CorpusError`` (fail closed)."""
     chunks = read_corpus(corpus_dir)
     aliases = read_aliases(corpus_dir) or AliasTable.from_registry(registry)
-    conflicts = tuple(read_conflicts(read_corpus_metadata(corpus_dir)))
+    metadata = read_corpus_metadata(corpus_dir)
+    conflicts = tuple(read_conflicts(metadata))
     retriever = make_text_retriever(settings.text_retriever, chunks, aliases)
-    return TextEvidenceStack(tuple(chunks), retriever, aliases, conflicts)
+    return TextEvidenceStack(tuple(chunks), retriever, aliases, conflicts, source_records(metadata))
 
 
-def build_pipeline(settings: Settings, fusion_policy: FusionPolicy | None = None) -> SlicePipeline:
-    """The production pipeline; ``fusion_policy`` overrides the configured policy (evaluation of variants)."""
+def usable_text_evidence(
+    settings: Settings, corpus_dir: Path, registry: LandmarkRegistry
+) -> TextEvidenceStack:
+    """``load_text_evidence`` for serving: a missing, corrupt or inconsistent corpus makes the pipeline
+    unavailable (HTTP 503 with the reason) instead of surfacing as an internal error. No answer is produced
+    without a corpus that passed validation."""
+    try:
+        return load_text_evidence(settings, corpus_dir, registry)
+    except CorpusError as exc:
+        raise PipelineUnavailableError(f"text corpus unusable: {exc}") from exc
+
+
+def structured_chunks(chunks: tuple[CorpusChunk, ...]) -> dict[str, tuple[CorpusChunk, ...]]:
+    """Per landmark, the chunks of structured statements (Wikidata): coordinates, location, inception and
+    dimensions as one statement per sentence, which the pipeline consults for core-fact questions."""
+    found: dict[str, list[CorpusChunk]] = {}
+    for chunk in chunks:
+        if chunk.kind == SourceKind.WIKIDATA.value:
+            found.setdefault(chunk.landmark_id, []).append(chunk)
+    return {landmark_id: tuple(items) for landmark_id, items in found.items()}
+
+
+def conflicting_chunks(
+    chunks: tuple[CorpusChunk, ...], conflicts: tuple[Conflict, ...]
+) -> dict[str, CorpusChunk]:
+    """The chunks that take part in a conflict recorded at corpus build (a measure or a building date on
+    which two sources disagree), by id: when one of them is evidence for a question, the other is added."""
+    involved = {chunk_id for conflict in conflicts for chunk_id in conflict.chunk_ids}
+    return {chunk.chunk_id: chunk for chunk in chunks if chunk.chunk_id in involved}
+
+
+def source_records(metadata: Mapping[str, Any]) -> dict[str, SourceInfo]:
+    """The source catalogue of the corpus: attribution records (publisher, title, revision, retrieval time)
+    of its documents. A document without a title or publisher is left out of the catalogue, and the grounded
+    answer policy does not quote a passage whose document is not in it."""
+    records: dict[str, SourceInfo] = {}
+    for doc_id, document in documents_by_id(metadata).items():
+        title, publisher = str(document.get("title") or ""), str(document.get("publisher") or "")
+        if not title or not publisher:
+            continue
+        revision = document.get("revision_id")
+        records[doc_id] = SourceInfo(
+            doc_id=doc_id,
+            title=title,
+            publisher=publisher,
+            kind=str(document.get("kind") or ""),
+            revision_id=revision if isinstance(revision, int) else None,
+            retrieved_at=str(document.get("retrieved_at") or ""),
+        )
+    return records
+
+
+def build_pipeline(
+    settings: Settings,
+    fusion_policy: FusionPolicy | None = None,
+    answer_policy: AnswerPolicy | None = None,
+    text_k: int | None = None,
+    widen_evidence: bool | None = None,
+) -> SlicePipeline:
+    """The production pipeline; ``fusion_policy``, ``answer_policy`` and ``text_k`` override the configured
+    values (evaluation of variants)."""
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to first use
 
     spec = load_slice_spec(settings.slice_spec_path)
@@ -217,13 +289,18 @@ def build_pipeline(settings: Settings, fusion_policy: FusionPolicy | None = None
             f"calibration was fitted with encoder {configured}; settings select "
             f"timm:{encoder_name}@{image_size}"
         )
-    text = load_text_evidence(settings, paths.corpus_dir, registry)
+    text = usable_text_evidence(settings, paths.corpus_dir, registry)
     provenance = load_provenance(records)
     if fusion_policy is None:
         try:
             fusion_policy = FusionPolicy(settings.fusion_policy)
         except ValueError as exc:
             raise PipelineUnavailableError(f"unknown fusion policy {settings.fusion_policy!r}") from exc
+    if answer_policy is None:
+        try:
+            answer_policy = AnswerPolicy(settings.answer_policy)
+        except ValueError as exc:
+            raise PipelineUnavailableError(f"unknown answer policy {settings.answer_policy!r}") from exc
     return SlicePipeline(
         registry=registry,
         encoder=TimmEncoder(encoder_name, image_size),
@@ -243,6 +320,17 @@ def build_pipeline(settings: Settings, fusion_policy: FusionPolicy | None = None
         fusion_policy=fusion_policy,
         excluded_gallery=provenance.excluded,
         max_per_group=settings.visual_max_per_group,
+        text_k=text_k or settings.text_evidence_k,
+        answer_policy=answer_policy,
+        sources=text.sources,
+        answer_config=AnswerConfig(
+            max_claims=settings.max_answer_claims,
+            visitor_info_max_age_days=settings.visitor_info_max_age_days,
+        ),
+        listing_chunks=own_listing_chunks(text.chunks, text.aliases),
+        fact_chunks=structured_chunks(text.chunks),
+        conflict_chunks=conflicting_chunks(text.chunks, text.conflicts),
+        widen_evidence=settings.answer_intent_evidence if widen_evidence is None else widen_evidence,
     )
 
 

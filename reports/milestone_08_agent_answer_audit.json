@@ -1,0 +1,838 @@
+{
+  "what_this_is": "The agent's (Claude's) reading of every answer of the 147-case development set, for the initial Milestone 8 implementation and after the correction. It is NOT a human audit and does not count toward AC-10 to AC-12: the reader is the same agent that wrote the rules and the gold. It exists so that an independent reviewer can check each call; the blind package for people is in reports/milestone_08_answer_audit/.",
+  "labeler": "agent:claude (disclosed under D-022)",
+  "evaluation_after": "reports/milestone_08_answer_eval_v3.json",
+  "evaluation_intermediate": "reports/milestone_08_answer_eval_v2.json",
+  "evaluation_before": "reports/milestone_08_answer_eval.json",
+  "classes": [
+    "fully_correct",
+    "partially_correct",
+    "incorrect",
+    "unsupported",
+    "correctly_abstained",
+    "incorrectly_abstained",
+    "not_scored"
+  ],
+  "counts_before": {
+    "correctly_abstained": 40,
+    "fully_correct": 65,
+    "incorrect": 2,
+    "incorrectly_abstained": 13,
+    "not_scored": 4,
+    "partially_correct": 22,
+    "unsupported": 1
+  },
+  "counts_after": {
+    "correctly_abstained": 41,
+    "fully_correct": 74,
+    "incorrectly_abstained": 14,
+    "not_scored": 4,
+    "partially_correct": 14
+  },
+  "automatic_counts_after": {
+    "correct": 85,
+    "partially_correct": 1,
+    "incorrect": 2,
+    "unsupported": 0,
+    "correct_abstention": 41,
+    "incorrect_abstention": 14,
+    "not_scored": 4
+  },
+  "failure_categories_after": {
+    "collective versus individual monument": 2,
+    "correct quotation that does not answer the question": 3,
+    "incomplete answer": 4,
+    "incorrect landmark attribution in a second statement": 1,
+    "incorrect premise not flagged": 1,
+    "missing or weak second statement": 2,
+    "quotation depends on context not shown": 1
+  },
+  "regressions_against_the_initial_run": [],
+  "cases": {
+    "sph-01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-02": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "sph-03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "irrelevant second statement",
+      "note_before": "'by reference to a Greek beast' was read as a builder."
+    },
+    "sph-04": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "missing qualification",
+      "note_before": "The travel guide's conflicting 45 m length was not shown."
+    },
+    "sph-05": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "missing qualification",
+      "note_before": "The 45 m of the travel guide and the conflict notice were missing."
+    },
+    "sph-06": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "missing or weak second statement",
+      "note": "The first statement reports who broke the nose; the second only says the subject has long been surrounded by myths.",
+      "agent_before": "partially_correct"
+    },
+    "sph-07": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-08": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-09": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-10": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-11": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-12": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "sph-13": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-14": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "sph-15": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "sph-16": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "sph-17": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-18": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "incomplete answer",
+      "note": "States whose complex includes the Sphinx temple, not which pyramid stands next to the Sphinx.",
+      "agent_before": "partially_correct"
+    },
+    "sph-19": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "sph-20": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "sph-21": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "hat-01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "incorrect scope of a second statement",
+      "note_before": "'This is a part of the Theban Necropolis' is about Deir el-Bahari."
+    },
+    "hat-02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-04": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-05": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-06": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "irrelevant second statement",
+      "note_before": "A sentence about the shrine's ramp."
+    },
+    "hat-07": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-08": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "quotation depends on context not shown",
+      "note": "Opens with 'This hypothesis' without the sentence that introduces the hypothesis.",
+      "agent_before": "partially_correct"
+    },
+    "hat-09": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-10": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-11": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-12": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-13": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-14": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "hat-15": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "hat-16": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "incorrect premise not flagged",
+      "note": "Shows that the temple stands at Deir el-Bahari, facing Karnak, but does not say the premise is wrong and gives no reason.",
+      "agent_before": "partially_correct"
+    },
+    "hat-17": {
+      "automatic_after": "partially_correct",
+      "agent_after": "partially_correct",
+      "category": "correct quotation that does not answer the question",
+      "note": "Mentions the festival twice without saying what it was.",
+      "agent_before": "partially_correct"
+    },
+    "hat-18": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "hat-19": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "hat-20": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "hat-21": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "hat-22": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-01": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "collective versus individual monument",
+      "note": "Defines the Abu Simbel site, not the Great Temple; the answer now says so in a scope notice.",
+      "agent_before": "partially_correct"
+    },
+    "abu-02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-04": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "incomplete answer",
+      "note": "Gives one source's date (c. 1264 BC); the question asked for the different sources and 1274 BC is not shown (within the conflict tolerance).",
+      "agent_before": "partially_correct"
+    },
+    "abu-05": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-06": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-07": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "irrelevant second statement",
+      "note_before": "A sentence about the cofferdam."
+    },
+    "abu-08": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-09": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "irrelevant second statement",
+      "note_before": "A sentence about a chapel that 'was also found'."
+    },
+    "abu-10": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "abu-11": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-12": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-13": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "incorrect",
+      "category_before": "collective versus individual monument",
+      "note_before": "Quoted 1,036 blocks, the figure for both temples."
+    },
+    "abu-14": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-15": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-16": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-17": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-18": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-19": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-20": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-21": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "abu-22": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "abu-23": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "abu-24": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "collective versus individual monument",
+      "note": "Same as abu-01 for the Arabic question.",
+      "agent_before": "partially_correct"
+    },
+    "qai-01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-04": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "qai-05": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "qai-06": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "missing or weak second statement",
+      "note": "One statement gives the bombardment of 1882; the other only says interest lasted until the Orabi revolt.",
+      "agent_before": "partially_correct"
+    },
+    "qai-07": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrect",
+      "category_before": "correct quotation that does not answer the question",
+      "note_before": "Quoted that the citadel fell to the French, for a question about what they found."
+    },
+    "qai-08": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-09": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "qai-10": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-11": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "qai-12": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-13": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-14": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-15": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "qai-16": {
+      "automatic_after": "incorrect",
+      "agent_after": "partially_correct",
+      "category": "correct quotation that does not answer the question",
+      "note": "The false premise (Saladin) is flagged; the quoted statement gives the inception date, not the builder.",
+      "agent_before": "partially_correct"
+    },
+    "qai-17": {
+      "automatic_after": "incorrect",
+      "agent_after": "partially_correct",
+      "category": "incomplete answer",
+      "note": "'Gave the Citadel special attention' is what the source says first; the garrison and the decree are not quoted.",
+      "agent_before": "partially_correct"
+    },
+    "qai-18": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "qai-19": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "qai-20": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "incomplete answer",
+      "note": "Says he was Sultan of Egypt and ordered the fortress; does not say who he was beyond that.",
+      "agent_before": "partially_correct"
+    },
+    "gen-01": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "gen-02": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "gen-03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t01": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t02": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t04": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t05": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t06": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t07": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "m8-t08": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-t09": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t10": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-t11": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "unsupported",
+      "category_before": "outdated or generic visitor information",
+      "note_before": "Quoted 'now open to the public' for a question about Fridays."
+    },
+    "m8-p01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-p02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-p03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-p04": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-p05": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u01": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u02": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u04": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u05": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u06": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-u07": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-a01": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-a02": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-a03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-a04": {
+      "automatic_after": "not_scored",
+      "agent_after": "not_scored",
+      "agent_before": "not_scored"
+    },
+    "m8-a05": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-a06": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-o01": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-o02": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-o03": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-o04": {
+      "automatic_after": "correct_abstention",
+      "agent_after": "correctly_abstained",
+      "agent_before": "correctly_abstained"
+    },
+    "m8-c01": {
+      "automatic_after": "not_scored",
+      "agent_after": "not_scored",
+      "agent_before": "not_scored"
+    },
+    "m8-c02": {
+      "automatic_after": "not_scored",
+      "agent_after": "not_scored",
+      "agent_before": "not_scored"
+    },
+    "m8-c03": {
+      "automatic_after": "not_scored",
+      "agent_after": "not_scored",
+      "agent_before": "not_scored"
+    },
+    "m8-n01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-n02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-n03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-n04": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-n05": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-n06": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g04": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g05": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g06": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "correct quotation that does not answer the question",
+      "note": "Gives the date of the inauguration (22 September 1968), not when the relocation took place.",
+      "agent_before": "partially_correct"
+    },
+    "m8-g07": {
+      "automatic_after": "incorrect_abstention",
+      "agent_after": "incorrectly_abstained",
+      "agent_before": "incorrectly_abstained"
+    },
+    "m8-g08": {
+      "automatic_after": "correct",
+      "agent_after": "partially_correct",
+      "category": "incorrect landmark attribution in a second statement",
+      "note": "The second statement is about the discovery of a chapel by McCallum, not of the Great Temple.",
+      "agent_before": "partially_correct"
+    },
+    "m8-g09": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g10": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-g11": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-m01": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-m02": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "partially_correct",
+      "category_before": "wrong numerical value presented as a conflict",
+      "note_before": "A niche's 1.8 m was shown as a conflicting height of the Sphinx."
+    },
+    "m8-m03": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    },
+    "m8-m04": {
+      "automatic_after": "correct",
+      "agent_after": "fully_correct",
+      "agent_before": "fully_correct"
+    }
+  }
+}

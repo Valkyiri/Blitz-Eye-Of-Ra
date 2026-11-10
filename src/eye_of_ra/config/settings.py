@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     max_question_chars: int = Field(default=500, gt=0)
     fusion_policy: str = "diverse"
     visual_max_per_group: int = Field(default=2, gt=0)
+    answer_policy: str = "grounded"
+    text_evidence_k: int = Field(default=3, gt=0, le=20)
+    max_answer_claims: int = Field(default=2, gt=0, le=5)
+    visitor_info_max_age_days: int = Field(default=1095, gt=0)
+    answer_intent_evidence: bool = True
     image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
     artifacts_dir: Path = REPOSITORY_ROOT / "artifacts"
     encoder_model: str = "vit_small_patch14_dinov2.lvd142m"

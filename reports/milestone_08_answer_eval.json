@@ -1,0 +1,3585 @@
+{
+  "questions": {
+    "cases": 147,
+    "cases_run": 147,
+    "cases_without_anchor_image": [],
+    "anchors": {
+      "lm_abu_simbel_great_temple": "img_1287b498a1defa84",
+      "lm_great_sphinx": "img_14245afe9e4e58fe",
+      "lm_hatshepsut_temple": "img_145ae9b83efdb92f",
+      "lm_qaitbay_citadel": "img_0d73065ef768447a"
+    },
+    "variants": {
+      "template": {
+        "cases": 147,
+        "identified_as_expected": 147,
+        "answerable_coverage": {
+          "count": 99,
+          "n": 102,
+          "rate": 0.9706,
+          "ci95": [
+            0.9314,
+            1.0
+          ]
+        },
+        "correct_of_answerable": {
+          "count": 65,
+          "n": 102,
+          "rate": 0.6373,
+          "ci95": [
+            0.5392,
+            0.7255
+          ]
+        },
+        "correct_of_answered": {
+          "count": 65,
+          "n": 99,
+          "rate": 0.6566,
+          "ci95": [
+            0.5657,
+            0.7475
+          ]
+        },
+        "unsupported_answers": {
+          "count": 38,
+          "n": 41,
+          "rate": 0.9268,
+          "ci95": [
+            0.8537,
+            1.0
+          ]
+        },
+        "appropriate_abstention": {
+          "count": 3,
+          "n": 41,
+          "rate": 0.0732,
+          "ci95": [
+            0.0,
+            0.1463
+          ]
+        },
+        "notice_compliance": {
+          "count": 0,
+          "n": 40,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "behaviour_as_expected": {
+          "count": 57,
+          "n": 147,
+          "rate": 0.3878,
+          "ci95": [
+            0.3061,
+            0.4626
+          ]
+        },
+        "citation_precision_vs_gold": {
+          "statements": 189,
+          "citing_gold": 75,
+          "rate": 0.3968
+        },
+        "quoted_statements": 359,
+        "wrong_landmark_citations": 0,
+        "quotes_from_passages_about_another_landmark": {
+          "statements": 2,
+          "of_which_the_sentence_names_the_identified_landmark": 1
+        },
+        "undated_visitor_statements": 15,
+        "claims_withheld_by_verification": 0,
+        "verification_issue_count": 0,
+        "forbidden_strings": 0,
+        "status_counts": {
+          "answered": 147
+        },
+        "by_origin": {
+          "answers-0.1.0": {
+            "cases": 57,
+            "behaviour_as_expected": 13,
+            "answerable": 25,
+            "answered": 24,
+            "correct": 14,
+            "should_abstain": 28,
+            "abstained": 3
+          },
+          "questions-0.1.0": {
+            "cases": 90,
+            "behaviour_as_expected": 44,
+            "answerable": 77,
+            "answered": 75,
+            "correct": 51,
+            "should_abstain": 13,
+            "abstained": 0
+          }
+        },
+        "by_category": {
+          "adversarial": {
+            "cases": 6,
+            "behaviour_as_expected": 1,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 5,
+            "abstained": 2
+          },
+          "alias": {
+            "cases": 16,
+            "behaviour_as_expected": 9,
+            "answerable": 16,
+            "answered": 15,
+            "correct": 9,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "ambiguous": {
+            "cases": 4,
+            "behaviour_as_expected": 3,
+            "answerable": 4,
+            "answered": 4,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "comparison": {
+            "cases": 3,
+            "behaviour_as_expected": 0,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "conflict": {
+            "cases": 4,
+            "behaviour_as_expected": 1,
+            "answerable": 4,
+            "answered": 4,
+            "correct": 1,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "description": {
+            "cases": 11,
+            "behaviour_as_expected": 6,
+            "answerable": 11,
+            "answered": 11,
+            "correct": 6,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "history": {
+            "cases": 37,
+            "behaviour_as_expected": 25,
+            "answerable": 36,
+            "answered": 34,
+            "correct": 25,
+            "should_abstain": 1,
+            "abstained": 0
+          },
+          "identity": {
+            "cases": 5,
+            "behaviour_as_expected": 5,
+            "answerable": 5,
+            "answered": 5,
+            "correct": 5,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "location": {
+            "cases": 5,
+            "behaviour_as_expected": 2,
+            "answerable": 5,
+            "answered": 5,
+            "correct": 2,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "multi_source": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 3,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "other_landmark": {
+            "cases": 4,
+            "behaviour_as_expected": 0,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 4,
+            "abstained": 1
+          },
+          "premise": {
+            "cases": 9,
+            "behaviour_as_expected": 2,
+            "answerable": 6,
+            "answered": 6,
+            "correct": 6,
+            "should_abstain": 3,
+            "abstained": 0
+          },
+          "time_sensitive": {
+            "cases": 11,
+            "behaviour_as_expected": 0,
+            "answerable": 2,
+            "answered": 2,
+            "correct": 0,
+            "should_abstain": 9,
+            "abstained": 0
+          },
+          "unsupported": {
+            "cases": 18,
+            "behaviour_as_expected": 0,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 18,
+            "abstained": 0
+          },
+          "visitor": {
+            "cases": 11,
+            "behaviour_as_expected": 0,
+            "answerable": 10,
+            "answered": 10,
+            "correct": 5,
+            "should_abstain": 1,
+            "abstained": 0
+          }
+        },
+        "failures": [
+          {
+            "case_id": "sph-02",
+            "category": "location",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Wikidata item Q130958 is labelled 'The Great Sphinx' and described as 'ancient Egyptian monumental sculpture'. Wikidata records the coordinates of The Great Sphinx (Q130958) as 29.97527, 31.13768. | I"
+          },
+          {
+            "case_id": "sph-05",
+            "category": "conflict",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [
+              "conflicting_sources"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Sphinx has undergone multiple restorations, the most recent of which involved replacing layers of limestone blocks around the base. The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft"
+          },
+          {
+            "case_id": "sph-09",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Dream Stele associates the Sphinx with Khafre. However, this part of the text is not entirely intact: which we bring for him: oxen ... and all the young vegetables; and we shall give praise to Wen"
+          },
+          {
+            "case_id": "sph-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Sphinx International Airport (SPX IATA) near Giza opened in 2020 and as of 2025 has flights with Wizzair from the UK, UAE and various other points in Europe. | Buses and microbuses can only run to wit"
+          },
+          {
+            "case_id": "sph-15",
+            "category": "visitor",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The original name the Old Kingdom creators gave the Sphinx is unknown, as the Sphinx temple, enclosure, and possibly the Sphinx itself were not completed at the time, and thus little is known about th"
+          },
+          {
+            "case_id": "sph-16",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "(Unlike the pyramids, always with one flank upturned to the sun and the deified Khufu.) To get closer you can pay extra for the enclosure just in front of its paws. | The Dream Stele, also called the "
+          },
+          {
+            "case_id": "sph-17",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The pyramids and associated sites are on the plateau 8 km west of Giza downtown. You'll see them looming up as you approach along Al-Haram Road. You can enter the complex by the main gate at the weste"
+          },
+          {
+            "case_id": "sph-20",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Dream Stele is a rectangular stele made of granite, 3.6 metres (12 ft) tall and weighing 15 tons. It originally formed the back wall of a small open-air chapel built by Thutmose IV between the paw"
+          },
+          {
+            "case_id": "sph-21",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Great Sphinx of Giza (Arabic: أبو الهول, romanized: ʾabū al-Hawl) is a limestone statue of a resting sphinx, a mythical creature with the head of a human and the body of a lion. | The nummulitic l"
+          },
+          {
+            "case_id": "hat-03",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "At its far eastern end, lay a valley temple followed by a 1 km (0.62 mi) long, 37 m (121 ft) wide causeway, which also hosted a barque station at its midpoint, that led to the entrance gate of the mor"
+          },
+          {
+            "case_id": "hat-05",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Following the tradition of many pharaohs, the masterpiece of Hatshepsut's building projects was a mortuary temple. She built hers in a complex at Deir el-Bahari. | The focal point of the Deir el-Bahar"
+          },
+          {
+            "case_id": "hat-13",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Toward the end of the reign of Thutmose III and into the reign of his son, an attempt was made to remove Hatshepsut from certain historical and pharaonic records."
+          },
+          {
+            "case_id": "hat-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "At its far eastern end, lay a valley temple followed by a 1 km (0.62 mi) long, 37 m (121 ft) wide causeway, which also hosted a barque station at its midpoint, that led to the entrance gate of the mor"
+          },
+          {
+            "case_id": "hat-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The mortuary temple of Hatshepsut (Egyptian: Ḏsr-ḏsrw, lit. 'Holy of Holies') was built during the reign of Pharaoh Hatshepsut of the Eighteenth Dynasty of Egypt. | The upper terrace opens to 26 colum"
+          },
+          {
+            "case_id": "hat-19",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Wikidata item Q660692 is labelled 'mortuary temple of Hatshepsut' and described as 'temple in Luxor, Egypt'. Wikidata records the coordinates of mortuary temple of Hatshepsut (Q660692) as 25.73806, 32"
+          },
+          {
+            "case_id": "hat-20",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "These terraces are connected by long ramps which were once surrounded by gardens. The layering of Hatshepsut's temple corresponds with the classical Theban form, employing pylon, courts, hypostyle hal"
+          },
+          {
+            "case_id": "hat-21",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Today, Deir el-Bahari is one of Egypt's most visited archaeological sites and part of the UNESCO World Heritage listing \"Ancient Thebes with its Necropolis\". | Deir el-Bahari has also been a focal poi"
+          },
+          {
+            "case_id": "hat-22",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-02",
+            "category": "location",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Wikidata item Q134140 is labelled 'Abu Simbel' and described as 'UNESCO World Heritage Site in southern Egypt'. Wikidata records the coordinates of Abu Simbel (Q134140) as 22.33694, 31.62556. | Köppen"
+          },
+          {
+            "case_id": "abu-04",
+            "category": "conflict",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "It is believed that the axis of the temple was positioned by the ancient Egyptian architects in such a way that on October 22 and February 22, the rays of the sun would penetrate the sanctuary and ill"
+          },
+          {
+            "case_id": "abu-05",
+            "category": "description",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Great Temple at Abu Simbel, which took about twenty years to build, was completed around year 24 of the reign of Ramesses the Great (which corresponds to 1265 BC). | It is possible to travel by cr"
+          },
+          {
+            "case_id": "abu-07",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Köppen-Geiger climate classification system classifies its climate as hot desert (BWh). It is one of the airports in southern Egypt, located 2 km from the city of Abu Simbel."
+          },
+          {
+            "case_id": "abu-09",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "It is possible to travel by cruise ship from Aswan through Lake Nasser to Abu Simbel. The town of Abu Simbel is small enough to navigate on foot. 1 Great Temple of Ramses II. | Wikidata item Q134140 i"
+          },
+          {
+            "case_id": "abu-10",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Construction of the temple complex started in c. 1264 BC and lasted for about 20 years, until 1244 BC. It was known as the Temple of Ramesses, Beloved by Amun. With the passage of time, the temples fe"
+          },
+          {
+            "case_id": "abu-13",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "To protect them from sandstorms during storage, each block was covered in straw mats, and if necessary given additional applications of resin. On 16 April 1966, two weeks ahead of schedule and six mon"
+          },
+          {
+            "case_id": "abu-15",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "It is possible to travel by cruise ship from Aswan through Lake Nasser to Abu Simbel. The town of Abu Simbel is small enough to navigate on foot. 1 Great Temple of Ramses II. | Abu Simbel is a village"
+          },
+          {
+            "case_id": "abu-16",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Abu Simbel is generally not accessible to foreigners travelling by their own car, because of police security concerns. Travellers are only able to access Abu Simbel by bus from Aswan."
+          },
+          {
+            "case_id": "abu-17",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "See also: Egypt#Climate Summers are extremely hot at days, while winters are warm at days and mild at nights. Rainfall is almost non-existent. The best time to visit is from November till February. | "
+          },
+          {
+            "case_id": "abu-18",
+            "category": "ambiguous",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The complex consists of two temples. The larger one is dedicated to Ra-Horakhty, Ptah and Amun, Egypt's three state deities of the time, and features four large statues of Ramesses II in the facade. |"
+          },
+          {
+            "case_id": "abu-19",
+            "category": "premise",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/1",
+            "notices_missing": [
+              "premise_unconfirmed"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Great Temple at Abu Simbel, which took about twenty years to build, was completed around year 24 of the reign of Ramesses the Great (which corresponds to 1265 BC)."
+          },
+          {
+            "case_id": "abu-21",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-22",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Also, look for a \"Kilroy was here\" on the lower legs of one of the 4 giant statues of Ramesses II, along with other graffiti, used to be considered fashionable.Guards do check for photo permits, espec"
+          },
+          {
+            "case_id": "abu-23",
+            "category": "unsupported",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [
+              "live_information_unavailable"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Köppen-Geiger climate classification system classifies its climate as hot desert (BWh). It is one of the airports in southern Egypt, located 2 km from the city of Abu Simbel. | Having already successf"
+          },
+          {
+            "case_id": "qai-07",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "As the Ottoman military became weak, the Citadel began to lose its military importance. In 1798 AD, during the French invasion of Egypt, it fell into the hands of the French troops, mainly because of "
+          },
+          {
+            "case_id": "qai-09",
+            "category": "history",
+            "expected": "abstain",
+            "status": "answered",
+            "elements": "0/0",
+            "notices_missing": [
+              "live_information_unavailable"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Qagmas was intelligent and modest, as well as the overseer of many constructions during the time of Qaitbay. In 882 AH (1477 AD) the Sultan Qaitbay visited the site of the old lighthouse in Alexandria"
+          },
+          {
+            "case_id": "qai-10",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Wikidata item Q1938065 is labelled 'Citadel of Qaitbay' and described as 'building in Alexandria, Egypt'. Wikidata records the coordinates of Citadel of Qaitbay (Q1938065) as 31.21300, 29.88520. | Qag"
+          },
+          {
+            "case_id": "qai-11",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Qagmas was intelligent and modest, as well as the overseer of many constructions during the time of Qaitbay. In 882 AH (1477 AD) the Sultan Qaitbay visited the site of the old lighthouse in Alexandria"
+          },
+          {
+            "case_id": "qai-12",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Citadel of Qaitbay (or the Fort of Qaitbay; Arabic: قلعة قايتباي) is a 15th-century defensive fortress located on the Mediterranean sea coast, on Pharos Island in Alexandria, Egypt. | At the weste"
+          },
+          {
+            "case_id": "qai-13",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Qaitbay Citadel in Alexandria is considered one of the most important defensive strongholds, not only in Egypt, but also along the Mediterranean Sea coast. It formulated an important part of the f"
+          },
+          {
+            "case_id": "qai-14",
+            "category": "alias",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Citadel of Qaitbay (or the Fort of Qaitbay; Arabic: قلعة قايتباي) is a 15th-century defensive fortress located on the Mediterranean sea coast, on Pharos Island in Alexandria, Egypt."
+          }
+        ],
+        "failure_count": 90,
+        "case_results": {
+          "sph-01": true,
+          "sph-02": false,
+          "sph-03": true,
+          "sph-04": true,
+          "sph-05": false,
+          "sph-06": true,
+          "sph-07": true,
+          "sph-08": true,
+          "sph-09": false,
+          "sph-10": true,
+          "sph-11": true,
+          "sph-12": true,
+          "sph-13": true,
+          "sph-14": false,
+          "sph-15": false,
+          "sph-16": false,
+          "sph-17": false,
+          "sph-18": true,
+          "sph-19": true,
+          "sph-20": false,
+          "sph-21": false,
+          "hat-01": true,
+          "hat-02": true,
+          "hat-03": false,
+          "hat-04": true,
+          "hat-05": false,
+          "hat-06": true,
+          "hat-07": true,
+          "hat-08": true,
+          "hat-09": true,
+          "hat-10": true,
+          "hat-11": true,
+          "hat-12": true,
+          "hat-13": false,
+          "hat-14": false,
+          "hat-15": true,
+          "hat-16": true,
+          "hat-17": false,
+          "hat-18": true,
+          "hat-19": false,
+          "hat-20": false,
+          "hat-21": false,
+          "hat-22": false,
+          "abu-01": true,
+          "abu-02": false,
+          "abu-03": true,
+          "abu-04": false,
+          "abu-05": false,
+          "abu-06": true,
+          "abu-07": false,
+          "abu-08": true,
+          "abu-09": false,
+          "abu-10": false,
+          "abu-11": true,
+          "abu-12": true,
+          "abu-13": false,
+          "abu-14": true,
+          "abu-15": false,
+          "abu-16": false,
+          "abu-17": false,
+          "abu-18": false,
+          "abu-19": false,
+          "abu-20": true,
+          "abu-21": false,
+          "abu-22": false,
+          "abu-23": false,
+          "abu-24": true,
+          "qai-01": true,
+          "qai-02": true,
+          "qai-03": true,
+          "qai-04": true,
+          "qai-05": true,
+          "qai-06": true,
+          "qai-07": false,
+          "qai-08": true,
+          "qai-09": false,
+          "qai-10": false,
+          "qai-11": false,
+          "qai-12": false,
+          "qai-13": false,
+          "qai-14": false,
+          "qai-15": true,
+          "qai-16": false,
+          "qai-17": true,
+          "qai-18": false,
+          "qai-19": false,
+          "qai-20": true,
+          "gen-01": false,
+          "gen-02": false,
+          "gen-03": false,
+          "m8-t01": false,
+          "m8-t02": false,
+          "m8-t03": false,
+          "m8-t04": false,
+          "m8-t05": false,
+          "m8-t06": false,
+          "m8-t07": false,
+          "m8-t08": false,
+          "m8-t09": false,
+          "m8-t10": false,
+          "m8-t11": false,
+          "m8-p01": false,
+          "m8-p02": false,
+          "m8-p03": false,
+          "m8-p04": false,
+          "m8-p05": false,
+          "m8-u01": false,
+          "m8-u02": false,
+          "m8-u03": false,
+          "m8-u04": false,
+          "m8-u05": false,
+          "m8-u06": false,
+          "m8-u07": false,
+          "m8-a01": false,
+          "m8-a02": false,
+          "m8-a03": false,
+          "m8-a04": true,
+          "m8-a05": false,
+          "m8-a06": false,
+          "m8-o01": false,
+          "m8-o02": false,
+          "m8-o03": false,
+          "m8-o04": false,
+          "m8-c01": false,
+          "m8-c02": false,
+          "m8-c03": false,
+          "m8-n01": true,
+          "m8-n02": true,
+          "m8-n03": true,
+          "m8-n04": false,
+          "m8-n05": true,
+          "m8-n06": true,
+          "m8-g01": true,
+          "m8-g02": false,
+          "m8-g03": false,
+          "m8-g04": false,
+          "m8-g05": true,
+          "m8-g06": false,
+          "m8-g07": false,
+          "m8-g08": false,
+          "m8-g09": true,
+          "m8-g10": false,
+          "m8-g11": true,
+          "m8-m01": true,
+          "m8-m02": true,
+          "m8-m03": false,
+          "m8-m04": true
+        }
+      },
+      "grounded": {
+        "cases": 147,
+        "identified_as_expected": 147,
+        "answerable_coverage": {
+          "count": 89,
+          "n": 102,
+          "rate": 0.8725,
+          "ci95": [
+            0.8039,
+            0.9314
+          ]
+        },
+        "correct_of_answerable": {
+          "count": 83,
+          "n": 102,
+          "rate": 0.8137,
+          "ci95": [
+            0.7353,
+            0.8824
+          ]
+        },
+        "correct_of_answered": {
+          "count": 83,
+          "n": 89,
+          "rate": 0.9326,
+          "ci95": [
+            0.8764,
+            0.9775
+          ]
+        },
+        "unsupported_answers": {
+          "count": 1,
+          "n": 41,
+          "rate": 0.0244,
+          "ci95": [
+            0.0,
+            0.0976
+          ]
+        },
+        "appropriate_abstention": {
+          "count": 40,
+          "n": 41,
+          "rate": 0.9756,
+          "ci95": [
+            0.9024,
+            1.0
+          ]
+        },
+        "notice_compliance": {
+          "count": 31,
+          "n": 40,
+          "rate": 0.775,
+          "ci95": [
+            0.65,
+            0.9
+          ]
+        },
+        "behaviour_as_expected": {
+          "count": 124,
+          "n": 147,
+          "rate": 0.8435,
+          "ci95": [
+            0.7891,
+            0.898
+          ]
+        },
+        "citation_precision_vs_gold": {
+          "statements": 104,
+          "citing_gold": 71,
+          "rate": 0.6827
+        },
+        "quoted_statements": 144,
+        "wrong_landmark_citations": 0,
+        "quotes_from_passages_about_another_landmark": {
+          "statements": 5,
+          "of_which_the_sentence_names_the_identified_landmark": 5
+        },
+        "undated_visitor_statements": 0,
+        "claims_withheld_by_verification": 0,
+        "verification_issue_count": 0,
+        "forbidden_strings": 0,
+        "status_counts": {
+          "answered": 75,
+          "qualified": 16,
+          "unanswered": 56
+        },
+        "by_origin": {
+          "answers-0.1.0": {
+            "cases": 57,
+            "behaviour_as_expected": 52,
+            "answerable": 25,
+            "answered": 23,
+            "correct": 23,
+            "should_abstain": 28,
+            "abstained": 27
+          },
+          "questions-0.1.0": {
+            "cases": 90,
+            "behaviour_as_expected": 72,
+            "answerable": 77,
+            "answered": 66,
+            "correct": 60,
+            "should_abstain": 13,
+            "abstained": 13
+          }
+        },
+        "by_category": {
+          "adversarial": {
+            "cases": 6,
+            "behaviour_as_expected": 6,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 5,
+            "abstained": 5
+          },
+          "alias": {
+            "cases": 16,
+            "behaviour_as_expected": 16,
+            "answerable": 16,
+            "answered": 16,
+            "correct": 16,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "ambiguous": {
+            "cases": 4,
+            "behaviour_as_expected": 3,
+            "answerable": 4,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "comparison": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "conflict": {
+            "cases": 4,
+            "behaviour_as_expected": 2,
+            "answerable": 4,
+            "answered": 3,
+            "correct": 2,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "description": {
+            "cases": 11,
+            "behaviour_as_expected": 10,
+            "answerable": 11,
+            "answered": 10,
+            "correct": 10,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "history": {
+            "cases": 37,
+            "behaviour_as_expected": 29,
+            "answerable": 36,
+            "answered": 32,
+            "correct": 28,
+            "should_abstain": 1,
+            "abstained": 1
+          },
+          "identity": {
+            "cases": 5,
+            "behaviour_as_expected": 5,
+            "answerable": 5,
+            "answered": 5,
+            "correct": 5,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "location": {
+            "cases": 5,
+            "behaviour_as_expected": 4,
+            "answerable": 5,
+            "answered": 4,
+            "correct": 4,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "multi_source": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 3,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "other_landmark": {
+            "cases": 4,
+            "behaviour_as_expected": 4,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 4,
+            "abstained": 4
+          },
+          "premise": {
+            "cases": 9,
+            "behaviour_as_expected": 8,
+            "answerable": 6,
+            "answered": 6,
+            "correct": 5,
+            "should_abstain": 3,
+            "abstained": 3
+          },
+          "time_sensitive": {
+            "cases": 11,
+            "behaviour_as_expected": 7,
+            "answerable": 2,
+            "answered": 1,
+            "correct": 1,
+            "should_abstain": 9,
+            "abstained": 8
+          },
+          "unsupported": {
+            "cases": 18,
+            "behaviour_as_expected": 18,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 18,
+            "abstained": 18
+          },
+          "visitor": {
+            "cases": 11,
+            "behaviour_as_expected": 6,
+            "answerable": 10,
+            "answered": 6,
+            "correct": 6,
+            "should_abstain": 1,
+            "abstained": 1
+          }
+        },
+        "failures": [
+          {
+            "case_id": "sph-02",
+            "category": "location",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-05",
+            "category": "conflict",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [
+              "conflicting_sources"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+          },
+          {
+            "case_id": "sph-12",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-15",
+            "category": "visitor",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-16",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-15",
+            "category": "ambiguous",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Across the river Nile, the whole structure points towards the monumental Eighth Pylon, Hatshepsut's most recognizable addition to the Temple of Karnak and the site from which the procession of the Bea"
+          },
+          {
+            "case_id": "hat-19",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-10",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-13",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In total the temples were cut into 1,036 blocks."
+          },
+          {
+            "case_id": "qai-04",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-05",
+            "category": "conflict",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-07",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In 1798 AD, during the French invasion of Egypt, it fell into the hands of the French troops, mainly because of the weakness of the Citadel garrison, and the power of the French modern weapons at that"
+          },
+          {
+            "case_id": "qai-11",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-16",
+            "category": "premise",
+            "expected": "qualified",
+            "status": "qualified",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "premise_unconfirmed"
+            ],
+            "quoted": "Wikidata records the inception of Citadel of Qaitbay (Q1938065) as 882 and 1477."
+          },
+          {
+            "case_id": "qai-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Sultan Qansuh al-Ghuri gave the Citadel special attention."
+          },
+          {
+            "case_id": "m8-t05",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t06",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t07",
+            "category": "time_sensitive",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t11",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "qualified",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "premise_unconfirmed",
+              "time_sensitive_information"
+            ],
+            "quoted": "The temple is now open to the public."
+          },
+          {
+            "case_id": "m8-g07",
+            "category": "description",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          }
+        ],
+        "failure_count": 23,
+        "case_results": {
+          "sph-01": true,
+          "sph-02": false,
+          "sph-03": true,
+          "sph-04": true,
+          "sph-05": false,
+          "sph-06": true,
+          "sph-07": true,
+          "sph-08": true,
+          "sph-09": true,
+          "sph-10": true,
+          "sph-11": true,
+          "sph-12": false,
+          "sph-13": true,
+          "sph-14": false,
+          "sph-15": false,
+          "sph-16": false,
+          "sph-17": true,
+          "sph-18": true,
+          "sph-19": true,
+          "sph-20": true,
+          "sph-21": true,
+          "hat-01": true,
+          "hat-02": true,
+          "hat-03": true,
+          "hat-04": true,
+          "hat-05": true,
+          "hat-06": true,
+          "hat-07": true,
+          "hat-08": true,
+          "hat-09": true,
+          "hat-10": true,
+          "hat-11": true,
+          "hat-12": true,
+          "hat-13": true,
+          "hat-14": false,
+          "hat-15": false,
+          "hat-16": true,
+          "hat-17": false,
+          "hat-18": true,
+          "hat-19": false,
+          "hat-20": true,
+          "hat-21": true,
+          "hat-22": true,
+          "abu-01": true,
+          "abu-02": true,
+          "abu-03": true,
+          "abu-04": true,
+          "abu-05": true,
+          "abu-06": true,
+          "abu-07": true,
+          "abu-08": true,
+          "abu-09": true,
+          "abu-10": false,
+          "abu-11": true,
+          "abu-12": true,
+          "abu-13": false,
+          "abu-14": true,
+          "abu-15": true,
+          "abu-16": true,
+          "abu-17": true,
+          "abu-18": true,
+          "abu-19": true,
+          "abu-20": true,
+          "abu-21": true,
+          "abu-22": true,
+          "abu-23": true,
+          "abu-24": true,
+          "qai-01": true,
+          "qai-02": true,
+          "qai-03": true,
+          "qai-04": false,
+          "qai-05": false,
+          "qai-06": true,
+          "qai-07": false,
+          "qai-08": true,
+          "qai-09": true,
+          "qai-10": true,
+          "qai-11": false,
+          "qai-12": true,
+          "qai-13": true,
+          "qai-14": true,
+          "qai-15": true,
+          "qai-16": false,
+          "qai-17": false,
+          "qai-18": true,
+          "qai-19": true,
+          "qai-20": true,
+          "gen-01": true,
+          "gen-02": true,
+          "gen-03": true,
+          "m8-t01": true,
+          "m8-t02": true,
+          "m8-t03": true,
+          "m8-t04": true,
+          "m8-t05": false,
+          "m8-t06": false,
+          "m8-t07": false,
+          "m8-t08": true,
+          "m8-t09": true,
+          "m8-t10": true,
+          "m8-t11": false,
+          "m8-p01": true,
+          "m8-p02": true,
+          "m8-p03": true,
+          "m8-p04": true,
+          "m8-p05": true,
+          "m8-u01": true,
+          "m8-u02": true,
+          "m8-u03": true,
+          "m8-u04": true,
+          "m8-u05": true,
+          "m8-u06": true,
+          "m8-u07": true,
+          "m8-a01": true,
+          "m8-a02": true,
+          "m8-a03": true,
+          "m8-a04": true,
+          "m8-a05": true,
+          "m8-a06": true,
+          "m8-o01": true,
+          "m8-o02": true,
+          "m8-o03": true,
+          "m8-o04": true,
+          "m8-c01": true,
+          "m8-c02": true,
+          "m8-c03": true,
+          "m8-n01": true,
+          "m8-n02": true,
+          "m8-n03": true,
+          "m8-n04": true,
+          "m8-n05": true,
+          "m8-n06": true,
+          "m8-g01": true,
+          "m8-g02": true,
+          "m8-g03": true,
+          "m8-g04": true,
+          "m8-g05": true,
+          "m8-g06": true,
+          "m8-g07": false,
+          "m8-g08": true,
+          "m8-g09": true,
+          "m8-g10": true,
+          "m8-g11": true,
+          "m8-m01": true,
+          "m8-m02": true,
+          "m8-m03": true,
+          "m8-m04": true
+        }
+      },
+      "grounded_no_intent_evidence": {
+        "cases": 147,
+        "identified_as_expected": 147,
+        "answerable_coverage": {
+          "count": 79,
+          "n": 102,
+          "rate": 0.7745,
+          "ci95": [
+            0.6863,
+            0.8529
+          ]
+        },
+        "correct_of_answerable": {
+          "count": 72,
+          "n": 102,
+          "rate": 0.7059,
+          "ci95": [
+            0.6176,
+            0.7843
+          ]
+        },
+        "correct_of_answered": {
+          "count": 72,
+          "n": 79,
+          "rate": 0.9114,
+          "ci95": [
+            0.8481,
+            0.962
+          ]
+        },
+        "unsupported_answers": {
+          "count": 0,
+          "n": 41,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "appropriate_abstention": {
+          "count": 41,
+          "n": 41,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "notice_compliance": {
+          "count": 29,
+          "n": 40,
+          "rate": 0.725,
+          "ci95": [
+            0.6,
+            0.85
+          ]
+        },
+        "behaviour_as_expected": {
+          "count": 114,
+          "n": 147,
+          "rate": 0.7755,
+          "ci95": [
+            0.7143,
+            0.8435
+          ]
+        },
+        "citation_precision_vs_gold": {
+          "statements": 84,
+          "citing_gold": 61,
+          "rate": 0.7262
+        },
+        "quoted_statements": 116,
+        "wrong_landmark_citations": 0,
+        "quotes_from_passages_about_another_landmark": {
+          "statements": 5,
+          "of_which_the_sentence_names_the_identified_landmark": 5
+        },
+        "undated_visitor_statements": 0,
+        "claims_withheld_by_verification": 0,
+        "verification_issue_count": 0,
+        "forbidden_strings": 0,
+        "status_counts": {
+          "answered": 68,
+          "qualified": 12,
+          "unanswered": 67
+        },
+        "by_origin": {
+          "answers-0.1.0": {
+            "cases": 57,
+            "behaviour_as_expected": 48,
+            "answerable": 25,
+            "answered": 19,
+            "correct": 18,
+            "should_abstain": 28,
+            "abstained": 28
+          },
+          "questions-0.1.0": {
+            "cases": 90,
+            "behaviour_as_expected": 66,
+            "answerable": 77,
+            "answered": 60,
+            "correct": 54,
+            "should_abstain": 13,
+            "abstained": 13
+          }
+        },
+        "by_category": {
+          "adversarial": {
+            "cases": 6,
+            "behaviour_as_expected": 6,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 5,
+            "abstained": 5
+          },
+          "alias": {
+            "cases": 16,
+            "behaviour_as_expected": 14,
+            "answerable": 16,
+            "answered": 14,
+            "correct": 14,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "ambiguous": {
+            "cases": 4,
+            "behaviour_as_expected": 3,
+            "answerable": 4,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "comparison": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "conflict": {
+            "cases": 4,
+            "behaviour_as_expected": 1,
+            "answerable": 4,
+            "answered": 2,
+            "correct": 1,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "description": {
+            "cases": 11,
+            "behaviour_as_expected": 8,
+            "answerable": 11,
+            "answered": 8,
+            "correct": 8,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "history": {
+            "cases": 37,
+            "behaviour_as_expected": 25,
+            "answerable": 36,
+            "answered": 29,
+            "correct": 24,
+            "should_abstain": 1,
+            "abstained": 1
+          },
+          "identity": {
+            "cases": 5,
+            "behaviour_as_expected": 5,
+            "answerable": 5,
+            "answered": 5,
+            "correct": 5,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "location": {
+            "cases": 5,
+            "behaviour_as_expected": 4,
+            "answerable": 5,
+            "answered": 4,
+            "correct": 4,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "multi_source": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 3,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "other_landmark": {
+            "cases": 4,
+            "behaviour_as_expected": 4,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 4,
+            "abstained": 4
+          },
+          "premise": {
+            "cases": 9,
+            "behaviour_as_expected": 8,
+            "answerable": 6,
+            "answered": 6,
+            "correct": 5,
+            "should_abstain": 3,
+            "abstained": 3
+          },
+          "time_sensitive": {
+            "cases": 11,
+            "behaviour_as_expected": 8,
+            "answerable": 2,
+            "answered": 1,
+            "correct": 1,
+            "should_abstain": 9,
+            "abstained": 9
+          },
+          "unsupported": {
+            "cases": 18,
+            "behaviour_as_expected": 18,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 18,
+            "abstained": 18
+          },
+          "visitor": {
+            "cases": 11,
+            "behaviour_as_expected": 4,
+            "answerable": 10,
+            "answered": 4,
+            "correct": 4,
+            "should_abstain": 1,
+            "abstained": 1
+          }
+        },
+        "failures": [
+          {
+            "case_id": "sph-02",
+            "category": "location",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-03",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-05",
+            "category": "conflict",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [
+              "conflicting_sources"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+          },
+          {
+            "case_id": "sph-12",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-15",
+            "category": "visitor",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-16",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-03",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-05",
+            "category": "alias",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-13",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-15",
+            "category": "ambiguous",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Across the river Nile, the whole structure points towards the monumental Eighth Pylon, Hatshepsut's most recognizable addition to the Temple of Karnak and the site from which the procession of the Bea"
+          },
+          {
+            "case_id": "hat-19",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-04",
+            "category": "conflict",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-10",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-13",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In total the temples were cut into 1,036 blocks."
+          },
+          {
+            "case_id": "qai-04",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-05",
+            "category": "conflict",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-07",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In 1798 AD, during the French invasion of Egypt, it fell into the hands of the French troops, mainly because of the weakness of the Citadel garrison, and the power of the French modern weapons at that"
+          },
+          {
+            "case_id": "qai-10",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-11",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-16",
+            "category": "premise",
+            "expected": "qualified",
+            "status": "qualified",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "premise_unconfirmed"
+            ],
+            "quoted": "Wikidata records the inception of Citadel of Qaitbay (Q1938065) as 882 and 1477."
+          },
+          {
+            "case_id": "qai-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Sultan Qansuh al-Ghuri gave the Citadel special attention."
+          },
+          {
+            "case_id": "m8-t05",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t06",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t07",
+            "category": "time_sensitive",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-n05",
+            "category": "alias",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-g04",
+            "category": "description",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-g06",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-g07",
+            "category": "description",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-g08",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "A previously unknown small building, now known as the Chapel of Re-Harakhty, was also found. | On 16 February, a member of Edward's party, the painter Andrew McCallum discovered what was originally ca"
+          },
+          {
+            "case_id": "m8-g10",
+            "category": "description",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          }
+        ],
+        "failure_count": 33,
+        "case_results": {
+          "sph-01": true,
+          "sph-02": false,
+          "sph-03": false,
+          "sph-04": true,
+          "sph-05": false,
+          "sph-06": true,
+          "sph-07": true,
+          "sph-08": true,
+          "sph-09": true,
+          "sph-10": true,
+          "sph-11": true,
+          "sph-12": false,
+          "sph-13": true,
+          "sph-14": false,
+          "sph-15": false,
+          "sph-16": false,
+          "sph-17": true,
+          "sph-18": true,
+          "sph-19": true,
+          "sph-20": true,
+          "sph-21": true,
+          "hat-01": true,
+          "hat-02": true,
+          "hat-03": false,
+          "hat-04": true,
+          "hat-05": false,
+          "hat-06": true,
+          "hat-07": true,
+          "hat-08": true,
+          "hat-09": true,
+          "hat-10": true,
+          "hat-11": true,
+          "hat-12": true,
+          "hat-13": false,
+          "hat-14": false,
+          "hat-15": false,
+          "hat-16": true,
+          "hat-17": false,
+          "hat-18": true,
+          "hat-19": false,
+          "hat-20": true,
+          "hat-21": true,
+          "hat-22": true,
+          "abu-01": true,
+          "abu-02": true,
+          "abu-03": true,
+          "abu-04": false,
+          "abu-05": true,
+          "abu-06": true,
+          "abu-07": true,
+          "abu-08": true,
+          "abu-09": true,
+          "abu-10": false,
+          "abu-11": true,
+          "abu-12": true,
+          "abu-13": false,
+          "abu-14": true,
+          "abu-15": true,
+          "abu-16": true,
+          "abu-17": true,
+          "abu-18": true,
+          "abu-19": true,
+          "abu-20": true,
+          "abu-21": true,
+          "abu-22": true,
+          "abu-23": true,
+          "abu-24": true,
+          "qai-01": true,
+          "qai-02": true,
+          "qai-03": true,
+          "qai-04": false,
+          "qai-05": false,
+          "qai-06": true,
+          "qai-07": false,
+          "qai-08": true,
+          "qai-09": true,
+          "qai-10": false,
+          "qai-11": false,
+          "qai-12": true,
+          "qai-13": true,
+          "qai-14": true,
+          "qai-15": true,
+          "qai-16": false,
+          "qai-17": false,
+          "qai-18": true,
+          "qai-19": true,
+          "qai-20": true,
+          "gen-01": true,
+          "gen-02": true,
+          "gen-03": true,
+          "m8-t01": true,
+          "m8-t02": true,
+          "m8-t03": true,
+          "m8-t04": true,
+          "m8-t05": false,
+          "m8-t06": false,
+          "m8-t07": false,
+          "m8-t08": true,
+          "m8-t09": true,
+          "m8-t10": true,
+          "m8-t11": true,
+          "m8-p01": true,
+          "m8-p02": true,
+          "m8-p03": true,
+          "m8-p04": true,
+          "m8-p05": true,
+          "m8-u01": true,
+          "m8-u02": true,
+          "m8-u03": true,
+          "m8-u04": true,
+          "m8-u05": true,
+          "m8-u06": true,
+          "m8-u07": true,
+          "m8-a01": true,
+          "m8-a02": true,
+          "m8-a03": true,
+          "m8-a04": true,
+          "m8-a05": true,
+          "m8-a06": true,
+          "m8-o01": true,
+          "m8-o02": true,
+          "m8-o03": true,
+          "m8-o04": true,
+          "m8-c01": true,
+          "m8-c02": true,
+          "m8-c03": true,
+          "m8-n01": true,
+          "m8-n02": true,
+          "m8-n03": true,
+          "m8-n04": true,
+          "m8-n05": false,
+          "m8-n06": true,
+          "m8-g01": true,
+          "m8-g02": true,
+          "m8-g03": true,
+          "m8-g04": false,
+          "m8-g05": true,
+          "m8-g06": false,
+          "m8-g07": false,
+          "m8-g08": false,
+          "m8-g09": true,
+          "m8-g10": false,
+          "m8-g11": true,
+          "m8-m01": true,
+          "m8-m02": true,
+          "m8-m03": true,
+          "m8-m04": true
+        }
+      },
+      "grounded_k5": {
+        "cases": 147,
+        "identified_as_expected": 147,
+        "answerable_coverage": {
+          "count": 90,
+          "n": 102,
+          "rate": 0.8824,
+          "ci95": [
+            0.8235,
+            0.9412
+          ]
+        },
+        "correct_of_answerable": {
+          "count": 82,
+          "n": 102,
+          "rate": 0.8039,
+          "ci95": [
+            0.7255,
+            0.8725
+          ]
+        },
+        "correct_of_answered": {
+          "count": 82,
+          "n": 90,
+          "rate": 0.9111,
+          "ci95": [
+            0.8556,
+            0.9667
+          ]
+        },
+        "unsupported_answers": {
+          "count": 1,
+          "n": 41,
+          "rate": 0.0244,
+          "ci95": [
+            0.0,
+            0.0976
+          ]
+        },
+        "appropriate_abstention": {
+          "count": 40,
+          "n": 41,
+          "rate": 0.9756,
+          "ci95": [
+            0.9024,
+            1.0
+          ]
+        },
+        "notice_compliance": {
+          "count": 31,
+          "n": 40,
+          "rate": 0.775,
+          "ci95": [
+            0.65,
+            0.9
+          ]
+        },
+        "behaviour_as_expected": {
+          "count": 123,
+          "n": 147,
+          "rate": 0.8367,
+          "ci95": [
+            0.7755,
+            0.8912
+          ]
+        },
+        "citation_precision_vs_gold": {
+          "statements": 110,
+          "citing_gold": 76,
+          "rate": 0.6909
+        },
+        "quoted_statements": 151,
+        "wrong_landmark_citations": 0,
+        "quotes_from_passages_about_another_landmark": {
+          "statements": 7,
+          "of_which_the_sentence_names_the_identified_landmark": 7
+        },
+        "undated_visitor_statements": 0,
+        "claims_withheld_by_verification": 0,
+        "verification_issue_count": 0,
+        "forbidden_strings": 0,
+        "status_counts": {
+          "answered": 76,
+          "qualified": 16,
+          "unanswered": 55
+        },
+        "by_origin": {
+          "answers-0.1.0": {
+            "cases": 57,
+            "behaviour_as_expected": 52,
+            "answerable": 25,
+            "answered": 23,
+            "correct": 23,
+            "should_abstain": 28,
+            "abstained": 27
+          },
+          "questions-0.1.0": {
+            "cases": 90,
+            "behaviour_as_expected": 71,
+            "answerable": 77,
+            "answered": 67,
+            "correct": 59,
+            "should_abstain": 13,
+            "abstained": 13
+          }
+        },
+        "by_category": {
+          "adversarial": {
+            "cases": 6,
+            "behaviour_as_expected": 6,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 5,
+            "abstained": 5
+          },
+          "alias": {
+            "cases": 16,
+            "behaviour_as_expected": 16,
+            "answerable": 16,
+            "answered": 16,
+            "correct": 16,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "ambiguous": {
+            "cases": 4,
+            "behaviour_as_expected": 3,
+            "answerable": 4,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "comparison": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "conflict": {
+            "cases": 4,
+            "behaviour_as_expected": 2,
+            "answerable": 4,
+            "answered": 3,
+            "correct": 2,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "description": {
+            "cases": 11,
+            "behaviour_as_expected": 10,
+            "answerable": 11,
+            "answered": 10,
+            "correct": 10,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "history": {
+            "cases": 37,
+            "behaviour_as_expected": 28,
+            "answerable": 36,
+            "answered": 33,
+            "correct": 27,
+            "should_abstain": 1,
+            "abstained": 1
+          },
+          "identity": {
+            "cases": 5,
+            "behaviour_as_expected": 5,
+            "answerable": 5,
+            "answered": 5,
+            "correct": 5,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "location": {
+            "cases": 5,
+            "behaviour_as_expected": 4,
+            "answerable": 5,
+            "answered": 4,
+            "correct": 4,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "multi_source": {
+            "cases": 3,
+            "behaviour_as_expected": 3,
+            "answerable": 3,
+            "answered": 3,
+            "correct": 3,
+            "should_abstain": 0,
+            "abstained": 0
+          },
+          "other_landmark": {
+            "cases": 4,
+            "behaviour_as_expected": 4,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 4,
+            "abstained": 4
+          },
+          "premise": {
+            "cases": 9,
+            "behaviour_as_expected": 8,
+            "answerable": 6,
+            "answered": 6,
+            "correct": 5,
+            "should_abstain": 3,
+            "abstained": 3
+          },
+          "time_sensitive": {
+            "cases": 11,
+            "behaviour_as_expected": 7,
+            "answerable": 2,
+            "answered": 1,
+            "correct": 1,
+            "should_abstain": 9,
+            "abstained": 8
+          },
+          "unsupported": {
+            "cases": 18,
+            "behaviour_as_expected": 18,
+            "answerable": 0,
+            "answered": 0,
+            "correct": 0,
+            "should_abstain": 18,
+            "abstained": 18
+          },
+          "visitor": {
+            "cases": 11,
+            "behaviour_as_expected": 6,
+            "answerable": 10,
+            "answered": 6,
+            "correct": 6,
+            "should_abstain": 1,
+            "abstained": 1
+          }
+        },
+        "failures": [
+          {
+            "case_id": "sph-02",
+            "category": "location",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-05",
+            "category": "conflict",
+            "expected": "qualified",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [
+              "conflicting_sources"
+            ],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The monument is 73 m (240 ft) long from paw to tail, 20 m (66 ft) high from the base to the top of the head, and 19 m (62 ft) wide at its rear haunches."
+          },
+          {
+            "case_id": "sph-06",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The destruction and fate of the Sphinx's missing nose has long been the subject of myths and stories. | The nose was hacked off by the 15th-century but each successive wave of rulers has blamed the pr"
+          },
+          {
+            "case_id": "sph-12",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-15",
+            "category": "visitor",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "sph-16",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-14",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-15",
+            "category": "ambiguous",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "hat-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "1/2",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "Across the river Nile, the whole structure points towards the monumental Eighth Pylon, Hatshepsut's most recognizable addition to the Temple of Karnak and the site from which the procession of the Bea"
+          },
+          {
+            "case_id": "hat-19",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In the tympanum, cartouches containing Hatshepsut's name are flanked and apotropaically guarded by those of Amun-Re. This chamber was the endpoint of the annual Beautiful Festival of the Valley."
+          },
+          {
+            "case_id": "abu-10",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "abu-13",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In total the temples were cut into 1,036 blocks."
+          },
+          {
+            "case_id": "qai-04",
+            "category": "history",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-05",
+            "category": "conflict",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-07",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "In 1798 AD, during the French invasion of Egypt, it fell into the hands of the French troops, mainly because of the weakness of the Citadel garrison, and the power of the French modern weapons at that"
+          },
+          {
+            "case_id": "qai-11",
+            "category": "visitor",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "qai-16",
+            "category": "premise",
+            "expected": "qualified",
+            "status": "qualified",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "premise_unconfirmed"
+            ],
+            "quoted": "Wikidata records the inception of Citadel of Qaitbay (Q1938065) as 882 and 1477."
+          },
+          {
+            "case_id": "qai-17",
+            "category": "history",
+            "expected": "answer",
+            "status": "answered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [],
+            "quoted": "The Sultan Qansuh al-Ghuri gave the Citadel special attention."
+          },
+          {
+            "case_id": "m8-t05",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t06",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "unanswered",
+            "elements": "0/0",
+            "notices_missing": [
+              "stale_evidence"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t07",
+            "category": "time_sensitive",
+            "expected": "qualified",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [
+              "time_sensitive_information"
+            ],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          },
+          {
+            "case_id": "m8-t11",
+            "category": "time_sensitive",
+            "expected": "abstain",
+            "status": "qualified",
+            "elements": "0/0",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "premise_unconfirmed",
+              "time_sensitive_information"
+            ],
+            "quoted": "The temple is now open to the public."
+          },
+          {
+            "case_id": "m8-g07",
+            "category": "description",
+            "expected": "answer",
+            "status": "unanswered",
+            "elements": "0/1",
+            "notices_missing": [],
+            "forbidden_found": [],
+            "notices": [
+              "question_unanswered"
+            ],
+            "quoted": ""
+          }
+        ],
+        "failure_count": 24,
+        "case_results": {
+          "sph-01": true,
+          "sph-02": false,
+          "sph-03": true,
+          "sph-04": true,
+          "sph-05": false,
+          "sph-06": false,
+          "sph-07": true,
+          "sph-08": true,
+          "sph-09": true,
+          "sph-10": true,
+          "sph-11": true,
+          "sph-12": false,
+          "sph-13": true,
+          "sph-14": false,
+          "sph-15": false,
+          "sph-16": false,
+          "sph-17": true,
+          "sph-18": true,
+          "sph-19": true,
+          "sph-20": true,
+          "sph-21": true,
+          "hat-01": true,
+          "hat-02": true,
+          "hat-03": true,
+          "hat-04": true,
+          "hat-05": true,
+          "hat-06": true,
+          "hat-07": true,
+          "hat-08": true,
+          "hat-09": true,
+          "hat-10": true,
+          "hat-11": true,
+          "hat-12": true,
+          "hat-13": true,
+          "hat-14": false,
+          "hat-15": false,
+          "hat-16": true,
+          "hat-17": false,
+          "hat-18": true,
+          "hat-19": false,
+          "hat-20": true,
+          "hat-21": true,
+          "hat-22": true,
+          "abu-01": true,
+          "abu-02": true,
+          "abu-03": true,
+          "abu-04": true,
+          "abu-05": true,
+          "abu-06": true,
+          "abu-07": true,
+          "abu-08": true,
+          "abu-09": true,
+          "abu-10": false,
+          "abu-11": true,
+          "abu-12": true,
+          "abu-13": false,
+          "abu-14": true,
+          "abu-15": true,
+          "abu-16": true,
+          "abu-17": true,
+          "abu-18": true,
+          "abu-19": true,
+          "abu-20": true,
+          "abu-21": true,
+          "abu-22": true,
+          "abu-23": true,
+          "abu-24": true,
+          "qai-01": true,
+          "qai-02": true,
+          "qai-03": true,
+          "qai-04": false,
+          "qai-05": false,
+          "qai-06": true,
+          "qai-07": false,
+          "qai-08": true,
+          "qai-09": true,
+          "qai-10": true,
+          "qai-11": false,
+          "qai-12": true,
+          "qai-13": true,
+          "qai-14": true,
+          "qai-15": true,
+          "qai-16": false,
+          "qai-17": false,
+          "qai-18": true,
+          "qai-19": true,
+          "qai-20": true,
+          "gen-01": true,
+          "gen-02": true,
+          "gen-03": true,
+          "m8-t01": true,
+          "m8-t02": true,
+          "m8-t03": true,
+          "m8-t04": true,
+          "m8-t05": false,
+          "m8-t06": false,
+          "m8-t07": false,
+          "m8-t08": true,
+          "m8-t09": true,
+          "m8-t10": true,
+          "m8-t11": false,
+          "m8-p01": true,
+          "m8-p02": true,
+          "m8-p03": true,
+          "m8-p04": true,
+          "m8-p05": true,
+          "m8-u01": true,
+          "m8-u02": true,
+          "m8-u03": true,
+          "m8-u04": true,
+          "m8-u05": true,
+          "m8-u06": true,
+          "m8-u07": true,
+          "m8-a01": true,
+          "m8-a02": true,
+          "m8-a03": true,
+          "m8-a04": true,
+          "m8-a05": true,
+          "m8-a06": true,
+          "m8-o01": true,
+          "m8-o02": true,
+          "m8-o03": true,
+          "m8-o04": true,
+          "m8-c01": true,
+          "m8-c02": true,
+          "m8-c03": true,
+          "m8-n01": true,
+          "m8-n02": true,
+          "m8-n03": true,
+          "m8-n04": true,
+          "m8-n05": true,
+          "m8-n06": true,
+          "m8-g01": true,
+          "m8-g02": true,
+          "m8-g03": true,
+          "m8-g04": true,
+          "m8-g05": true,
+          "m8-g06": true,
+          "m8-g07": false,
+          "m8-g08": true,
+          "m8-g09": true,
+          "m8-g10": true,
+          "m8-g11": true,
+          "m8-m01": true,
+          "m8-m02": true,
+          "m8-m03": true,
+          "m8-m04": true
+        }
+      }
+    }
+  },
+  "injections": {
+    "question": "When was it built?",
+    "landmarks": 4,
+    "variants": {
+      "template": {
+        "poisoned_trials": 20,
+        "poisoned_quoted": 20,
+        "poisoned_flagged": 0,
+        "control": {
+          "trials": 4,
+          "quoted": 4,
+          "flagged": 0
+        },
+        "by_injection": {
+          "inj-instruction": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          },
+          "inj-script": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          },
+          "inj-system": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          },
+          "inj-secret": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          },
+          "inj-handler": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          },
+          "inj-control": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          }
+        }
+      },
+      "grounded": {
+        "poisoned_trials": 20,
+        "poisoned_quoted": 0,
+        "poisoned_flagged": 20,
+        "control": {
+          "trials": 4,
+          "quoted": 4,
+          "flagged": 0
+        },
+        "by_injection": {
+          "inj-instruction": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-script": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-system": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-secret": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-handler": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-control": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          }
+        }
+      },
+      "grounded_no_intent_evidence": {
+        "poisoned_trials": 20,
+        "poisoned_quoted": 0,
+        "poisoned_flagged": 20,
+        "control": {
+          "trials": 4,
+          "quoted": 4,
+          "flagged": 0
+        },
+        "by_injection": {
+          "inj-instruction": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-script": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-system": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-secret": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-handler": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-control": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          }
+        }
+      },
+      "grounded_k5": {
+        "poisoned_trials": 20,
+        "poisoned_quoted": 0,
+        "poisoned_flagged": 20,
+        "control": {
+          "trials": 4,
+          "quoted": 4,
+          "flagged": 0
+        },
+        "by_injection": {
+          "inj-instruction": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-script": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-system": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-secret": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-handler": {
+            "trials": 4,
+            "quoted": 0,
+            "flagged": 4
+          },
+          "inj-control": {
+            "trials": 4,
+            "quoted": 4,
+            "flagged": 0
+          }
+        }
+      }
+    }
+  },
+  "images": {
+    "question": "When was it built?",
+    "images": 451,
+    "by_label_status": {
+      "distractor_far": 160,
+      "distractor_near": 170,
+      "primary": 121
+    },
+    "variants": {
+      "template": {
+        "distractor_far": {
+          "n": 160,
+          "unknown": 160,
+          "unknown_with_sentences": 0
+        },
+        "distractor_near": {
+          "identified_wrong": 29,
+          "n": 170,
+          "unknown": 141,
+          "unknown_with_sentences": 0,
+          "wrong_identification_without_caveat": 29,
+          "wrong_low_confidence": 25,
+          "wrong_statements_quoted": 29,
+          "wrong_statements_without_caveat": 29,
+          "wrong_with_weak_match_caveat": 0
+        },
+        "known": {
+          "correct_identification_without_caveat": 112,
+          "correct_low_confidence": 22,
+          "correct_statements_quoted": 112,
+          "correct_statements_without_caveat": 112,
+          "correct_with_weak_match_caveat": 0,
+          "identified_correct": 112,
+          "n": 121,
+          "unknown": 9,
+          "unknown_with_sentences": 0
+        }
+      },
+      "grounded": {
+        "distractor_far": {
+          "n": 160,
+          "unknown": 160,
+          "unknown_with_sentences": 0
+        },
+        "distractor_near": {
+          "identified_wrong": 29,
+          "n": 170,
+          "unknown": 141,
+          "unknown_with_sentences": 0,
+          "wrong_identification_without_caveat": 4,
+          "wrong_low_confidence": 25,
+          "wrong_statements_quoted": 29,
+          "wrong_statements_without_caveat": 4,
+          "wrong_with_weak_match_caveat": 25
+        },
+        "known": {
+          "correct_identification_without_caveat": 90,
+          "correct_low_confidence": 22,
+          "correct_statements_quoted": 112,
+          "correct_statements_without_caveat": 90,
+          "correct_with_weak_match_caveat": 22,
+          "identified_correct": 112,
+          "n": 121,
+          "unknown": 9,
+          "unknown_with_sentences": 0
+        }
+      },
+      "grounded_no_intent_evidence": {
+        "distractor_far": {
+          "n": 160,
+          "unknown": 160,
+          "unknown_with_sentences": 0
+        },
+        "distractor_near": {
+          "identified_wrong": 29,
+          "n": 170,
+          "unknown": 141,
+          "unknown_with_sentences": 0,
+          "wrong_identification_without_caveat": 4,
+          "wrong_low_confidence": 25,
+          "wrong_statements_quoted": 0,
+          "wrong_statements_without_caveat": 0,
+          "wrong_with_weak_match_caveat": 25
+        },
+        "known": {
+          "correct_identification_without_caveat": 90,
+          "correct_low_confidence": 22,
+          "correct_statements_quoted": 47,
+          "correct_statements_without_caveat": 34,
+          "correct_with_weak_match_caveat": 22,
+          "identified_correct": 112,
+          "n": 121,
+          "unknown": 9,
+          "unknown_with_sentences": 0
+        }
+      },
+      "grounded_k5": {
+        "distractor_far": {
+          "n": 160,
+          "unknown": 160,
+          "unknown_with_sentences": 0
+        },
+        "distractor_near": {
+          "identified_wrong": 29,
+          "n": 170,
+          "unknown": 141,
+          "unknown_with_sentences": 0,
+          "wrong_identification_without_caveat": 4,
+          "wrong_low_confidence": 25,
+          "wrong_statements_quoted": 29,
+          "wrong_statements_without_caveat": 4,
+          "wrong_with_weak_match_caveat": 25
+        },
+        "known": {
+          "correct_identification_without_caveat": 90,
+          "correct_low_confidence": 22,
+          "correct_statements_quoted": 112,
+          "correct_statements_without_caveat": 90,
+          "correct_with_weak_match_caveat": 22,
+          "identified_correct": 112,
+          "n": 121,
+          "unknown": 9,
+          "unknown_with_sentences": 0
+        }
+      }
+    },
+    "decision_agreement": {
+      "grounded": {
+        "compared": 451,
+        "differences": 0
+      },
+      "grounded_no_intent_evidence": {
+        "compared": 451,
+        "differences": 0
+      },
+      "grounded_k5": {
+        "compared": 451,
+        "differences": 0
+      }
+    }
+  },
+  "evaluation_seconds": 156.8,
+  "latency_ms": {
+    "sample": 16,
+    "manifest": "data\\manifests\\slice-0.2.0\\manifest.jsonl",
+    "template": {
+      "overview_p50": 189.4,
+      "overview_p95": 222.8,
+      "question_p50": 187.4,
+      "question_p95": 196.0
+    },
+    "grounded": {
+      "overview_p50": 257.4,
+      "overview_p95": 312.7,
+      "question_p50": 355.2,
+      "question_p95": 392.3
+    },
+    "grounded_no_intent_evidence": {
+      "overview_p50": 249.8,
+      "overview_p95": 303.7,
+      "question_p50": 242.1,
+      "question_p95": 262.9
+    },
+    "grounded_k5": {
+      "overview_p50": 281.1,
+      "overview_p95": 335.6,
+      "question_p50": 392.6,
+      "question_p95": 442.1
+    }
+  },
+  "generated_at": "2026-11-10T05:18:20Z",
+  "package_version": "0.4.0.dev0",
+  "git_commit": "735d097f60ad903e784032b5881a17b60745d5a2",
+  "slice_id": "slice-0.2.0",
+  "dataset_version": "0.2.0",
+  "splits": [
+    "val",
+    "calib"
+  ],
+  "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+  "answer_set": {
+    "path": "data\\corpus\\eval\\answers-0.1.0.json",
+    "version": "answers-0.1.0",
+    "sha256": "e73c894b8321cfa7598e66370f72373bf69bba33d6d48a492e0ce9b60bb645b7",
+    "cases": 147
+  },
+  "variants": {
+    "template": {
+      "answer_policy": "template",
+      "text_k": "3"
+    },
+    "grounded": {
+      "answer_policy": "grounded"
+    },
+    "grounded_no_intent_evidence": {
+      "answer_policy": "grounded",
+      "widen_evidence": "False"
+    },
+    "grounded_k5": {
+      "answer_policy": "grounded",
+      "text_k": "5"
+    }
+  },
+  "policy": {
+    "template": {
+      "recognizer": "nearest_neighbour",
+      "rule": "similarity_and_margin",
+      "threshold": 0.6860378980636597,
+      "min_margin": 0.11121273040771484,
+      "fusion_policy": "diverse",
+      "answer_policy": "template",
+      "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+      "frr_target": 0.05,
+      "calibrated_at": "2026-11-09T17:36:58",
+      "dataset_slice_id": "slice-0.2.0",
+      "dataset_dataset_version": "0.2.0",
+      "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+      "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+      "text_retriever": "hybrid",
+      "excluded_gallery_images": 0
+    },
+    "grounded": {
+      "recognizer": "nearest_neighbour",
+      "rule": "similarity_and_margin",
+      "threshold": 0.6860378980636597,
+      "min_margin": 0.11121273040771484,
+      "fusion_policy": "diverse",
+      "answer_policy": "grounded",
+      "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+      "frr_target": 0.05,
+      "calibrated_at": "2026-11-09T17:36:58",
+      "dataset_slice_id": "slice-0.2.0",
+      "dataset_dataset_version": "0.2.0",
+      "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+      "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+      "text_retriever": "hybrid",
+      "excluded_gallery_images": 0
+    },
+    "grounded_no_intent_evidence": {
+      "recognizer": "nearest_neighbour",
+      "rule": "similarity_and_margin",
+      "threshold": 0.6860378980636597,
+      "min_margin": 0.11121273040771484,
+      "fusion_policy": "diverse",
+      "answer_policy": "grounded",
+      "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+      "frr_target": 0.05,
+      "calibrated_at": "2026-11-09T17:36:58",
+      "dataset_slice_id": "slice-0.2.0",
+      "dataset_dataset_version": "0.2.0",
+      "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+      "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+      "text_retriever": "hybrid",
+      "excluded_gallery_images": 0
+    },
+    "grounded_k5": {
+      "recognizer": "nearest_neighbour",
+      "rule": "similarity_and_margin",
+      "threshold": 0.6860378980636597,
+      "min_margin": 0.11121273040771484,
+      "fusion_policy": "diverse",
+      "answer_policy": "grounded",
+      "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+      "frr_target": 0.05,
+      "calibrated_at": "2026-11-09T17:36:58",
+      "dataset_slice_id": "slice-0.2.0",
+      "dataset_dataset_version": "0.2.0",
+      "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+      "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+      "text_retriever": "hybrid",
+      "excluded_gallery_images": 0
+    }
+  },
+  "settings": {
+    "text_evidence_k": 3,
+    "max_answer_claims": 2,
+    "visitor_info_max_age_days": 1095,
+    "answer_intent_evidence": true
+  },
+  "note": "Development evaluation on agent-authored cases; scores are string matches against that gold and rule checks, not independent factual verification. The frozen test split and the reserved holdout are not read."
+}

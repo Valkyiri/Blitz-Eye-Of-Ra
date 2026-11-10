@@ -178,6 +178,8 @@ Approved at the Milestone 1 architectural review on 2026-11-09 (D-014). Every mi
 | 11 | Security, reliability, performance and observability hardening | Auth, rate limits, input validation, structured logging, metrics, container, load test | AC-15; AC-18 checklist | |
 | 12 | Release, reproducibility and portability | Model and data cards; deployment guide; handover notes; fresh-environment reproduction; release tag | AC-16 reproduction log; tagged release | **Gate 4** |
 
+**Sequencing of human validation (D-032, owner instruction of 2026-11-10).** The human audits required by AC-10 to AC-12 and AC-14, by Gate B's label audit and by Gate 2's independent evaluation are performed by an independent developer after Milestone 12. Until then those criteria are reported as DELEGATED / PENDING. The thresholds above are unchanged, no gate or criterion that depends on them is declared passed, and the engineering milestones proceed.
+
 ## 9. Glossary
 
 - **Identity**: one recognizable monument (e.g., Temple of Edfu). **Physical site**: the bounded complex holding it (e.g., Giza Necropolis). **Region**: the broad area used for grouping only (e.g., Upper Egypt).

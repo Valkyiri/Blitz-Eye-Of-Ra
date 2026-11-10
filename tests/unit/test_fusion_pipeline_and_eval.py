@@ -14,6 +14,7 @@ from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
 from eye_of_ra.application.fusion_eval import evaluate_fusion, examples_from_records, near_duplicate_pairs
 from eye_of_ra.application.pipeline import ABSTAINED, SlicePipeline
 from eye_of_ra.domain.aliases import AliasTable
+from eye_of_ra.domain.answers import AnswerPolicy
 from eye_of_ra.domain.corpus import CorpusChunk
 from eye_of_ra.domain.fusion import (
     LOW_CONFIDENCE_IDENTIFICATION,
@@ -97,6 +98,8 @@ def _pipeline(world: dict[str, Any], policy: FusionPolicy, **extra: Any) -> Slic
     # Synthetic colour embeddings of one landmark are near-identical, so the cosine rule is disabled here and
     # only the perceptual-hash rule separates duplicates; the cosine rule has its own test in the domain.
     extra.setdefault("near_duplicate_similarity", 1.01)
+    # These tests concern fusion; the answer is the Milestone 4 to 7 template so its behaviour stays pinned.
+    extra.setdefault("answer_policy", AnswerPolicy.TEMPLATE)
     return SlicePipeline(
         world["registry"],
         world["encoder"],

@@ -1,0 +1,63 @@
+{
+  "package_prepared": true,
+  "audit_started": false,
+  "audit_completed": false,
+  "agreement_measured": false,
+  "human_validation": "DELEGATED / PENDING",
+  "delegation": "The audit is delegated to an independent second developer and is scheduled after the last milestone of the project (D-032). Engineering does not wait for it; no criterion that needs this audit is reported as passed until it has been done.",
+  "content_sha256": "88f7a0c3fa76a39e35bf6249bdaa3b11d6b14b2aa9f7a31dd251b8f2a436e422",
+  "handoff": {
+    "rule": "key.json must never be supplied to an annotator before that annotator has finished and returned both annotation files; see HANDOFF.md.",
+    "give_to_annotators": [
+      "README.md",
+      "REVIEW_SHEET.md",
+      "items.jsonl",
+      "evidence.jsonl",
+      "answer_annotation_template.csv",
+      "claim_annotation_template.csv"
+    ],
+    "second_annotator_also": [
+      "second_annotator_sample.csv"
+    ],
+    "never_before_annotation_is_finished": [
+      "key.json",
+      "data/corpus/eval/answers-0.1.0.json",
+      "reports/milestone_08_answer_eval*.json",
+      "reports/milestone_08_agent_answer_audit.json",
+      "reports/milestone_08_grounded_answers.md"
+    ]
+  },
+  "items": 147,
+  "claims_to_judge": 133,
+  "second_annotator_items": 53,
+  "minimum_answers_for_ac10": 100,
+  "claim_support_target_ac10": 0.95,
+  "annotators": [],
+  "note": "Prepared by software. No answer has been judged by a person. The three later states change only when annotators return completed templates and the scoring command is run on them.",
+  "prepared_at": "2026-11-10T11:01:41Z",
+  "package_version": "0.4.0.dev0",
+  "provenance": {
+    "base_commit": "735d097f60ad903e784032b5881a17b60745d5a2",
+    "source_matches_base_commit": false,
+    "note": "The working tree held uncommitted source changes on top of the base commit. The base commit does NOT contain the code that ran; the source snapshot identifies it.",
+    "source_snapshot": {
+      "sha256": "c0e57b5c19f11e39adf66d471adeba734206677075d5fac6a5f151331c3c4f1d",
+      "files": 141,
+      "paths": [
+        "src",
+        "tests",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "listing": "git ls-files --cached --others --exclude-standard (tracked and untracked, not ignored)",
+      "method": "SHA-256 over the lines '<sha256 of file bytes>  <posix path>\\n' of every listed file, sorted by path"
+    }
+  },
+  "slice_id": "slice-0.2.0",
+  "answer_set": {
+    "path": "data/corpus/eval/answers-0.1.0.json",
+    "sha256": "e73c894b8321cfa7598e66370f72373bf69bba33d6d48a492e0ce9b60bb645b7"
+  },
+  "answer_policy": "grounded",
+  "seed": "answer-audit-0.1.0"
+}
