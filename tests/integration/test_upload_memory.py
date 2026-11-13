@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import subprocess
 import sys
 import threading
@@ -244,17 +245,18 @@ def test_a_cancelled_request_keeps_its_slot_until_its_thread_has_finished(
     assert peak == 2, f"{peak} decodes ran at once"
 
 
-def test_a_request_cancelled_while_its_work_fails_is_cancelled() -> None:
+def test_a_request_cancelled_while_its_work_fails_is_cancelled(caplog: pytest.LogCaptureFixture) -> None:
     """Found by the verification of the corrections: the work's exception used to replace the
-    cancellation."""
+    cancellation; and by the final recheck: that exception, never retrieved, was logged with its message."""
     import asyncio  # noqa: PLC0415
+    import gc  # noqa: PLC0415
 
     finished: list[float] = []
 
     def failing() -> None:
         time.sleep(0.1)
         finished.append(time.perf_counter())
-        raise ValueError("the work failed")
+        raise ValueError("the work failed with secret7f3")
 
     async def run() -> tuple[str, float]:
         task = asyncio.create_task(run_to_completion(failing))
@@ -268,9 +270,12 @@ def test_a_request_cancelled_while_its_work_fails_is_cancelled() -> None:
             return "failed", time.perf_counter()
         return "returned", time.perf_counter()
 
-    outcome, ended = asyncio.run(run())
+    with caplog.at_level(logging.ERROR, logger="asyncio"):
+        outcome, ended = asyncio.run(run())
+        gc.collect()  # asyncio reports an exception never retrieved when its task is collected
     assert outcome == "cancelled"
     assert finished and ended >= finished[0]  # cancelled only once the thread had finished
+    assert "secret7f3" not in caplog.text and "never retrieved" not in caplog.text
 
 
 def test_the_bound_is_one_per_event_loop() -> None:

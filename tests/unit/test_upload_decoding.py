@@ -14,14 +14,14 @@ import pytest
 from PIL import Image, ImageOps, PngImagePlugin
 
 from eye_of_ra.adapters.image_store import (
+    UPLOAD_METADATA_LIMIT,
     UPLOAD_PARSER_STEPS,
-    UPLOAD_TEXT_LIMIT,
     WEBP_PIXEL_SHARE,
     ImageInputError,
     ImageProblem,
     PillowDecoder,
     parser_steps,
-    png_text_size,
+    png_metadata_size,
     webp_canvas_size,
 )
 from eye_of_ra.config.settings import Settings
@@ -144,8 +144,8 @@ def test_webp_has_half_the_pixel_limit_of_the_other_types() -> None:
 def test_a_decoder_refuses_a_configuration_it_cannot_honour(types: tuple[str, ...], side: int | None) -> None:
     with pytest.raises(ValueError, match=r"allowed image types|max_side"):
         PillowDecoder(max_bytes=10, max_pixels=10, allowed_mimes=types, max_side=side)
-    with pytest.raises(ValueError, match="max_text"):
-        PillowDecoder(max_bytes=10, max_pixels=10, allowed_mimes=TYPES, max_text=0)
+    with pytest.raises(ValueError, match="max_metadata"):
+        PillowDecoder(max_bytes=10, max_pixels=10, allowed_mimes=TYPES, max_metadata=0)
 
 
 # Second recheck of the Milestone 10 closeout: memory amplified by metadata.
@@ -190,17 +190,17 @@ def _png_with_texts(texts: list[tuple[str, str, bool]]) -> bytes:
 
 
 def test_the_text_of_a_png_is_counted_at_the_most_it_can_expand_to() -> None:
-    assert png_text_size(_encoded((10, 10), "PNG")) == 0
-    assert png_text_size(_encoded((10, 10), "JPEG")) == 0
-    assert png_text_size(b"") == 0
+    assert png_metadata_size(_encoded((10, 10), "PNG")) == 0
+    assert png_metadata_size(_encoded((10, 10), "JPEG")) == 0
+    assert png_metadata_size(b"") == 0
     plain = _png_with_texts([("Comment", "x" * 1000, False)])
-    assert png_text_size(plain) == len("Comment") + 1 + 1000
+    assert png_metadata_size(plain) == len("Comment") + 1 + 1000
     expanding = _png_with_texts([("note", "a" * 1_000_000, True)])
     assert len(expanding) < 20_000  # a million characters compress to a few kilobytes
     # at least what it decompresses to, at most Pillow's per-chunk limit
-    assert 1_000_000 <= png_text_size(expanding) <= PngImagePlugin.MAX_TEXT_CHUNK
+    assert 1_000_000 <= png_metadata_size(expanding) <= PngImagePlugin.MAX_TEXT_CHUNK
     truncated = expanding[: len(expanding) // 2]
-    assert png_text_size(truncated) <= png_text_size(expanding)
+    assert png_metadata_size(truncated) <= png_metadata_size(expanding)
 
 
 def test_an_upload_whose_png_text_could_expand_too_far_is_refused_before_it_is_opened(
@@ -218,7 +218,10 @@ def test_an_upload_whose_png_text_could_expand_too_far_is_refused_before_it_is_o
     monkeypatch.setattr(Image, "open", must_not_open)
     with pytest.raises(ImageInputError) as caught:
         upload.decode(hostile)
-    assert caught.value.kind is ImageProblem.TOO_MUCH_METADATA and png_text_size(hostile) > UPLOAD_TEXT_LIMIT
+    assert (
+        caught.value.kind is ImageProblem.TOO_MUCH_METADATA
+        and png_metadata_size(hostile) > UPLOAD_METADATA_LIMIT
+    )
 
 
 def test_a_webp_is_not_limited_by_its_header_when_webp_is_not_accepted() -> None:
@@ -274,27 +277,37 @@ def test_the_steps_of_pillows_header_parser_are_counted_from_the_bytes() -> None
         _jpeg_with(70_000, bytes.fromhex("fffe0002")),
         _jpeg_with(70_000, bytes.fromhex("ffe10002")),
         _jpeg_with(1, bytes.fromhex("fffe0002") + bytes(70_000)),
+        # final recheck: Pillow reads on after an end-of-image marker, and its length-less markers
+        _jpeg_with(1, bytes.fromhex("ffd9") + bytes(70_000)),
+        _jpeg_with(1, bytes.fromhex("ffd9") + bytes.fromhex("fffe0002") * 70_000),
+        _jpeg_with(70_000, bytes.fromhex("ffd0")),
+        _jpeg_with(70_000, bytes.fromhex("fff0")),
+        # final recheck: colour profiles inflate like compressed text (nine of 1 MiB each)
+        _png_with_chunks(9, b"iCCP", b"icc" + bytes(2) + zlib.compress(bytes(2**20), 9)),
     ],
 )
-def test_an_upload_that_would_make_pillow_walk_too_many_steps_is_refused_before_it_is_opened(
+def test_an_upload_that_would_make_pillow_walk_or_inflate_too_much_is_refused_before_it_is_opened(
     monkeypatch: pytest.MonkeyPatch, hostile: bytes
 ) -> None:
     upload = make_upload_decoder(Settings(_env_file=None))
 
     def must_not_open(*_args: Any, **_kwargs: Any) -> Any:
-        raise AssertionError("Pillow was asked to walk too many header steps")
+        raise AssertionError("Pillow was asked to open a header that costs too much to parse")
 
     monkeypatch.setattr(Image, "open", must_not_open)
     with pytest.raises(ImageInputError) as caught:
         upload.decode(hostile)
     assert caught.value.kind is ImageProblem.TOO_MUCH_METADATA
-    assert parser_steps(hostile, UPLOAD_PARSER_STEPS) > UPLOAD_PARSER_STEPS
+    walked = parser_steps(hostile, UPLOAD_PARSER_STEPS) > UPLOAD_PARSER_STEPS
+    assert walked or png_metadata_size(hostile) > UPLOAD_METADATA_LIMIT
 
 
 def test_ordinary_files_and_collection_are_not_limited_by_steps() -> None:
     upload = make_upload_decoder(Settings(_env_file=None))
     assert upload.decode(_png_with_chunks(1000))[1] == "image/png"
     assert upload.decode(_jpeg_with(1000, bytes.fromhex("fffe0002")))[1] == "image/jpeg"
+    profile = b"icc" + bytes(2) + zlib.compress(bytes(600_000), 9)  # one colour profile, as editors write
+    assert upload.decode(_png_with_chunks(1, b"iCCP", profile))[1] == "image/png"
     assert make_decoder(Settings(_env_file=None)).decode(_png_with_chunks(70_000))[1] == "image/png"
 
 

@@ -99,7 +99,7 @@ because decoding it needs about three times the memory. The type is decided from
 name and the declared content type are ignored. Images are decoded in memory and are not stored. An image
 larger than the service's processing size (3072 pixels on the longer side by default) is reduced before
 recognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller
-one is used as it is. A PNG whose embedded text could expand to more than 8 million characters, and a PNG or
+one is used as it is. A PNG whose text and colour profiles could expand to more than 8 MiB, and a PNG or
 JPEG with more than 65,536 metadata chunks or segments, is refused. A few uploads are processed at a time and
 the others wait their turn.
 
@@ -401,6 +401,9 @@ async def run_to_completion(function: Callable[..., Any], *arguments: Any) -> An
         except asyncio.CancelledError as exc:
             cancelled = exc
     if cancelled is not None:
+        if not work.cancelled():
+            # Retrieved here, so asyncio does not log it as never retrieved, with its message.
+            work.exception()
         raise cancelled  # the request was cancelled: that wins over what the work returned or raised
     return work.result()
 

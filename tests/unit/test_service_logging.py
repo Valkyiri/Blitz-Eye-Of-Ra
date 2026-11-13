@@ -65,6 +65,10 @@ def test_paths_of_this_machine_are_shortened_or_replaced() -> None:
         r"xC:\Users\secret7f3\y",
         r"C:Users\secret7f3\y",
         "dir:/home/secret7f3/x",
+        # found by the final recheck
+        "C://Users/secret7f3/Documents/x.txt",
+        ">/home/secret7f3/out.txt",
+        "x->/srv/secret7f3/data",
     ],
 )
 def test_paths_that_escaped_the_first_redaction_are_replaced_whole(text: str) -> None:

@@ -13,7 +13,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Final
 
-from PIL import ExifTags, Image, PngImagePlugin, UnidentifiedImageError
+from PIL import ExifTags, Image, JpegImagePlugin, PngImagePlugin, UnidentifiedImageError
 
 from eye_of_ra.domain.images import DecodedImage, StoredImage
 from eye_of_ra.domain.records import image_id_for
@@ -42,17 +42,20 @@ WEBP_PIXEL_SHARE = 2
 """A WebP image may have at most 1/2 of the pixel limit: Pillow and libwebp hold the canvas twice and copy
 the frame, about 24 bytes per pixel against 7 for PNG and less for JPEG (measured at the Milestone 10
 closeout), so the same pixel limit would cost three times the memory."""
-UPLOAD_TEXT_LIMIT = 8 * 1024 * 1024
-"""The most characters the text chunks of an uploaded PNG may expand to (at most 32 MB in memory); camera and
-editor metadata uses a few kilobytes."""
+UPLOAD_METADATA_LIMIT = 8 * 1024 * 1024
+"""The most bytes the text and colour-profile chunks of an uploaded PNG may make Pillow hold or inflate (text
+at most 32 MB in memory); camera and editor metadata uses a few kilobytes, a colour profile up to a few
+hundred."""
 UPLOAD_PARSER_STEPS = 65_536
 """The most PNG chunks, or JPEG markers and stray bytes before the first scan, an upload may make Pillow walk
 (about 0.3 s); a 20 MB PNG written in libpng's 8 KB data chunks has about 2,500 chunks."""
 _PNG_SIGNATURE = bytes.fromhex("89504e470d0a1a0a")
 _JPEG_START = bytes.fromhex("ffd8ff")
 _MARKER_PREFIX = 0xFF
-_JPEG_STOPS = frozenset({0xDA, 0xD9})  # start of scan, end of image
-_JPEG_STANDALONE = frozenset({0x00, 0x01, *range(0xD0, 0xD9)})  # escaped byte, TEM, RST0-7, SOI
+_START_OF_SCAN = 0xFFDA
+_FILL = 0xFFFF
+_ESCAPED = 0xFF00
+_PNG_INFLATED_CHUNKS = frozenset({b"zTXt", b"iTXt", b"iCCP"})
 _PNG_CHUNK_OVERHEAD = 12  # length, type and checksum
 _ZLIB_MAX_EXPANSION = 1032
 _RIFF_HEADER = 12
@@ -129,10 +132,10 @@ class PillowDecoder:
     still at least half of ``max_side`` and then resampled (Lanczos) if it is still too large, so it comes out
     between half and all of ``max_side``; other types are resampled to exactly ``max_side``. Only the reduced
     pixels are copied out. An image that already fits is returned unchanged, pixel for pixel. Without
-    ``max_side`` (collection, evaluation) nothing is resized. With ``max_text`` (uploads), a PNG whose text
-    chunks could expand to more characters is refused before it is opened, and with ``max_steps`` (uploads) a
-    PNG or JPEG whose header Pillow would walk in more steps (``parser_steps``). Either way only the
-    orientation tag of the EXIF block is read.
+    ``max_side`` (collection, evaluation) nothing is resized. With ``max_metadata`` (uploads), a PNG whose
+    text and colour-profile chunks could make Pillow hold or inflate more bytes is refused before it is
+    opened (``png_metadata_size``), and with ``max_steps`` (uploads) a PNG or JPEG whose header Pillow would
+    walk in more steps (``parser_steps``). Either way only the orientation tag of the EXIF block is read.
     """
 
     def __init__(
@@ -142,7 +145,7 @@ class PillowDecoder:
         max_pixels: int,
         allowed_mimes: tuple[str, ...],
         max_side: int | None = None,
-        max_text: int | None = None,
+        max_metadata: int | None = None,
         max_steps: int | None = None,
     ) -> None:
         unknown = sorted(set(allowed_mimes) - SUPPORTED_MIME_TYPES)
@@ -151,13 +154,13 @@ class PillowDecoder:
                 f"allowed image types must be a non-empty subset of {sorted(SUPPORTED_MIME_TYPES)}; "
                 f"not decodable here: {unknown}"
             )
-        if any(value is not None and value < 1 for value in (max_side, max_text, max_steps)):
-            raise ValueError("max_side, max_text and max_steps must be positive")
+        if any(value is not None and value < 1 for value in (max_side, max_metadata, max_steps)):
+            raise ValueError("max_side, max_metadata and max_steps must be positive")
         self._max_bytes = max_bytes
         self._max_pixels = max_pixels
         self._allowed = allowed_mimes
         self._max_side = max_side
-        self._max_text = max_text
+        self._max_metadata = max_metadata
         self._max_steps = max_steps
         # Only the decoders of the accepted types are ever run on untrusted bytes.
         self._formats = [name for mime, name in _DECODER_OF_MIME.items() if mime in allowed_mimes]
@@ -200,13 +203,15 @@ class PillowDecoder:
                 raise ImageInputError("image has too many pixels", ImageProblem.TOO_MANY_PIXELS, webp_limit)
         if self._max_steps is not None and parser_steps(data, self._max_steps) > self._max_steps:
             # Pillow walks PNG chunks and JPEG markers one by one in Python: a file of 20 MB made of empty
-            # chunks or tiny segments held a worker for 20 to 30 s. Checked first, so
-            # that the walk for the text below is bounded too.
+            # chunks or tiny segments held a worker for 20 to 30 s. Checked first, so that
+            # the walk below is bounded too.
             raise ImageInputError("image has too many metadata segments", ImageProblem.TOO_MUCH_METADATA)
-        if self._max_text is not None and "PNG" in self._formats and png_text_size(data) > self._max_text:
-            # Pillow parses every text chunk of a PNG while opening and loading it, a compressed chunk
-            # expanding up to a thousandfold, and holds the text at up to 4 bytes a character.
-            raise ImageInputError("image carries too much text", ImageProblem.TOO_MUCH_METADATA)
+        limit = self._max_metadata
+        if limit is not None and "PNG" in self._formats and png_metadata_size(data) > limit:
+            # Pillow parses every text chunk and colour profile of a PNG while opening and loading it, a
+            # compressed one inflating up to a thousandfold (20,000 small profiles cost 30 s), and holds
+            # the text at up to 4 bytes a character.
+            raise ImageInputError("image carries too much metadata", ImageProblem.TOO_MUCH_METADATA)
 
     def _probe(self, data: bytes) -> str:
         """The accepted type, from the header and the file's structure, without decoding any pixel. The
@@ -293,8 +298,10 @@ def _png_chunks(data: bytes, stop_after: int) -> int:
 
 
 def _jpeg_steps(data: bytes, stop_after: int) -> int:
-    """Pillow's JPEG opener (Pillow 13): one step per stray byte, per fill byte and per marker until the
-    start of scan; a marker segment is skipped by its length. Stray bytes are counted, not walked."""
+    """The turns of Pillow's JPEG opener loop (``JpegImageFile._open``) until the start of scan, from Pillow's
+    own marker table: one per stray byte (counted, not walked), per fill byte, per marker without a length
+    (end of image included: Pillow reads on after it) and per marker segment, skipped by its length."""
+    markers = JpegImagePlugin.MARKER
     steps = 0
     position = 2  # Pillow reads the first three bytes and starts again at the 0xFF that ends them
     end = len(data)
@@ -306,23 +313,29 @@ def _jpeg_steps(data: bytes, stop_after: int) -> int:
             steps += following - position
             position = following
             continue
-        marker = data[position + 1]
+        marker = (_MARKER_PREFIX << 8) | data[position + 1]
         steps += 1
-        if marker in _JPEG_STOPS:
+        if marker == _START_OF_SCAN:
             break
-        if marker == _MARKER_PREFIX:  # a fill byte: the second 0xFF starts the next marker
+        if marker in markers:
+            if markers[marker][2] is None:
+                position += 2
+            else:  # the handler reads the length and, when it is at least 2, the rest of the segment
+                position += 2 + max(2, int.from_bytes(data[position + 2 : position + 4], "big"))
+        elif marker == _FILL:  # the second 0xFF starts the next marker
             position += 1
-        elif marker in _JPEG_STANDALONE:
+        elif marker == _ESCAPED:
             position += 2
-        else:
-            position += 2 + int.from_bytes(data[position + 2 : position + 4], "big")
+        else:  # Pillow stops: "no marker found"
+            break
     return steps
 
 
-def png_text_size(data: bytes) -> int:
-    """The most characters the text chunks of a PNG file can expand to, from the chunk headers alone: an
-    uncompressed chunk counts its length, a compressed one the most it can decompress to (zlib expands at most
-    about 1032-fold, and Pillow stops a chunk at ``MAX_TEXT_CHUNK``). 0 for bytes that are not a PNG."""
+def png_metadata_size(data: bytes) -> int:
+    """The most bytes the metadata chunks of a PNG file make Pillow hold or inflate, from the chunk headers
+    alone: a text chunk (``tEXt``) counts its length; a compressed text chunk (``zTXt``, ``iTXt``) or colour
+    profile (``iCCP``) the most it can inflate to (zlib expands at most about 1032-fold, and Pillow stops a
+    chunk at ``MAX_TEXT_CHUNK``). Text is held at up to 4 bytes a character. 0 for bytes that are not PNG."""
     if not data.startswith(_PNG_SIGNATURE):
         return 0
     total = 0
@@ -334,7 +347,7 @@ def png_text_size(data: bytes) -> int:
             break
         if kind == b"tEXt":
             total += length
-        elif kind in {b"zTXt", b"iTXt"}:
+        elif kind in _PNG_INFLATED_CHUNKS:
             total += max(length, min(PngImagePlugin.MAX_TEXT_CHUNK, length * _ZLIB_MAX_EXPANSION))
         offset += _PNG_CHUNK_OVERHEAD + length
     return total

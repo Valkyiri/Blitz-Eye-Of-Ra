@@ -40,14 +40,17 @@ _WORD: Final = r"""[^\s,;'"()<>|*?]*"""
 _WHOLE: Final = r"""(?=[\\/]|$|[\n\r"<>|*?])"""
 # Not inside a word, a placeholder already written (``<python>/Lib``) or another path; for a network share
 # not after a colon either (``https://host/...``).
-_START: Final = r"""(?<![\w./\\>~-])"""
-_START_SHARE: Final = r"""(?<![\w.:/\\>~-])"""
+_AFTER_PLACEHOLDER: Final = r"(?<!<home>)(?<!<temp>)(?<!<path>)(?<!<python>)(?<!<site-packages>)"
+_START: Final = r"""(?<![\w./\\~-])""" + _AFTER_PLACEHOLDER
+_START_SHARE: Final = r"""(?<![\w.:/\\~-])""" + _AFTER_PLACEHOLDER
 _FILE_URL: Final = re.compile(r"\bfile:/+" + _REST, re.IGNORECASE)
 _GENERIC_UNC: Final = re.compile(_START_SHARE + r"(?:\\\\|//)[^\s\\/]+[\\/]" + _REST)
 _DRIVE_BACKSLASH: Final = re.compile(r"[A-Za-z]:\\" + _REST)  # also glued to a word: ``xC:\Users``
-_DRIVE_SLASH: Final = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:/(?!/)" + _REST)
+_DRIVE_SLASH: Final = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:/" + _REST)  # also ``C://Users``
 _DRIVE_RELATIVE: Final = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[^\s\\/:\"<>|*?]+\\" + _REST)
-_ROOTED_BACKSLASH: Final = re.compile(r"(?<![\w.:\\>~-])\\[^\s\\/\"<>|*?]+\\" + _REST)
+_ROOTED_BACKSLASH: Final = re.compile(
+    r"(?<![\w.:\\~-])" + _AFTER_PLACEHOLDER + r"\\[^\s\\/\"<>|*?]+\\" + _REST
+)
 _TILDE: Final = re.compile(r"(?<![\w~])~(?:[A-Za-z_][\w.-]*(?:[\\/]" + _REST + r")?|[\\/]" + _REST + ")")
 _HOME_POSIX: Final = re.compile(_START + r"/(?:home|Users|root)(?![\w.-])" + _REST)
 _TEMP_POSIX: Final = re.compile(_START + r"/(?:tmp|var/folders|private/var)(?![\w.-])" + _REST)

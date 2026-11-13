@@ -19,8 +19,8 @@ from eye_of_ra.adapters.corpus import (
     read_corpus_metadata,
 )
 from eye_of_ra.adapters.image_store import (
+    UPLOAD_METADATA_LIMIT,
     UPLOAD_PARSER_STEPS,
-    UPLOAD_TEXT_LIMIT,
     ImageStore,
     PillowDecoder,
 )
@@ -91,15 +91,15 @@ def make_decoder(settings: Settings) -> PillowDecoder:
 
 
 def make_upload_decoder(settings: Settings) -> PillowDecoder:
-    """The decoder of uploaded photographs (API and ``ask``): reduced to ``max_decoded_side``; a PNG with more
-    text than ``UPLOAD_TEXT_LIMIT``, and a PNG or JPEG whose header takes more than ``UPLOAD_PARSER_STEPS``
-    steps to parse, refused."""
+    """The decoder of uploaded photographs (API and ``ask``): reduced to ``max_decoded_side``; a PNG whose
+    text and colour profiles exceed ``UPLOAD_METADATA_LIMIT``, and a PNG or JPEG whose header takes more than
+    ``UPLOAD_PARSER_STEPS`` steps to parse, refused."""
     return PillowDecoder(
         max_bytes=settings.max_image_bytes,
         max_pixels=settings.max_image_pixels,
         allowed_mimes=settings.allowed_mime_types,
         max_side=settings.max_decoded_side,
-        max_text=UPLOAD_TEXT_LIMIT,
+        max_metadata=UPLOAD_METADATA_LIMIT,
         max_steps=UPLOAD_PARSER_STEPS,
     )
 
