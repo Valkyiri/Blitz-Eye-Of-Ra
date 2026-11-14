@@ -19,6 +19,7 @@ from eye_of_ra.domain.taxonomy import LandmarkRegistry
 from eye_of_ra.interfaces import cli_slice, composition, service_logging
 from eye_of_ra.interfaces.cli import main
 from eye_of_ra.interfaces.composition import PipelineUnavailableError, catalogue_sources
+from eye_of_ra.interfaces.http_protocol import HeaderDeadlineH11Protocol
 from eye_of_ra.interfaces.service_logging import service_log_config
 from tests import fakes
 from tests.api_world import build_world, image_part
@@ -96,11 +97,21 @@ def test_serve_loads_the_pipeline_first_and_serves_the_application(
     call = _runs(served)[0]
     assert (call["host"], call["port"]) == ("127.0.0.1", 8123)
     assert call["access_log"] is False  # client addresses are not written to a log
+    # Milestone 11: a bound on connections, and requests in progress may finish when the server stops
+    assert call["limit_concurrency"] == cli_slice.MAX_CONNECTIONS
+    assert call["http"] is HeaderDeadlineH11Protocol  # idle connections cannot hold the cap
+    assert call["timeout_graceful_shutdown"] == cli_slice.GRACEFUL_SHUTDOWN_SECONDS
     assert "http://127.0.0.1:8123/" in captured.out and "4 landmarks" in captured.out
     assert "WARNING" not in captured.err
     # what was handed to the server is the application with the page and the API, on the loaded pipeline
-    client = TestClient(call["app"])
+    client = TestClient(call["app"], base_url="http://127.0.0.1:8123")
     assert client.get("/").status_code == 200 and client.get("/v1/landmarks").json()["count"] == 4
+    # and it answers only requests addressed to this machine (a rebound domain name sends its own name)
+    for host in ("evil.example", "evil.example:8123", "192.168.1.10:8123"):
+        refused = client.get("/v1/health", headers={"Host": host})
+        assert refused.status_code == 400 and refused.json()["code"] == "invalid_host"
+    for host in ("localhost:8123", "[::1]:8123", "127.0.0.1"):
+        assert client.get("/v1/health", headers={"Host": host}).status_code == 200
     assert (
         client.post("/v1/identify", files=image_part(fakes.landmark_jpeg("lm_great_sphinx", 3))).status_code
         == 200
@@ -108,22 +119,24 @@ def test_serve_loads_the_pipeline_first_and_serves_the_application(
     assert len(loads) == 1  # requests do not load it again
 
 
-def test_serve_warns_when_it_listens_beyond_this_machine(
-    tmp_path: Path,
-    registry: LandmarkRegistry,
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.10", "example.org"])  # noqa: S104 - not bound
+def test_serve_refuses_to_listen_beyond_this_machine(
     monkeypatch: pytest.MonkeyPatch,
     served: list[dict[str, Any]],
     capsys: pytest.CaptureFixture[str],
+    host: str,
 ) -> None:
-    world = build_world(tmp_path, registry)
-    monkeypatch.setattr(composition, "cached_pipeline", lambda _settings: world.pipeline)
-    assert main(["serve", "--host", "0.0.0.0"]) == cli_slice.EXIT_OK  # noqa: S104 - nothing is bound here
+    """Milestone 11 (D-038): without authentication or a per-client rate limit, the demonstration is not
+    served to a network; it used to start with a warning. Refused before anything is loaded."""
+
+    def loading(_settings: Settings) -> Any:
+        raise AssertionError("nothing may be loaded for an address that is refused")
+
+    monkeypatch.setattr(composition, "cached_pipeline", loading)
+    assert main(["serve", "--host", host]) == cli_slice.EXIT_USAGE
     captured = capsys.readouterr()
-    assert _runs(served)[0]["host"] == "0.0.0.0"  # noqa: S104
-    assert (
-        "WARNING" in captured.err and "no authentication" in captured.err and "Milestone 11" in captured.err
-    )
-    assert "http://127.0.0.1:8000/" in captured.out
+    assert captured.err.strip() == cli_slice.REMOTE_REFUSED and captured.out == ""
+    assert _runs(served) == []
 
 
 def test_serve_prints_an_address_a_browser_accepts_for_ipv6(
@@ -152,16 +165,24 @@ def test_serve_refuses_a_setting_the_service_cannot_honour_before_loading_anythi
         raise AssertionError("the pipeline must not be loaded for settings that cannot be served")
 
     monkeypatch.setattr(composition, "cached_pipeline", loading)
+    # Milestone 11: refused where the settings are read, before any command runs (D-038)
     for variable, value, expected in (
-        ("EYE_OF_RA_PERSIST_USER_IMAGES", "true", "uploads are never stored"),
-        ("EYE_OF_RA_ALLOWED_MIME_TYPES", '["image/gif"]', "not decodable here: ['image/gif']"),
-        ("EYE_OF_RA_ALLOWED_MIME_TYPES", "[]", "non-empty subset"),
+        ("EYE_OF_RA_PERSIST_USER_IMAGES", "true", "persist_user_images: storing uploads is not implemented"),
+        (
+            "EYE_OF_RA_ALLOWED_MIME_TYPES",
+            '["image/gif"]',
+            "allowed_mime_types: must be a non-empty list of types",
+        ),
+        ("EYE_OF_RA_ALLOWED_MIME_TYPES", "[]", "allowed_mime_types: must be a non-empty list of distinct"),
     ):
         with monkeypatch.context() as patched:
             patched.setenv(variable, value)
             assert main(["serve"]) == cli_slice.EXIT_USAGE
         captured = capsys.readouterr()
-        assert "The settings cannot be served" in captured.err and expected in captured.err, captured.err
+        assert captured.err.startswith("error: invalid configuration: ") and expected in captured.err, (
+            captured.err
+        )
+        assert "Traceback" not in captured.err
     assert _runs(served) == [] and loads == []
 
 

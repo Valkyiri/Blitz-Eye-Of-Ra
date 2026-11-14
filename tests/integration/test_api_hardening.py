@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image, PngImagePlugin
+from pydantic import ValidationError
 
 from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
@@ -118,8 +119,13 @@ def test_a_gallery_the_registry_cannot_describe_makes_the_catalogue_unavailable(
 
 
 def test_a_setting_the_service_cannot_honour_stops_it(registry: LandmarkRegistry, world: ApiWorld) -> None:
+    # Milestone 11: refused where the settings are built, for every command; and by the service for settings
+    # built without validation.
+    with pytest.raises(ValidationError, match="never stored"):
+        Settings(_env_file=None, persist_user_images=True)
+    unvalidated = Settings(_env_file=None).model_copy(update={"persist_user_images": True})
     with pytest.raises(UnsupportedConfigurationError, match="never stored"):
-        create_app(lambda: world.pipeline, Settings(_env_file=None, persist_user_images=True))
+        create_app(lambda: world.pipeline, unvalidated)
     assert world.client.get("/v1/limits").json()["images_persisted"] is False
 
 
@@ -225,6 +231,17 @@ def test_metadata_that_breaks_the_decoder_is_a_refused_image(
     assert "integer" not in body["detail"] and "struct" not in body["detail"]
 
 
+def test_a_16_bit_greyscale_image_is_refused_with_its_own_code(world: ApiWorld) -> None:
+    """Milestone 11 (D-038): Pillow would decode most of these white; the service says why it refuses."""
+    buffer = io.BytesIO()
+    Image.new("I;16", (16, 12), 30_000).save(buffer, format="PNG")
+    response = world.client.post("/v1/identify", files=image_part(buffer.getvalue()))
+    body = _error(response, 415, api_errors.UNSUPPORTED_PIXEL_FORMAT)
+    assert (
+        body["detail"] == "This image is 16-bit greyscale, which is not accepted. Save it as an 8-bit image."
+    )
+
+
 def test_a_png_whose_text_could_expand_too_far_is_a_refused_image(world: ApiWorld) -> None:
     """Second recheck of the Milestone 10 closeout: compressed text chunks of a 65 KB file cost 488 MB."""
     info = PngImagePlugin.PngInfo()
@@ -304,7 +321,7 @@ def test_the_body_parser_does_not_log_what_it_read(world: ApiWorld, caplog: pyte
     assert not [record for record in caplog.records if record.name.startswith("python_multipart")]
 
 
-UNDECODABLE_TYPES = [("image/gif",), ("image/jpg",), ("IMAGE/JPEG",), ("image/jpeg ",), ()]
+UNDECODABLE_TYPES = [("image/gif",), ("image/jpg",), ("IMAGE/JPEG",), ("image/jpeg ",)]
 
 
 @pytest.mark.parametrize("types", UNDECODABLE_TYPES)
@@ -317,6 +334,15 @@ def test_image_types_without_a_decoder_stop_the_service(
     assert create_app(lambda: world.pipeline, Settings(_env_file=None, allowed_mime_types=("image/png",)))
 
 
+@pytest.mark.parametrize("types", [(), ("image/png", "image/png")])
+def test_an_empty_or_repeated_list_of_image_types_is_refused_where_settings_are_built(
+    types: tuple[str, ...],
+) -> None:
+    """Milestone 11: refused by ``Settings`` itself, so by every command."""
+    with pytest.raises(ValidationError, match="distinct image types"):
+        Settings(_env_file=None, allowed_mime_types=types)
+
+
 def test_the_contract_command_reports_settings_it_cannot_build(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
@@ -325,4 +351,13 @@ def test_the_contract_command_reports_settings_it_cannot_build(
 
     monkeypatch.setenv("EYE_OF_RA_PERSIST_USER_IMAGES", "true")
     assert main(["openapi", "--check", "--out", str(tmp_path / "x.json")]) == cli_api.EXIT_USAGE
-    assert "uploads are never stored" in capsys.readouterr().out
+    captured = capsys.readouterr()  # Milestone 11: refused before the command runs, like every command
+    assert captured.err == (
+        "error: invalid configuration: persist_user_images: storing uploads is not implemented; uploads are "
+        "never stored\n"
+    )
+    assert captured.out == "" and not (tmp_path / "x.json").exists()
+    monkeypatch.delenv("EYE_OF_RA_PERSIST_USER_IMAGES")
+    monkeypatch.setenv("EYE_OF_RA_ALLOWED_MIME_TYPES", '["image/gif"]')
+    assert main(["openapi", "--check", "--out", str(tmp_path / "x.json")]) == cli_api.EXIT_USAGE
+    assert capsys.readouterr().err.startswith("error: invalid configuration: allowed_mime_types: ")

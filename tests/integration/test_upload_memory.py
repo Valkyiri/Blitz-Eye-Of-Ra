@@ -25,7 +25,8 @@ from PIL import Image, PngImagePlugin
 
 from eye_of_ra.adapters.image_store import PillowDecoder
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
-from eye_of_ra.interfaces.api import InferenceSlots, create_app, run_to_completion
+from eye_of_ra.interfaces.admission import UploadAdmission
+from eye_of_ra.interfaces.api import create_app
 from tests import fakes
 from tests.api_world import build_world, image_part
 from tests.conftest import REPO_ROOT
@@ -139,7 +140,8 @@ def test_the_peak_memory_of_a_decode_is_bounded(
 def test_at_most_the_configured_number_of_uploads_are_processed_at_once(
     tmp_path: Path, registry: LandmarkRegistry, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    world = build_world(tmp_path, registry, max_concurrent_inference=2)
+    # eight uploads, all admitted (two processing, six waiting): the bound on processing is what is tested
+    world = build_world(tmp_path, registry, max_concurrent_inference=2, max_waiting_uploads=6)
     active = 0
     peak = 0
     held = 0  # decoded images that exist: one slot covers decoding and recognition, so at most two
@@ -204,7 +206,7 @@ def test_a_cancelled_request_keeps_its_slot_until_its_thread_has_finished(
 
     import httpx  # noqa: PLC0415
 
-    world = build_world(tmp_path, registry, max_concurrent_inference=2)
+    world = build_world(tmp_path, registry, max_concurrent_inference=2, max_waiting_uploads=10)
     threads = 0
     peak = 0
     lock = threading.Lock()
@@ -246,42 +248,58 @@ def test_a_cancelled_request_keeps_its_slot_until_its_thread_has_finished(
 
 
 def test_a_request_cancelled_while_its_work_fails_is_cancelled(caplog: pytest.LogCaptureFixture) -> None:
-    """Found by the verification of the corrections: the work's exception used to replace the
-    cancellation; and by the final recheck: that exception, never retrieved, was logged with its message."""
+    """Found by the verification of the corrections: the work's exception used to replace the cancellation;
+    and by the final recheck: that exception, never retrieved, was logged with its message. Since Milestone 11
+    the request is cancelled at once while its slot stays taken until the thread has finished."""
     import asyncio  # noqa: PLC0415
     import gc  # noqa: PLC0415
 
+    admission = _admission(processing=1)
     finished: list[float] = []
+    busy_while_running: list[int] = []
 
     def failing() -> None:
-        time.sleep(0.1)
+        time.sleep(0.2)
+        busy_while_running.append(admission.busy)
         finished.append(time.perf_counter())
         raise ValueError("the work failed with secret7f3")
 
-    async def run() -> tuple[str, float]:
-        task = asyncio.create_task(run_to_completion(failing))
-        await asyncio.sleep(0.02)
+    async def request() -> None:
+        async with admission.slot() as lease:
+            await lease.run(failing)
+
+    async def run() -> tuple[str, float, int]:
+        task = asyncio.create_task(request())
+        await asyncio.sleep(0.05)
         task.cancel()
         try:
             await task
         except asyncio.CancelledError:
-            return "cancelled", time.perf_counter()
+            outcome = "cancelled"
         except ValueError:
-            return "failed", time.perf_counter()
-        return "returned", time.perf_counter()
+            outcome = "failed"
+        else:
+            outcome = "returned"
+        ended = time.perf_counter()
+        busy_after_cancel = admission.busy
+        while admission.busy:  # the slot comes back when the thread ends
+            await asyncio.sleep(0.01)
+        return outcome, ended, busy_after_cancel
 
     with caplog.at_level(logging.ERROR, logger="asyncio"):
-        outcome, ended = asyncio.run(run())
+        outcome, ended, busy_after_cancel = asyncio.run(run())
         gc.collect()  # asyncio reports an exception never retrieved when its task is collected
     assert outcome == "cancelled"
-    assert finished and ended >= finished[0]  # cancelled only once the thread had finished
+    assert finished and ended < finished[0]  # cancelled at once, not when the thread ended
+    assert busy_after_cancel == 1 and busy_while_running == [1]  # the slot was kept for the thread
+    assert admission.busy == 0 and admission.admitted == 0
     assert "secret7f3" not in caplog.text and "never retrieved" not in caplog.text
 
 
 def test_the_bound_is_one_per_event_loop() -> None:
     import asyncio  # noqa: PLC0415
 
-    slots = InferenceSlots(1)
+    admission = _admission(processing=1)
     seen: list[int] = []
 
     def work(value: int) -> int:
@@ -289,12 +307,18 @@ def test_the_bound_is_one_per_event_loop() -> None:
         return value * 2
 
     async def one(value: int) -> int:
-        async with slots.hold():
-            return work(value)
+        async with admission.slot() as lease:
+            return int(await lease.run(work, value))
 
     async def run_two() -> list[int]:
         return list(await asyncio.gather(one(1), one(2)))
 
     assert asyncio.run(run_two()) == [2, 4]
     assert asyncio.run(run_two()) == [2, 4]  # a second loop gets its own semaphore and works
-    assert sorted(seen) == [1, 1, 2, 2] and slots.size == 1
+    assert sorted(seen) == [1, 1, 2, 2] and admission.processing == 1 and admission.busy == 0
+
+
+def _admission(*, processing: int = 2, waiting: int = 4) -> UploadAdmission:
+    return UploadAdmission(
+        processing=processing, waiting=waiting, wait_seconds=5.0, work_seconds=10.0, body_seconds=5.0
+    )

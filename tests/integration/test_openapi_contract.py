@@ -33,6 +33,7 @@ EXPECTED_OPERATIONS = {
     ("get", "/v1/health"),
     ("get", "/v1/version"),
     ("get", "/v1/limits"),
+    ("get", "/v1/metrics"),  # contract 1.1.0 (Milestone 11)
     ("get", "/v1/landmarks"),
     ("get", "/v1/landmarks/{landmark_id}"),
     ("get", "/v1/evidence/images/{image_id}"),
@@ -97,7 +98,7 @@ def test_the_document_does_not_depend_on_local_settings(committed: dict[str, Any
 
 def test_the_document_is_versioned_and_states_what_the_service_is(committed: dict[str, Any]) -> None:
     info = committed["info"]
-    assert info["version"] == API_CONTRACT_VERSION == "1.0.0" and committed["openapi"].startswith("3.1")
+    assert info["version"] == API_CONTRACT_VERSION == "1.1.0" and committed["openapi"].startswith("3.1")
     assert RESEARCH_NOTICE in info["description"]
     assert RESEARCH_NOTICE == (
         "This is a research demonstration. Recognition is limited to supported landmarks, and "
@@ -152,7 +153,7 @@ def test_every_error_response_is_the_error_contract(committed: dict[str, Any]) -
                 assert "`" in response["description"]  # names the error code(s)
                 documented.setdefault((method, path), set()).add(int(status))
     for upload in (("post", "/v1/identify"), ("post", "/v1/ask")):
-        assert documented[upload] == {400, 413, 415, 422, 500, 503}
+        assert documented[upload] == {400, 408, 413, 415, 422, 500, 503}
     assert documented[("get", "/v1/landmarks/{landmark_id}")] == {404, 422, 500, 503}
     assert documented[("get", "/v1/evidence/images/{image_id}")] == {404, 422, 500, 503}
     assert documented[("get", "/v1/landmarks")] == documented[("get", "/v1/version")] == {500, 503}

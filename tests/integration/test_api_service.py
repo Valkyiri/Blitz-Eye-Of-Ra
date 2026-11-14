@@ -111,8 +111,15 @@ def test_limits_report_the_configured_bounds(world: ApiWorld) -> None:
         "allowed_image_types": ["image/jpeg", "image/png", "image/webp"],
         "max_question_chars": settings.max_question_chars,
         "images_persisted": False,
+        # contract 1.1.0 (Milestone 11): the limits a client could not see before
+        "max_webp_image_pixels": settings.max_image_pixels // 2,
+        "max_processing_side": settings.max_decoded_side,
+        "model_input_side": settings.encoder_image_size,
+        "max_concurrent_processing": settings.max_concurrent_inference,
+        "max_waiting_uploads": settings.max_waiting_uploads,
+        "retry_after_seconds": 5,
     }
-    assert world.client.get("/v1/version").json()["contract"] == API_CONTRACT_VERSION
+    assert world.client.get("/v1/version").json()["contract"] == API_CONTRACT_VERSION == "1.1.0"
 
 
 # ----- error contract ------------------------------------------------------------------------------------

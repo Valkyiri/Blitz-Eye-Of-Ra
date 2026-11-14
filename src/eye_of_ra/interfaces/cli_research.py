@@ -119,9 +119,10 @@ def cmd_embed(args: argparse.Namespace, settings: Settings) -> int:
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
 
     _spec, paths, _registry = _context(args, settings)
-    encoder = TimmEncoder(
-        args.encoder or settings.encoder_model, args.image_size or settings.encoder_image_size
-    )
+    model = args.encoder or settings.encoder_model
+    # The pinned commit is the configured encoder's; another encoder named for a benchmark has none.
+    revision = settings.encoder_revision if model == settings.encoder_model else None
+    encoder = TimmEncoder(model, args.image_size or settings.encoder_image_size, revision=revision)
     out_dir = paths.artifacts_dir / "embeddings"
     known: dict[str, tuple[float, ...]] = {}
     if not args.refresh and (out_dir / f"{embedding_stem(encoder.model_id)}.json").exists():

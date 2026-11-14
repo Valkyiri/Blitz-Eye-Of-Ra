@@ -16,6 +16,7 @@ from eye_of_ra.interfaces import api_errors
 from eye_of_ra.interfaces.api_errors import (
     ApiError,
     BodyLimitMiddleware,
+    HostGuardMiddleware,
     RequestContextMiddleware,
     UnhandledErrorMiddleware,
 )
@@ -214,3 +215,67 @@ def test_the_logged_locations_are_the_innermost_few(caplog: pytest.LogCaptureFix
     locations = line.split(" at ", 1)[1].split("; ")
     assert len(locations) == 8 and all(location.endswith(" in deep") for location in locations)
     assert len(line) < 2000 and "bottom" not in line
+
+
+# ----- the host guard (Milestone 11) ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("host", "allowed"),
+    [
+        (b"127.0.0.1:8000", True),
+        (b"localhost", True),
+        (b"LOCALHOST:8000", True),
+        (b"[::1]:8000", True),
+        (b"evil.example", False),
+        (b"evil.example:8000", False),
+        (b"127.0.0.1.evil.example", False),
+        (b"192.168.1.10:8000", False),
+        (b"[::1", False),
+        (b"", False),
+    ],
+)
+def test_the_host_guard_answers_only_names_of_this_machine(host: bytes, allowed: bool) -> None:
+    guard = HostGuardMiddleware(_ok, allowed_hosts=("127.0.0.1", "localhost", "::1"))
+    sent = _run(guard, {**_scope([(b"host", host)] if host else []), "method": "GET"})
+    if allowed:
+        assert sent[0]["status"] == 200
+    else:
+        status, _headers, body = _response(sent)
+        assert status == 400 and body["code"] == api_errors.INVALID_HOST
+        assert body["detail"] == api_errors.INVALID_HOST_DETAIL
+        assert not host or host.decode() not in json.dumps(body)  # the name sent is not echoed
+
+
+@pytest.mark.parametrize(
+    ("method", "site", "refused"),
+    [
+        ("POST", b"cross-site", True),
+        ("POST", b"Cross-Site", True),
+        ("POST", b"same-origin", False),
+        ("POST", b"same-site", True),  # another port of this machine is the same site to a browser
+        ("POST", b"none", False),
+        ("GET", b"cross-site", False),  # reading the page or the API from elsewhere sends nothing here
+    ],
+)
+def test_the_host_guard_refuses_uploads_a_browser_marks_cross_site(
+    method: str, site: bytes, refused: bool
+) -> None:
+    guard = HostGuardMiddleware(_ok, allowed_hosts=("127.0.0.1",))
+    headers = [(b"host", b"127.0.0.1:8000"), (b"sec-fetch-site", site)]
+    sent = _run(guard, {**_scope(headers), "method": method})
+    if refused:
+        status, _headers, body = _response(sent)
+        assert status == 403 and body["code"] == api_errors.CROSS_SITE_REQUEST
+    else:
+        assert sent[0]["status"] == 200
+
+
+def test_the_host_guard_lets_traffic_that_is_not_http_pass() -> None:
+    seen: list[str] = []
+
+    async def lifespan(scope: Scope, receive: Receive, send: Send) -> None:
+        seen.append(scope["type"])
+
+    _run(HostGuardMiddleware(lifespan, allowed_hosts=("127.0.0.1",)), _scope(kind="lifespan"))
+    assert seen == ["lifespan"]

@@ -3,6 +3,7 @@ the command line without a traceback or the value. SYNTHETIC records and paths."
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import site
@@ -17,6 +18,7 @@ from eye_of_ra.config.settings import REPOSITORY_ROOT
 from eye_of_ra.interfaces.cli import main
 from eye_of_ra.interfaces.service_logging import (
     JsonLogFormatter,
+    SafeStreamHandler,
     capture_warnings,
     display_path,
     redact_paths,
@@ -197,3 +199,92 @@ def test_a_settings_file_that_is_not_utf8_is_reported_without_a_traceback(
     err = capsys.readouterr().err
     assert err.startswith("error: invalid configuration: the .env file cannot be read (UnicodeDecodeError)")
     assert "secret7f3" not in err and "Traceback" not in err and str(tmp_path) not in err
+
+
+# ----- Milestone 11 ----------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("variable", "value"),
+    [
+        ("EYE_OF_RA_MAX_IMAGE_PIXELS", "30000000"),
+        ("EYE_OF_RA_MAX_IMAGE_BYTES", "31457280"),
+        ("EYE_OF_RA_MAX_DECODED_SIDE", "4096"),
+        ("EYE_OF_RA_MAX_CONCURRENT_INFERENCE", "3"),
+        ("EYE_OF_RA_MAX_WAITING_UPLOADS", "17"),
+        ("EYE_OF_RA_PROCESSING_TIMEOUT_SECONDS", "301"),
+        ("EYE_OF_RA_MAX_QUESTION_CHARS", "10000000"),
+        ("EYE_OF_RA_ENCODER_IMAGE_SIZE", "4096"),
+        ("EYE_OF_RA_ENCODER_REVISION", "main"),  # a branch moves; only a commit is a pin
+    ],
+)
+def test_no_setting_raises_an_image_or_load_limit_above_its_ceiling(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], variable: str, value: str
+) -> None:
+    """The limits measured at the Milestone 10 closeout are ceilings: a setting may lower them, never raise
+    them (D-038)."""
+    monkeypatch.setenv(variable, value)
+    assert main(["validate-registry"]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: invalid configuration: ") and variable[len("EYE_OF_RA_") :].lower() in err
+    assert value not in err and "Traceback" not in err
+
+
+def test_a_record_that_cannot_be_written_leaves_one_fixed_line_and_no_traceback() -> None:
+    stream = io.StringIO()
+    handler = SafeStreamHandler(stream)
+
+    class Broken(logging.Formatter):
+        def format(self, record: logging.LogRecord) -> str:
+            raise ValueError(f"formatter failed on {record.args} at /home/secret7f3")
+
+    handler.setFormatter(Broken())
+    log = logging.getLogger("eye_of_ra.test.safe_handler")
+    log.propagate = False
+    log.addHandler(handler)
+    try:
+        log.warning("value %s", "secret7f3")  # no exception reaches the caller
+    finally:
+        log.removeHandler(handler)
+    (line,) = stream.getvalue().splitlines()
+    assert json.loads(line) == {
+        "level": "ERROR",
+        "logger": "eye_of_ra.logging",
+        "message": "a log record could not be written",
+        "cause": "ValueError",
+    }
+
+
+def test_a_library_message_is_written_as_its_first_line_only() -> None:
+    record = logging.LogRecord(
+        "asyncio",
+        logging.ERROR,
+        __file__,
+        1,
+        "Task exception was never retrieved\nfuture: <Task exception=RuntimeError('secret7f3')>",
+        (),
+        None,
+    )
+    entry = json.loads(JsonLogFormatter().format(record))
+    assert entry["message"] == "Task exception was never retrieved"
+    own = logging.LogRecord("eye_of_ra.api", logging.INFO, __file__, 1, "two\nlines", (), None)
+    assert json.loads(JsonLogFormatter().format(own))["message"] == "two\nlines"
+    long = logging.LogRecord("somelib", logging.INFO, __file__, 1, "x" * 500, (), None)
+    assert len(json.loads(JsonLogFormatter().format(long))["message"]) == 200
+
+
+def test_the_request_line_fields_are_written_and_redacted() -> None:
+    record = logging.LogRecord("eye_of_ra.requests", logging.INFO, __file__, 1, "request", (), None)
+    for name, value in {
+        "request_id": "r1",
+        "method": "POST",
+        "route": "/v1/identify",
+        "status": 200,
+        "code": None,
+        "decision": "unknown:low_similarity",
+        "duration_ms": 12.5,
+    }.items():
+        setattr(record, name, value)
+    entry = json.loads(JsonLogFormatter().format(record))
+    assert entry["route"] == "/v1/identify" and entry["status"] == "200" and entry["duration_ms"] == "12.5"
+    assert entry["decision"] == "unknown:low_similarity" and "code" not in entry

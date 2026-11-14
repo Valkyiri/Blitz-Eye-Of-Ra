@@ -18,6 +18,7 @@ from eye_of_ra.domain.images import DecodedImage
 DEFAULT_MODEL = "vit_small_patch14_dinov2.lvd142m"
 DEFAULT_IMAGE_SIZE = 224
 _BATCH = 16
+_WEIGHTS_FILE = "model.safetensors"
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,12 +30,32 @@ class ModelAsset:
 
 
 class TimmEncoder:
-    def __init__(self, model_name: str = DEFAULT_MODEL, image_size: int = DEFAULT_IMAGE_SIZE) -> None:
+    def __init__(
+        self,
+        model_name: str = DEFAULT_MODEL,
+        image_size: int = DEFAULT_IMAGE_SIZE,
+        revision: str | None = None,
+    ) -> None:
+        """``revision``: the Hugging Face commit to load the weights from (the service passes the pinned one,
+        ``Settings.encoder_revision``); ``None`` takes what the repository's main branch names."""
         torch.set_num_threads(max(1, torch.get_num_threads()))
         self._model_name = model_name
         self._image_size = image_size
+        # The weights file is resolved once and loaded from that path, so that the file hashed by ``asset``
+        # is the file the model was built from (Milestone 11; timm would otherwise resolve it again itself).
+        self._weights = Path(
+            hf_hub_download(
+                repo_id=f"timm/{model_name}",
+                filename=_WEIGHTS_FILE,
+                revision=revision,
+            )
+        )
         self._model = timm.create_model(
-            model_name, pretrained=True, num_classes=0, img_size=image_size
+            model_name,
+            pretrained=True,
+            num_classes=0,
+            img_size=image_size,
+            pretrained_cfg_overlay={"source": "", "file": str(self._weights)},
         ).eval()
         # The pretrained config advertises the native 518 px input; the transform must follow the size the
         # model was instantiated with, otherwise the patch embedding rejects the batch.
@@ -65,8 +86,6 @@ class TimmEncoder:
         return vectors
 
     def asset(self) -> ModelAsset:
-        """Locate the cached weights file and hash it (NFR-6: pinned, checksummed weights)."""
-        repo_id = f"timm/{self._model_name}"
-        path = Path(hf_hub_download(repo_id=repo_id, filename="model.safetensors"))
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        return ModelAsset(repo_id, "model.safetensors", path, digest)
+        """The weights file the model was built from, and its hash (NFR-6: checksummed weights)."""
+        digest = hashlib.sha256(self._weights.read_bytes()).hexdigest()
+        return ModelAsset(f"timm/{self._model_name}", _WEIGHTS_FILE, self._weights, digest)

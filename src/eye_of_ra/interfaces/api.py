@@ -11,19 +11,16 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from functools import lru_cache
 from typing import Annotated, Any, Final
 
 from fastapi import FastAPI, File, Form, Path, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
-from starlette.concurrency import run_in_threadpool
 from starlette.formparsers import MultiPartParser
 
 from eye_of_ra import __version__
 from eye_of_ra.adapters.image_store import (
-    SUPPORTED_MIME_TYPES,
     WEBP_PIXEL_SHARE,
     ImageInputError,
     ImageProblem,
@@ -38,6 +35,7 @@ from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.queries import sanitize_question
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
+from eye_of_ra.interfaces.admission import RETRY_AFTER_SECONDS, AdmissionMiddleware, Lease, UploadAdmission
 from eye_of_ra.interfaces.api_errors import (
     ASK_ERROR_RESPONSES,
     DUPLICATE_PARTS_DETAIL,
@@ -51,25 +49,35 @@ from eye_of_ra.interfaces.api_errors import (
     INVALID_REQUEST,
     LANDMARK_NOT_FOUND,
     MULTIPART_OVERHEAD_BYTES,
+    NOT_FOUND,
     PIPELINE_ERROR_RESPONSES,
     PIPELINE_UNAVAILABLE,
     PIPELINE_UNAVAILABLE_DETAIL,
     UNSUPPORTED_IMAGE_TYPE,
+    UNSUPPORTED_PIXEL_FORMAT,
     ApiError,
     BodyLimitMiddleware,
     ErrorResponse,
+    HostGuardMiddleware,
     RequestContextMiddleware,
     UnhandledErrorMiddleware,
     install_error_handlers,
     request_id_of,
 )
-from eye_of_ra.interfaces.composition import PipelineUnavailableError, make_store, make_upload_decoder
+from eye_of_ra.interfaces.composition import (
+    PipelineUnavailableError,
+    UnsupportedConfigurationError,
+    check_settings,
+    make_store,
+    make_upload_decoder,
+)
+from eye_of_ra.interfaces.metrics import ServiceMetrics
 from eye_of_ra.interfaces.service_logging import redact_paths
 from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.0.0"
+API_CONTRACT_VERSION: Final = "1.1.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -99,9 +107,15 @@ because decoding it needs about three times the memory. The type is decided from
 name and the declared content type are ignored. Images are decoded in memory and are not stored. An image
 larger than the service's processing size (3072 pixels on the longer side by default) is reduced before
 recognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller
-one is used as it is. A PNG whose text and colour profiles could expand to more than 8 MiB, and a PNG or
-JPEG with more than 65,536 metadata chunks or segments, is refused. A few uploads are processed at a time and
-the others wait their turn.
+one is used as it is; the model itself sees the central 224 x 224 pixels after the shorter side is resized
+to 224. A PNG whose text and colour profiles could expand to more than 8 MiB, a PNG or JPEG with more than
+65,536 metadata chunks or segments, and a 16-bit greyscale image (`unsupported_pixel_format`) are refused.
+
+**Load.** At most `max_concurrent_processing` photographs are decoded or recognised at a time and at most
+`max_waiting_uploads` more wait their turn (`GET /v1/limits`). An upload beyond that is answered at once,
+before its body is read, with 503 `overloaded` and `Retry-After`; so is an upload that waited too long for its
+turn. The body of an upload must arrive within the time allowed (408 `request_timeout`), and processing must
+end within it (503 `processing_timeout`, with `Retry-After`).
 
 **Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies
 between the acceptance threshold (0) and the top of the scale (1). Neither is a probability.
@@ -111,7 +125,9 @@ between the acceptance threshold (0) and the top of the scale (1). Neither is a 
 a trace or what the client sent. Besides the responses listed with each operation, any address can answer
 404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared
 `Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses
-as soon as the bytes read pass that limit).
+as soon as the bytes read pass that limit). Under `eye-of-ra serve`, a `Host` header that does not name this
+machine is answered 400 `invalid_host`, and an upload a browser marks as coming from another site or
+another origin of this machine 403 `cross_site_request`.
 """
 _TAGS: Final = [
     {"name": "service", "description": "Liveness, versions and limits."},
@@ -125,6 +141,41 @@ class HealthOut(BaseModel):
     status: str
 
 
+class StageDurationsOut(BaseModel):
+    count: int
+    sum_seconds: float
+    max_seconds: float
+    buckets: dict[str, int] = Field(
+        description="Successful computations by duration: `le_<seconds>` up to that bound, `above` beyond "
+        "the last."
+    )
+
+
+class MetricsOut(BaseModel):
+    """Counters of this service since it started. Every key is a value of the service (a declared route, a
+    status, an error code, a stage and its outcome), never anything a client sent. Added in contract 1.1.0."""
+
+    uptime_seconds: float
+    requests: dict[str, dict[str, int]] = Field(
+        description="Requests by declared route (`-`: a path the service does not declare) and HTTP "
+        "status (`0`: no response was sent, the client having left or the server stopping). A request "
+        "refused before routing (overload, body limit, host) counts under the route its path names."
+    )
+    errors: dict[str, int] = Field(description="Error responses by code.")
+    processing: dict[str, dict[str, int]] = Field(
+        description="Computations by stage (`decode`, `recognise`) and outcome: `succeeded`, "
+        "`refused:<kind>` (the image was refused), `failed`, `cancelled`, `processing_timeout`."
+    )
+    durations: dict[str, StageDurationsOut] = Field(
+        description="Durations of successful computations by stage."
+    )
+    load: dict[str, int] = Field(
+        description="Now: `admitted` uploads inside the service, `processing` slots taken (a slot stays "
+        "taken while the thread of an ended request runs), and the bounds `capacity` and "
+        "`processing_limit`."
+    )
+
+
 class LimitsOut(BaseModel):
     """What a request must respect. The image type is decided from the bytes of the upload."""
 
@@ -136,6 +187,28 @@ class LimitsOut(BaseModel):
     images_persisted: bool = Field(
         description="Whether uploaded photographs are kept after the response. Always false: this service "
         "has no code that stores an upload."
+    )
+    max_webp_image_pixels: int = Field(
+        description="The pixel limit of a WebP image: half of `max_image_pixels` (decoding WebP needs about "
+        "three times the memory). Added in contract 1.1.0."
+    )
+    max_processing_side: int = Field(
+        description="A photograph whose longer side exceeds this is reduced before recognition. "
+        "Added in 1.1.0."
+    )
+    model_input_side: int = Field(
+        description="The model sees a centre crop of this many pixels square, after the shorter side of the "
+        "photograph is resized to it. Added in 1.1.0."
+    )
+    max_concurrent_processing: int = Field(
+        description="How many photographs are decoded or recognised at a time. Added in 1.1.0."
+    )
+    max_waiting_uploads: int = Field(
+        description="How many more uploads may wait their turn; beyond that an upload is answered 503 "
+        "`overloaded` with `Retry-After`. Added in 1.1.0."
+    )
+    retry_after_seconds: int = Field(
+        description="The `Retry-After` sent with `overloaded` and `processing_timeout`. Added in 1.1.0."
     )
 
 
@@ -360,74 +433,17 @@ class AskResponse(IdentifyResponse):
     answer: AnswerOut
 
 
-class InferenceSlots:
-    """At most ``size`` uploads are decoded and recognised at the same time; the others wait in the event
-    loop, holding no worker thread and no decoded image. A request holds one slot from decoding to the end of
-    recognition. One bound per event loop: the service runs one loop, the test client one per request."""
-
-    def __init__(self, size: int) -> None:
-        self._size = size
-        self._by_loop: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
-            weakref.WeakKeyDictionary()
-        )
-
-    @property
-    def size(self) -> int:
-        return self._size
-
-    def _semaphore(self) -> asyncio.Semaphore:
-        loop = asyncio.get_running_loop()
-        semaphore = self._by_loop.get(loop)
-        if semaphore is None:
-            semaphore = asyncio.Semaphore(self._size)
-            self._by_loop[loop] = semaphore
-        return semaphore
-
-    def hold(self) -> asyncio.Semaphore:
-        """The slot of one request, entered with ``async with`` around its decoding and recognition; the work
-        inside it runs through ``run_to_completion``."""
-        return self._semaphore()
+__all__ = ["UnsupportedConfigurationError", "check_settings", "create_app"]
 
 
-async def run_to_completion(function: Callable[..., Any], *arguments: Any) -> Any:
-    """``function`` in a worker thread, awaited to its end even when the request is cancelled meanwhile: a
-    running thread cannot be stopped, so the request keeps its slot until the thread has finished, and is
-    cancelled then. Otherwise a cancelled request would free its slot while its decoding still ran."""
-    work = asyncio.ensure_future(run_in_threadpool(function, *arguments))
-    cancelled: asyncio.CancelledError | None = None
-    while not work.done():
-        try:
-            await asyncio.wait({work})  # never cancels the work, never raises what the work raised
-        except asyncio.CancelledError as exc:
-            cancelled = exc
-    if cancelled is not None:
-        if not work.cancelled():
-            # Retrieved here, so asyncio does not log it as never retrieved, with its message.
-            work.exception()
-        raise cancelled  # the request was cancelled: that wins over what the work returned or raised
-    return work.result()
-
-
-class UnsupportedConfigurationError(RuntimeError):
-    """The settings ask for something this service does not do."""
-
-
-def check_settings(settings: Settings) -> None:
-    """Refuse settings the service cannot honour, before anything is loaded."""
-    if settings.persist_user_images:
-        # No code stores an upload. Starting anyway would let a client or an operator believe otherwise.
-        raise UnsupportedConfigurationError(
-            "persist_user_images is not implemented: uploads are never stored"
-        )
-    unknown = sorted(set(settings.allowed_mime_types) - SUPPORTED_MIME_TYPES)
-    if not settings.allowed_mime_types or unknown:
-        raise UnsupportedConfigurationError(
-            f"allowed_mime_types must be a non-empty subset of {sorted(SUPPORTED_MIME_TYPES)}; "
-            f"not decodable here: {unknown}"
-        )
-
-
-def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) -> FastAPI:
+def create_app(
+    get_pipeline: Callable[[], SlicePipeline],
+    settings: Settings,
+    *,
+    allowed_hosts: Collection[str] | None = None,
+) -> FastAPI:
+    """The v1 application. ``allowed_hosts`` (``serve`` passes the loopback names) installs the guard that
+    refuses other ``Host`` headers and cross-site uploads."""
     check_settings(settings)
     # The multipart parser logs malformed bodies with byte values taken from them: not to the console.
     logging.getLogger("python_multipart").setLevel(logging.ERROR)
@@ -447,15 +463,28 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
     # Starlette moves an uploaded file to a temporary file on disk once it passes this size. Raising it to
     # the largest accepted upload keeps every photograph in memory until the request ends.
     MultiPartParser.spool_max_size = max(MultiPartParser.spool_max_size, max_request_bytes)
-    # The middleware added last is the outermost: headers, then the last-resort 500, then the body limit.
+    admission = UploadAdmission(
+        processing=settings.max_concurrent_inference,
+        waiting=settings.max_waiting_uploads,
+        wait_seconds=settings.upload_wait_seconds,
+        work_seconds=settings.processing_timeout_seconds,
+        body_seconds=settings.upload_body_seconds,
+    )
+    app.state.admission = admission
+    metrics = ServiceMetrics()
+    app.state.metrics = metrics
+    # The middleware added last is the outermost: request id, headers and log line; the host guard; the
+    # last-resort 500; the admission of uploads (before their body is read); the body limit.
     app.add_middleware(BodyLimitMiddleware, max_bytes=max_request_bytes)
+    app.add_middleware(AdmissionMiddleware, admission=admission)
     app.add_middleware(UnhandledErrorMiddleware)
-    app.add_middleware(RequestContextMiddleware)
+    if allowed_hosts is not None:
+        app.add_middleware(HostGuardMiddleware, allowed_hosts=allowed_hosts)
+    app.add_middleware(RequestContextMiddleware, observe=metrics.record_request)
     install_error_handlers(app)
     install_ui(app)
     decoder = make_upload_decoder(settings)
     store = make_store(settings)
-    slots = InferenceSlots(settings.max_concurrent_inference)
     logged_reasons: set[str] = set()
 
     def unavailable() -> ApiError:
@@ -525,6 +554,31 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
     def version() -> VersionsOut:
         return _versions(pipeline())
 
+    @app.get(
+        "/v1/metrics",
+        response_model=MetricsOut,
+        tags=["service"],
+        summary="Counters of the service, for a client on this machine",
+        responses={
+            status.HTTP_404_NOT_FOUND: {
+                "model": ErrorResponse,
+                "description": "The client is not on this machine (`not_found`).",
+            }
+        },
+    )
+    def metrics_route(request: Request) -> MetricsOut:
+        # Only a client on this machine reads them (the service listens on the loopback interface anyway).
+        client = request.client.host if request.client else ""
+        if client not in LOOPBACK_CLIENTS:
+            raise ApiError(status.HTTP_404_NOT_FOUND, NOT_FOUND, "There is nothing at this address.")
+        load = {
+            "admitted": admission.admitted,
+            "processing": admission.busy,
+            "capacity": admission.capacity,
+            "processing_limit": admission.processing,
+        }
+        return MetricsOut(**metrics.snapshot(load))
+
     @app.get("/v1/limits", response_model=LimitsOut, tags=["service"], summary="Upload and question limits")
     def limits() -> LimitsOut:
         return LimitsOut(
@@ -534,6 +588,12 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
             allowed_image_types=list(settings.allowed_mime_types),
             max_question_chars=settings.max_question_chars,
             images_persisted=False,
+            max_webp_image_pixels=max(1, settings.max_image_pixels // WEBP_PIXEL_SHARE),
+            max_processing_side=settings.max_decoded_side,
+            model_input_side=settings.encoder_image_size,
+            max_concurrent_processing=admission.processing,
+            max_waiting_uploads=admission.waiting,
+            retry_after_seconds=RETRY_AFTER_SECONDS,
         )
 
     @app.get(
@@ -650,11 +710,14 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
     ) -> IdentifyResponse:
         started = time.perf_counter()
         await _require_single_parts(request)
-        async with slots.hold():
-            decoded = await _read_image(image, decoder, settings, request_id_of(request.scope))
-            active = await run_to_completion(pipeline)
-            result = await run_to_completion(active.answer, decoded, None)
+        async with admission.slot() as lease:
+            decoded = await _read_image(
+                image, decoder, settings, request_id_of(request.scope), lease, metrics
+            )
+            active = await lease.run(pipeline)
+            result = await _measured(metrics, "recognise", lease, active.answer, decoded, None)
             del decoded
+        request.state.decision = _decision_label(result.decision)
         return IdentifyResponse(
             request_id=request_id_of(request.scope),
             decision=_decision(result.decision),
@@ -683,13 +746,16 @@ def create_app(get_pipeline: Callable[[], SlicePipeline], settings: Settings) ->
         started = time.perf_counter()
         await _require_single_parts(request)
         asked = question_of(question)
-        async with slots.hold():
-            decoded = await _read_image(image, decoder, settings, request_id_of(request.scope))
-            active = await run_to_completion(pipeline)
+        async with admission.slot() as lease:
+            decoded = await _read_image(
+                image, decoder, settings, request_id_of(request.scope), lease, metrics
+            )
+            active = await lease.run(pipeline)
             # The question is within the limit, so an error here is a fault of the service, not of the
             # request: it is answered as an internal error and its text goes nowhere.
-            result = await run_to_completion(active.answer, decoded, asked)
+            result = await _measured(metrics, "recognise", lease, active.answer, decoded, asked)
             del decoded
+        request.state.decision = _decision_label(result.decision)
         elapsed_ms = (time.perf_counter() - started) * 1000
         return _ask_response(result, active, visual(result), request_id_of(request.scope), elapsed_ms)
 
@@ -704,14 +770,19 @@ async def _require_single_parts(request: Request) -> None:
 
 
 async def _read_image(
-    upload: UploadFile, decoder: PillowDecoder, settings: Settings, request_id: str
+    upload: UploadFile,
+    decoder: PillowDecoder,
+    settings: Settings,
+    request_id: str,
+    lease: Lease,
+    metrics: ServiceMetrics,
 ) -> DecodedImage:
     data = await upload.read(settings.max_image_bytes + 1)
     if not data:
         raise ApiError(status.HTTP_400_BAD_REQUEST, INVALID_IMAGE, "The uploaded file is empty.")
     try:
         decoded: DecodedImage
-        decoded, _mime = await run_to_completion(decoder.decode, data)
+        decoded, _mime = await _measured(metrics, "decode", lease, decoder.decode, data)
     except ImageInputError as exc:
         refusal = _image_error(exc, settings)
         # What an operator needs and nothing the client sent: the code, and the kind or the type of the
@@ -720,6 +791,42 @@ async def _read_image(
         logger.info("upload refused", extra={"request_id": request_id, "code": refusal.code, "cause": cause})
         raise refusal from exc
     return decoded
+
+
+async def _measured(
+    metrics: ServiceMetrics, stage: str, lease: Lease, function: Callable[..., Any], *arguments: Any
+) -> Any:
+    """``lease.run`` with its outcome and duration counted (``metrics``): what ended it, never what it
+    read."""
+    started = time.perf_counter()
+    outcome = "failed"
+    try:
+        result = await lease.run(function, *arguments)
+    except ImageInputError as exc:
+        outcome = f"refused:{exc.kind.value}"
+        raise
+    except ApiError as exc:
+        outcome = exc.code  # processing_timeout
+        raise
+    except asyncio.CancelledError:
+        outcome = "cancelled"
+        raise
+    else:
+        outcome = "succeeded"
+        return result
+    finally:
+        metrics.record_stage(stage, outcome, time.perf_counter() - started)
+
+
+LOOPBACK_CLIENTS: Final = frozenset({"127.0.0.1", "::1"})
+
+
+def _decision_label(decision: RecognitionDecision) -> str:
+    """The decision as the request log line shows it: a status and, for an abstention, its reason. No
+    landmark and no score: the log is not a record of what a photograph showed."""
+    if isinstance(decision, Unknown):
+        return f"unknown:{decision.reason.value}"
+    return "identified"
 
 
 def _bytes_text(count: int) -> str:
@@ -759,6 +866,12 @@ def _image_error(error: ImageInputError, settings: Settings) -> ApiError:
             status.HTTP_400_BAD_REQUEST,
             INVALID_IMAGE,
             "The image carries more embedded metadata than is accepted. Save it again without its metadata.",
+        )
+    if kind is ImageProblem.UNSUPPORTED_PIXEL_FORMAT:
+        return ApiError(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            UNSUPPORTED_PIXEL_FORMAT,
+            "This image is 16-bit greyscale, which is not accepted. Save it as an 8-bit image.",
         )
     if kind is ImageProblem.UNSUPPORTED_TYPE:
         return ApiError(

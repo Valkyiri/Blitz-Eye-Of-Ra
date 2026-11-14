@@ -95,3 +95,39 @@ def test_pinned_development_images_keep_their_decisions_under_the_stored_calibra
     for image_id, description in REJECTED_UNKNOWN.items():
         decision, _hits = pipeline.identify(store.load(image_id))
         assert isinstance(decision, Unknown), (image_id, description, decision)
+
+
+def test_the_pipeline_refuses_encoder_weights_other_than_those_of_the_gallery(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Milestone 11 (NFR-6): the service hashes the weights file it loaded and compares it with the record of
+    the gallery build; another file stops it. The real file passes (the other tests of this module)."""
+    from eye_of_ra.adapters import timm_encoder  # noqa: PLC0415 - torch import only when enabled
+    from eye_of_ra.interfaces.composition import PipelineUnavailableError, build_pipeline  # noqa: PLC0415
+
+    real_asset = timm_encoder.TimmEncoder.asset
+
+    def tampered(self: timm_encoder.TimmEncoder) -> timm_encoder.ModelAsset:
+        asset = real_asset(self)
+        return timm_encoder.ModelAsset(asset.repo_id, asset.filename, asset.path, "0" * 64)
+
+    monkeypatch.setattr(timm_encoder.TimmEncoder, "asset", tampered)
+    with pytest.raises(PipelineUnavailableError, match="do not match the checksum"):
+        build_pipeline(settings)
+
+
+def test_the_encoder_loads_the_pinned_revision_whose_bytes_the_gallery_recorded(settings: Settings) -> None:
+    import json  # noqa: PLC0415
+
+    from eye_of_ra.adapters.slice_loader import load_slice_spec  # noqa: PLC0415
+    from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import only when enabled
+    from eye_of_ra.interfaces.composition import slice_paths  # noqa: PLC0415
+
+    encoder = TimmEncoder(
+        settings.encoder_model, settings.encoder_image_size, revision=settings.encoder_revision
+    )
+    asset = encoder.asset()
+    gallery = slice_paths(settings, load_slice_spec(settings.slice_spec_path)).gallery_dir
+    record = json.loads((gallery / "gallery_build.json").read_text(encoding="utf-8"))
+    assert asset.path.parent.name == settings.encoder_revision  # the snapshot of the pinned commit
+    assert asset.sha256 == record["weights"]["sha256"] and encoder.model_id == record["model_id"]

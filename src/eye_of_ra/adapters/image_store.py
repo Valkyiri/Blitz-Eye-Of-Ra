@@ -15,7 +15,7 @@ from typing import Final
 
 from PIL import ExifTags, Image, JpegImagePlugin, PngImagePlugin, UnidentifiedImageError
 
-from eye_of_ra.domain.images import DecodedImage, StoredImage
+from eye_of_ra.domain.images import SUPPORTED_IMAGE_TYPES, DecodedImage, StoredImage
 from eye_of_ra.domain.records import image_id_for
 
 # Pillow reports a JPEG that carries a Multi-Picture index (many cameras and phones write one) as "MPO":
@@ -23,8 +23,13 @@ from eye_of_ra.domain.records import image_id_for
 _FORMAT_TO_MIME = {"JPEG": "image/jpeg", "MPO": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
 # The decoders Pillow is allowed to try, by accepted type (the JPEG decoder also opens MPF files).
 _DECODER_OF_MIME = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
-SUPPORTED_MIME_TYPES = frozenset(_DECODER_OF_MIME)
-"""The image types this decoder can accept; any other configured type would refuse every upload."""
+SUPPORTED_MIME_TYPES = SUPPORTED_IMAGE_TYPES
+"""The image types this decoder can accept: the domain's registry, which settings also check."""
+if set(_DECODER_OF_MIME) != SUPPORTED_IMAGE_TYPES:  # pragma: no cover - a registry and decoders that drifted
+    raise ImportError("the decoders do not match the supported image types")
+_UNSUPPORTED_PIXEL_MODES = frozenset({"I", "I;16", "I;16B", "I;16L", "I;16N", "F"})
+"""Integer and float pixel modes: Pillow opens a 16-bit greyscale PNG as ``I;16`` and converts it to RGB
+by clipping, so most such photographs would become white (Milestone 11, D-038: refused instead)."""
 
 # Pillow reports problems of untrusted files as warnings whose text carries values from the file (a
 # declared size, a tag number). The decoder enforces its own limits and refuses what it cannot read, so
@@ -89,6 +94,7 @@ class ImageProblem(StrEnum):
     UNSUPPORTED_TYPE = "unsupported_type"
     UNDECODABLE = "undecodable"
     TOO_MUCH_METADATA = "too_much_metadata"
+    UNSUPPORTED_PIXEL_FORMAT = "unsupported_pixel_format"
 
 
 class ImageInputError(ValueError):
@@ -227,6 +233,10 @@ class PillowDecoder:
             )
             if probe.width * probe.height > limit:
                 raise ImageInputError("image has too many pixels", ImageProblem.TOO_MANY_PIXELS, limit)
+            if probe.mode in _UNSUPPORTED_PIXEL_MODES:
+                raise ImageInputError(
+                    "image has an unsupported pixel format", ImageProblem.UNSUPPORTED_PIXEL_FORMAT
+                )
             probe.verify()
         return mime
 

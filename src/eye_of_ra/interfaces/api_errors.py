@@ -5,18 +5,22 @@ person, and the ``request_id`` that also appears in the ``X-Request-ID`` header 
 detail is one of the fixed sentences of this package: it never contains a file path, a stack trace, the text
 of an exception or of the framework, or anything the client sent.
 
-Three plain ASGI middlewares wrap the application. From the outside in: one gives each request an id and
-completes the response headers (security headers, and ``no-store`` for responses that do not set their own
-caching); one turns any exception that nothing handled into the 500 of the contract and logs where it
-happened, without its message; one refuses a request body larger than the documented limit before it is
-parsed or stored.
+Plain ASGI middlewares wrap the application. From the outside in: one gives each request an id, completes
+the response headers (security headers, and ``no-store`` for responses that do not set their own caching) and
+logs one line per request (route, status, code, duration; nothing the client sent); under ``serve`` one
+refuses a ``Host`` that does not name this machine and cross-site uploads (Milestone 11); one turns any
+exception that nothing handled into the 500 of the contract and logs where it happened, without its message;
+the admission of uploads (``admission.py``); one refuses a request body larger than the documented limit
+before it is parsed or stored.
 """
 
 from __future__ import annotations
 
 import logging
+import time
 import traceback
 import uuid
+from collections.abc import Callable, Collection
 from typing import Any, Final
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -24,11 +28,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from eye_of_ra.interfaces.service_logging import display_path
 
 logger = logging.getLogger("eye_of_ra.api")
+request_logger = logging.getLogger("eye_of_ra.requests")
+"""One line per request (NFR-7), apart from the application's events so that it can be filtered."""
 
 REQUEST_ID_HEADER: Final = "X-Request-ID"
 _LOGGED_FRAMES: Final = 8
@@ -51,6 +58,13 @@ METHOD_NOT_ALLOWED: Final = "method_not_allowed"
 PIPELINE_UNAVAILABLE: Final = "pipeline_unavailable"
 INTERNAL_ERROR: Final = "internal_error"
 HTTP_ERROR: Final = "http_error"
+# Milestone 11 (contract 1.1.0, additions): admission, deadlines, pixel format and the host guard.
+OVERLOADED: Final = "overloaded"
+PROCESSING_TIMEOUT: Final = "processing_timeout"
+REQUEST_TIMEOUT: Final = "request_timeout"
+UNSUPPORTED_PIXEL_FORMAT: Final = "unsupported_pixel_format"
+INVALID_HOST: Final = "invalid_host"
+CROSS_SITE_REQUEST: Final = "cross_site_request"
 
 PIPELINE_UNAVAILABLE_DETAIL: Final = (
     "The recognition pipeline is not available on this server: its slice artifacts (manifest, gallery index, "
@@ -62,6 +76,13 @@ MALFORMED_REQUEST_DETAIL: Final = (
     "The request body could not be read as multipart form data, or one of its parts is too large."
 )
 DUPLICATE_PARTS_DETAIL: Final = "Send one image and at most one question in a request."
+OVERLOADED_DETAIL: Final = "The service is busy with other photographs. Try again in a few seconds."
+PROCESSING_TIMEOUT_DETAIL: Final = (
+    "The photograph could not be processed in the time allowed. Try again in a few seconds."
+)
+REQUEST_TIMEOUT_DETAIL: Final = "The request body did not arrive in the time allowed."
+INVALID_HOST_DETAIL: Final = "This service answers only requests addressed to this machine."
+CROSS_SITE_DETAIL: Final = "Photographs can be sent only from the page of this service."
 _HTTP_ERRORS: Final = {
     status.HTTP_400_BAD_REQUEST: (MALFORMED_REQUEST, MALFORMED_REQUEST_DETAIL),
     status.HTTP_404_NOT_FOUND: (NOT_FOUND, "There is nothing at this address."),
@@ -117,9 +138,11 @@ class ApiError(HTTPException):
     """An error with a contract code. A subclass of ``HTTPException`` so that FastAPI lets it pass when it
     is raised while a request body is being read."""
 
-    def __init__(self, status_code: int, code: str, detail: str) -> None:
+    def __init__(self, status_code: int, code: str, detail: str, *, retry_after: int | None = None) -> None:
         super().__init__(status_code=status_code, detail=detail)
         self.code = code
+        self.retry_after = retry_after
+        """Seconds for the ``Retry-After`` header of a 503 (Milestone 11)."""
 
 
 def _documented(description: str) -> dict[str, Any]:
@@ -147,10 +170,19 @@ _UPLOAD_ERROR_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
         "The image has too many bytes or pixels (`image_too_large`, `image_too_many_pixels`), or the whole "
         "request body is above the limit (`request_too_large`)."
     ),
-    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: _documented(
-        "The image is of a type that is not accepted (`unsupported_image_type`)."
+    status.HTTP_408_REQUEST_TIMEOUT: _documented(
+        "The request body did not arrive in the time allowed (`request_timeout`)."
     ),
-    **PIPELINE_ERROR_RESPONSES,
+    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: _documented(
+        "The image is of a type that is not accepted (`unsupported_image_type`), or its pixel format is not "
+        "(`unsupported_pixel_format`: 16-bit greyscale)."
+    ),
+    status.HTTP_503_SERVICE_UNAVAILABLE: _documented(
+        "The recognition pipeline is not available (`pipeline_unavailable`); the service is processing as "
+        "many photographs as it admits (`overloaded`, sent before the body is read, with `Retry-After`); or "
+        "the photograph could not be processed in the time allowed (`processing_timeout`, with "
+        "`Retry-After`)."
+    ),
 }
 IDENTIFY_ERROR_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
     **_UPLOAD_ERROR_RESPONSES,
@@ -184,19 +216,25 @@ def error_response(
     *,
     errors: list[FieldErrorOut] | None = None,
     allow: str | None = None,
+    retry_after: int | None = None,
 ) -> JSONResponse:
     request_id = request_id_of(scope)
+    scope.setdefault("state", {})["error_code"] = code  # for the request log line
     body = ErrorResponse(code=code, detail=detail, request_id=request_id, errors=errors or [])
     headers = {REQUEST_ID_HEADER: request_id, "Cache-Control": "no-store"}
     if allow:
         headers["Allow"] = allow
+    if retry_after is not None:
+        headers["Retry-After"] = str(retry_after)
     return JSONResponse(body.model_dump(), status_code=status_code, headers=headers)
 
 
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(request: Request, exc: ApiError) -> JSONResponse:
-        return error_response(request.scope, exc.status_code, exc.code, str(exc.detail))
+        return error_response(
+            request.scope, exc.status_code, exc.code, str(exc.detail), retry_after=exc.retry_after
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -229,22 +267,47 @@ def install_error_handlers(app: FastAPI) -> None:
         )
 
 
+UNDECLARED_ROUTE: Final = "-"
+"""The route of a request whose path is not one the application declares (logs and metrics)."""
+
+
+def declared_route(scope: Scope) -> str:
+    """The route of a request as the application declares it, never a path the client chose: the template of
+    the route that handled it or, for a request refused before routing (overload, body limit, host guard),
+    the template without parameters its path equals exactly; ``-`` for any other path (Milestone 11)."""
+    path = getattr(scope.get("route"), "path", None)
+    if isinstance(path, str) and path:
+        return path
+    sent = scope.get("path")
+    for route in getattr(scope.get("app"), "routes", ()):
+        if isinstance(route, Route) and route.path == sent and "{" not in route.path:
+            return route.path
+    return UNDECLARED_ROUTE
+
+
 class RequestContextMiddleware:
     """Gives every HTTP request an id and completes the response headers: the id, the security headers, and
     ``Cache-Control: no-store`` unless the response chose its own caching (results describe a private
-    photograph)."""
+    photograph). Logs one line per request when it ends (NFR-7): method, the route as declared (never the
+    path the client sent), status, error code, decision and duration. No client address, header, query,
+    file name or question. ``observe`` receives the same route, status and code (the service's metrics)."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, observe: Callable[[str, int, str | None], None] | None = None) -> None:
         self._app = app
+        self._observe = observe
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
         request_id = request_id_of(scope)
+        started = time.perf_counter()
+        status_code = 0
 
         async def send_with_headers(message: Message) -> None:
+            nonlocal status_code
             if message["type"] == "http.response.start":
+                status_code = int(message["status"])
                 headers = [(bytes(name), bytes(value)) for name, value in message.get("headers", [])]
                 present = {name.lower() for name, _value in headers}
                 additions = [(REQUEST_ID_HEADER, request_id), *SECURITY_HEADERS]
@@ -256,7 +319,72 @@ class RequestContextMiddleware:
                 message = {**message, "headers": headers}
             await send(message)
 
-        await self._app(scope, receive, send_with_headers)
+        try:
+            await self._app(scope, receive, send_with_headers)
+        finally:
+            state = scope.get("state", {})
+            declared = declared_route(scope)
+            if self._observe is not None:
+                self._observe(declared, status_code, state.get("error_code"))
+            request_logger.info(
+                "request",
+                extra={
+                    "request_id": request_id,
+                    "method": _logged_method(scope.get("method", "")),
+                    "route": declared,
+                    "status": status_code or None,
+                    "code": state.get("error_code"),
+                    "decision": state.get("decision"),
+                    "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                },
+            )
+
+
+class HostGuardMiddleware:
+    """Refuses a request whose ``Host`` header does not name this machine (400 ``invalid_host``): a page
+    that rebinds its own domain name to 127.0.0.1 still sends that name. Refuses an upload a browser marks as
+    coming from another site or another origin of this machine (403 ``cross_site_request``), so no other page
+    can make a visitor's browser send photographs here. Installed by ``serve`` with the loopback names; CORS
+    stays off."""
+
+    def __init__(self, app: ASGIApp, allowed_hosts: Collection[str]) -> None:
+        self._app = app
+        self._allowed = frozenset(host.lower().strip("[]") for host in allowed_hosts)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        headers = {bytes(name).lower(): bytes(value) for name, value in scope.get("headers", [])}
+        if _host_name(headers.get(b"host", b"")) not in self._allowed:
+            response = error_response(scope, status.HTTP_400_BAD_REQUEST, INVALID_HOST, INVALID_HOST_DETAIL)
+            await response(scope, receive, send)
+            return
+        site = headers.get(b"sec-fetch-site", b"").lower()
+        if scope.get("method") == "POST" and site not in _UPLOAD_SITES:
+            response = error_response(scope, status.HTTP_403_FORBIDDEN, CROSS_SITE_REQUEST, CROSS_SITE_DETAIL)
+            await response(scope, receive, send)
+            return
+        await self._app(scope, receive, send)
+
+
+_UPLOAD_SITES: Final = frozenset({b"", b"same-origin", b"none"})
+"""An upload may come from the page of this service (``same-origin``), from no page (``none``, or no header:
+a script). ``same-site`` is refused too: another port of this machine is the same site to a browser."""
+_LOGGED_METHODS: Final = frozenset({"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"})
+
+
+def _logged_method(method: str) -> str:
+    """A client may send any token as its method: only the standard ones are written to the log."""
+    return method if method in _LOGGED_METHODS else "other"
+
+
+def _host_name(value: bytes) -> str:
+    """The name in a ``Host`` header, lowercased, without the port; ``[::1]:8000`` gives ``::1``."""
+    text = value.decode("latin-1").strip().lower()
+    if text.startswith("["):
+        return text[1 : text.find("]")] if "]" in text else ""
+    return text.rsplit(":", 1)[0] if text.count(":") == 1 else text
 
 
 class UnhandledErrorMiddleware:

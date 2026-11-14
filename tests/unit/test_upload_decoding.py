@@ -330,3 +330,38 @@ def test_an_orientation_written_as_a_fraction_turns_the_image_as_the_library_doe
         expected.height,
         expected.tobytes(),
     )
+
+
+# Milestone 11 (D-038): 16-bit greyscale is refused, not decoded white.
+
+
+def _png_16(color_type: int, channels: int, value: int) -> bytes:
+    """A 4 x 4 PNG of bit depth 16 with every sample ``value``, written by hand (Pillow writes no RGB16)."""
+    sample = value.to_bytes(2, "big") * channels
+    raw = b"".join(b"\x00" + sample * 4 for _ in range(4))
+    header = struct.pack(">IIBBBBB", 4, 4, 16, color_type, 0, 0, 0)
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    signature = bytes.fromhex("89504e470d0a1a0a")
+    return signature + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def test_a_16_bit_greyscale_image_is_refused_by_every_decoder() -> None:
+    grey = _png_16(color_type=0, channels=1, value=30_000)  # mid-grey that Pillow would turn white
+    with Image.open(io.BytesIO(grey)) as image:
+        assert image.mode == "I;16" and image.convert("RGB").getpixel((0, 0)) == (255, 255, 255)
+    for decoder in (FULL, UPLOAD, make_upload_decoder(Settings(_env_file=None))):
+        with pytest.raises(ImageInputError) as caught:
+            decoder.decode(grey)
+        assert caught.value.kind is ImageProblem.UNSUPPORTED_PIXEL_FORMAT
+
+
+@pytest.mark.parametrize(("color_type", "channels"), [(2, 3), (6, 4), (4, 2)])
+def test_16_bit_colour_images_are_reduced_to_8_bits_correctly_and_accepted(
+    color_type: int, channels: int
+) -> None:
+    """Pillow reads 16-bit RGB, RGBA and grey-with-alpha as 8-bit modes, keeping the high byte."""
+    decoded, mime = FULL.decode(_png_16(color_type, channels, value=30_000))
+    assert mime == "image/png" and decoded.rgb[:3] == bytes([30_000 >> 8] * 3)

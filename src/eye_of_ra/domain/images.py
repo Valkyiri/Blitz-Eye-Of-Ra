@@ -8,6 +8,9 @@ from pathlib import Path
 from eye_of_ra.domain.errors import DomainError
 
 RGB_CHANNELS = 3
+SUPPORTED_IMAGE_TYPES: frozenset[str] = frozenset({"image/jpeg", "image/png", "image/webp"})
+"""The image types an upload or a collected file may have: the one registry that settings, the decoder
+and the API read (Milestone 11, D-038)."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -34,6 +34,7 @@ from eye_of_ra.interfaces import (
     cli_slice,
     cli_text,
 )
+from eye_of_ra.interfaces.composition import UnsupportedConfigurationError, check_settings
 
 EXIT_OK = 0
 EXIT_VALIDATION_FAILED = 1
@@ -88,7 +89,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValidationError as exc:
         # The names of the settings and what is wrong with them; not the values, which may be secrets.
         problems = "; ".join(
-            f"{'.'.join(str(part) for part in error['loc']) or 'settings'}: {error['msg']}"
+            f"{'.'.join(str(part) for part in error['loc']) or 'settings'}: "
+            f"{str(error['msg']).removeprefix('Value error, ')}"
             for error in exc.errors(include_input=False, include_url=False)
         )
         print(f"error: invalid configuration: {problems}", file=sys.stderr)
@@ -103,6 +105,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"error: invalid configuration: the .env file cannot be read ({type(exc).__name__})",
             file=sys.stderr,
         )
+        return EXIT_USAGE
+    try:
+        check_settings(settings)
+    except UnsupportedConfigurationError as exc:
+        print(f"error: invalid configuration: {exc}", file=sys.stderr)
         return EXIT_USAGE
     args = build_parser(settings).parse_args(argv)
     try:

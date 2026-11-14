@@ -61,6 +61,17 @@ EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+MAX_CONNECTIONS = 256
+"""Connections the web server takes at once; beyond them it answers 503 itself (D-038). Each must complete
+the headers of its next request within ``http_protocol.HEADER_SECONDS``, so idle connections cannot hold
+them."""
+GRACEFUL_SHUTDOWN_SECONDS = 30
+"""On Ctrl+C or SIGTERM the server stops accepting connections and lets requests in progress finish for at
+most this long."""
+REMOTE_REFUSED = (
+    "The demonstration listens on this machine only (127.0.0.1, localhost or ::1). It has no authentication "
+    "and no per-client rate limit, so serving it to a network is not supported (D-038)."
+)
 SERVE_SETUP_HELP = (
     "The demonstration needs the built slice: the manifest, the image store, the gallery index, the "
     "calibration file, the text corpus and the cached encoder weights. README.md (Demonstration) lists the "
@@ -145,7 +156,7 @@ def register(commands: Any, settings: Settings) -> None:
     ask.add_argument("--question", default=None, help="optional question about the landmark")
     ask.add_argument("--json", action="store_true", help="print the full result as JSON")
     serve = add("serve", "run the v1 HTTP API and the demonstration page", cmd_serve)
-    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--host", default="127.0.0.1", help="a loopback address (the default 127.0.0.1)")
     serve.add_argument("--port", type=int, default=8000)
 
 
@@ -267,7 +278,9 @@ def cmd_build_gallery(args: argparse.Namespace, settings: Settings) -> int:
     from eye_of_ra.adapters.timm_encoder import TimmEncoder  # noqa: PLC0415 - torch import deferred to use
 
     _spec, paths, _registry = _context(args, settings)
-    encoder = TimmEncoder(settings.encoder_model, settings.encoder_image_size)
+    encoder = TimmEncoder(
+        settings.encoder_model, settings.encoder_image_size, revision=settings.encoder_revision
+    )
     build = build_gallery(read_manifest_records(paths.manifest), make_store(settings), encoder)
     if not build.vectors:
         print("error: no gallery images found (run assign-splits after review)", file=sys.stderr)
@@ -329,7 +342,7 @@ def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
     policy, report = calibrate_policy(
         read_manifest_records(paths.manifest),
         make_store(settings),
-        TimmEncoder(settings.encoder_model, settings.encoder_image_size),
+        TimmEncoder(settings.encoder_model, settings.encoder_image_size, revision=settings.encoder_revision),
         dict(zip(index.image_ids, index.vectors, strict=True)),
         make_recognizer(args.recognizer),
         ScoreRule(args.rule),
@@ -363,7 +376,9 @@ def cmd_evaluate(args: argparse.Namespace, settings: Settings) -> int:
     spec, paths, registry = _context(args, settings)
     loaded = load_policy(paths.calibration)
     index = NumpyGalleryIndex.load(paths.gallery_dir)
-    encoder = TimmEncoder(settings.encoder_model, settings.encoder_image_size)
+    encoder = TimmEncoder(
+        settings.encoder_model, settings.encoder_image_size, revision=settings.encoder_revision
+    )
     records = read_manifest_records(paths.manifest)
     if loaded.recognizer_name is None:
         assert isinstance(loaded.policy, AbstentionPolicy)  # noqa: S101 - legacy format guarantees this
@@ -445,12 +460,16 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         create_app,
     )
     from eye_of_ra.interfaces.composition import cached_pipeline  # noqa: PLC0415
+    from eye_of_ra.interfaces.http_protocol import HeaderDeadlineH11Protocol  # noqa: PLC0415
     from eye_of_ra.interfaces.service_logging import (  # noqa: PLC0415
         capture_warnings,
         redact_paths,
         service_log_config,
     )
 
+    if args.host not in LOOPBACK_HOSTS:
+        print(REMOTE_REFUSED, file=sys.stderr)
+        return EXIT_USAGE
     try:
         check_settings(settings)
     except UnsupportedConfigurationError as exc:
@@ -465,7 +484,7 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     # must not start as if it could, and the first request must not wait for the model.
     try:
         pipeline = cached_pipeline(settings)
-        app = create_app(lambda: pipeline, settings)
+        app = create_app(lambda: pipeline, settings, allowed_hosts=LOOPBACK_HOSTS)
     except Exception as exc:
         # Nothing can be served: reported in a sentence, not a traceback. No client exists yet, so the message
         # is the operator's (a missing file, a malformed policy), with local paths shortened.
@@ -473,14 +492,7 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         print(f"The recognition pipeline cannot be started ({type(exc).__name__}): {reason}", file=sys.stderr)
         print(SERVE_SETUP_HELP, file=sys.stderr)
         return EXIT_FAILED
-    if args.host not in LOOPBACK_HOSTS:
-        print(
-            f"WARNING: listening on {args.host}. This demonstration has no authentication and no rate "
-            "limiting (Milestone 11); do not expose it to a network you do not control.",
-            file=sys.stderr,
-        )
-    shown = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host  # noqa: S104 - printed, not bound
-    shown = f"[{shown}]" if ":" in shown else shown
+    shown = f"[{args.host}]" if ":" in args.host else args.host
     print(
         f"Eye of Ra demonstration: http://{shown}:{args.port}/ "
         f"({len(pipeline.catalogue)} landmarks; API under /v1, contract at /v1/openapi.json)",
@@ -489,6 +501,8 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     # No access log: it would record client addresses. The application logs what an operator needs (why
     # a pipeline is unavailable, where an unhandled error happened) and nothing a client sent.
     # ws='none': no WebSocket handling, so a WebSocket library installed later cannot log handshakes.
+    # limit_concurrency bounds the connections (and their tasks) the server holds; the admission of uploads
+    # bounds what they may cost inside the application.
     uvicorn.run(
         app,
         host=args.host,
@@ -497,6 +511,9 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         access_log=False,
         log_config=log_config,
         ws="none",
+        http=HeaderDeadlineH11Protocol,
+        limit_concurrency=MAX_CONNECTIONS,
+        timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_SECONDS,
     )
     return EXIT_OK
 

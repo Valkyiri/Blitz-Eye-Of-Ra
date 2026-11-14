@@ -113,3 +113,18 @@ def test_the_events_an_operator_needs_are_logged_with_their_fields(run: dict[str
         entry["message"].startswith("warning raised at tests/log_privacy_probe.py:")
         for entry in raised.values()
     )
+
+
+def test_one_request_line_per_request_without_what_the_client_sent(run: dict[str, Any]) -> None:
+    """Milestone 11 (NFR-7): every request, refused or not, leaves one line with its declared route, status,
+    error code and decision; the planted values travelled in the query, the file name and the headers."""
+    entries = [json.loads(line) for line in run["lines"]]
+    requests = [entry for entry in entries if entry["logger"] == "eye_of_ra.requests"]
+    assert len(requests) == len(run["statuses"])  # one line for each request the probe sent
+    assert {entry["route"] for entry in requests} <= {"/v1/identify", "/v1/ask", "/v1/landmarks", "-"}
+    assert all(entry["message"] == "request" and entry["duration_ms"] for entry in requests)
+    by_status = {(entry["route"], entry["status"], entry.get("code")) for entry in requests}
+    assert ("/v1/ask", "500", "internal_error") in by_status
+    assert ("/v1/identify", "413", "image_too_many_pixels") in by_status
+    assert ("/v1/landmarks", "503", "pipeline_unavailable") in by_status
+    assert any(entry.get("decision", "").startswith(("identified", "unknown:")) for entry in requests)

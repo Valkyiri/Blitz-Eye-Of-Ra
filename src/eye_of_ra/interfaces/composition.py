@@ -40,6 +40,7 @@ from eye_of_ra.domain.catalogue import CatalogueSource
 from eye_of_ra.domain.claims import Conflict
 from eye_of_ra.domain.corpus import CorpusChunk, SourceKind
 from eye_of_ra.domain.errors import DomainError
+from eye_of_ra.domain.images import SUPPORTED_IMAGE_TYPES
 from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
 from eye_of_ra.domain.ports import Recognizer, TextRetriever
 from eye_of_ra.domain.recognition import AbstentionPolicy
@@ -88,6 +89,51 @@ def make_decoder(settings: Settings) -> PillowDecoder:
         max_pixels=settings.max_image_pixels,
         allowed_mimes=settings.allowed_mime_types,
     )
+
+
+def verify_encoder(model_id: str, loaded_sha256: str, gallery_dir: Path) -> None:
+    """The encoder must be the one the gallery was built with (``gallery_build.json``; NFR-6, Milestone 11):
+    the same model identifier, input size included, and weights whose SHA-256 is the one recorded. Another
+    encoder would embed photographs differently from the gallery, the calibration and every reported number.
+    Fail closed: no record, no service."""
+    record_path = gallery_dir / "gallery_build.json"
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        recorded = record["weights"]["sha256"]
+        recorded_model = record["model_id"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise PipelineUnavailableError(
+            f"no checksum of the encoder weights is recorded in {record_path}"
+        ) from exc
+    if model_id != recorded_model:
+        raise PipelineUnavailableError(
+            f"the gallery was built with encoder {recorded_model}; the service would use {model_id}"
+        )
+    if loaded_sha256 != recorded:
+        raise PipelineUnavailableError(
+            "the encoder weights do not match the checksum recorded when the gallery was built "
+            f"(loaded {loaded_sha256[:12]}, recorded {str(recorded)[:12]})"
+        )
+
+
+class UnsupportedConfigurationError(RuntimeError):
+    """The settings ask for something this service does not do."""
+
+
+def check_settings(settings: Settings) -> None:
+    """What ``Settings`` cannot check without importing the domain: every configured image type is one the
+    decoder reads (the registry ``domain.images.SUPPORTED_IMAGE_TYPES``). Run by every command before it does
+    anything, and by ``create_app``; it repeats the refusal of stored uploads for settings built without
+    validation."""
+    if settings.persist_user_images:
+        raise UnsupportedConfigurationError(
+            "persist_user_images: storing uploads is not implemented; uploads are never stored"
+        )
+    unknown = set(settings.allowed_mime_types) - SUPPORTED_IMAGE_TYPES
+    if not settings.allowed_mime_types or unknown:
+        raise UnsupportedConfigurationError(
+            f"allowed_mime_types: must be a non-empty list of types from {sorted(SUPPORTED_IMAGE_TYPES)}"
+        )
 
 
 def make_upload_decoder(settings: Settings) -> PillowDecoder:
@@ -360,9 +406,11 @@ def build_pipeline(
             answer_policy = AnswerPolicy(settings.answer_policy)
         except ValueError as exc:
             raise PipelineUnavailableError(f"unknown answer policy {settings.answer_policy!r}") from exc
+    encoder = TimmEncoder(encoder_name, image_size, revision=settings.encoder_revision)
+    verify_encoder(encoder.model_id, encoder.asset().sha256, paths.gallery_dir)
     pipeline = SlicePipeline(
         registry=registry,
-        encoder=TimmEncoder(encoder_name, image_size),
+        encoder=encoder,
         index=index,
         retriever=text.retriever,
         policy=loaded.policy,

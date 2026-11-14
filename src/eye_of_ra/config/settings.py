@@ -22,6 +22,9 @@ IGNORED_BINARY_DIRS: Final = (REPOSITORY_ROOT / "data" / "store", REPOSITORY_ROO
 _LOG_LEVELS: Final = frozenset({"DEBUG", "INFO", "WARNING", "ERROR"})
 _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
 _DEFAULT_MAX_IMAGE_PIXELS: Final = 24_000_000
+_DEFAULT_MAX_DECODED_SIDE: Final = 3072
+# The image limits are ceilings as well as defaults (Milestone 11, D-038): a setting may lower them, never
+# raise them above what the memory measurements of reports/milestone_10_api_demo.md cover.
 
 
 class Settings(BaseSettings):
@@ -36,7 +39,7 @@ class Settings(BaseSettings):
     corpus_dir: Path = Path("data/corpus")
     corpus_sources_path: Path = Path("data/corpus/sources.json")
     text_retriever: str = "hybrid"
-    max_question_chars: int = Field(default=500, gt=0)
+    max_question_chars: int = Field(default=500, gt=0, le=500)
     fusion_policy: str = "diverse"
     visual_max_per_group: int = Field(default=2, gt=0)
     answer_policy: str = "grounded"
@@ -47,29 +50,67 @@ class Settings(BaseSettings):
     image_store_dir: Path = REPOSITORY_ROOT / "data" / "store"
     artifacts_dir: Path = REPOSITORY_ROOT / "artifacts"
     encoder_model: str = "vit_small_patch14_dinov2.lvd142m"
-    encoder_image_size: int = Field(default=224, gt=0)
+    encoder_revision: str = Field(
+        default="4610ca143709d58a633b6397a74412c2c3842454", pattern=r"^[0-9a-f]{40}$"
+    )
+    """The Hugging Face commit of the weights of ``encoder_model``: the revision the local cache filed them
+    under when they were downloaded (2026-11-09, ``refs/main``). The service and the commands that build or
+    evaluate with this encoder (``build-gallery``, ``calibrate``, ``evaluate-slice``, ``embed``) load this
+    commit only; the service also checks the bytes against the checksum recorded with the gallery. The commit
+    belongs to the default model: another ``encoder_model`` needs its own commit, or nothing loads. Whether
+    the upstream file of this commit has the recorded checksum is not verified offline (Milestone 11, D-038,
+    D-Q36)."""
+    encoder_image_size: int = Field(default=224, ge=14, le=518)
     commons_user_agent: str = (
         "BlitzEyeOfRa/0.4 (independent research project; https://github.com/Valkyiri/Blitz-Eye-Of-Ra)"
     )
     log_level: str = "INFO"
     persist_user_images: bool = False
     strip_exif: bool = True
-    max_image_bytes: int = Field(default=_DEFAULT_MAX_IMAGE_BYTES, gt=0)
-    max_image_pixels: int = Field(default=_DEFAULT_MAX_IMAGE_PIXELS, gt=0)
+    max_image_bytes: int = Field(default=_DEFAULT_MAX_IMAGE_BYTES, gt=0, le=_DEFAULT_MAX_IMAGE_BYTES)
+    max_image_pixels: int = Field(default=_DEFAULT_MAX_IMAGE_PIXELS, gt=0, le=_DEFAULT_MAX_IMAGE_PIXELS)
     """Uploads above this are refused before any pixel is decoded. 24 megapixels admits the photographs
     of current phones (12 and 24 megapixels) and most cameras; a 24-megapixel decode needs about 100 MB
     for JPEG and PNG and about 470 MB for WebP (reports/milestone_10_api_demo.md)."""
-    max_decoded_side: int = Field(default=3072, ge=224)
+    max_decoded_side: int = Field(default=_DEFAULT_MAX_DECODED_SIDE, ge=224, le=_DEFAULT_MAX_DECODED_SIDE)
     """An upload whose longer side exceeds this is reduced to fit before recognition. Every stored image
     of the gallery, calibration and validation splits is smaller (2916 pixels at most), so recognition
     of the evaluated images is unchanged; the encoder itself works at 224 pixels."""
-    max_concurrent_inference: int = Field(default=2, ge=1, le=32)
-    """How many uploads are decoded or recognised at the same time; further requests wait."""
+    max_concurrent_inference: int = Field(default=2, ge=1, le=2)
+    """How many uploads are decoded or recognised at the same time (at most two: the memory bound of
+    D-037 assumes two); further admitted uploads wait."""
+    max_waiting_uploads: int = Field(default=4, ge=0, le=16)
+    """How many admitted uploads may wait for processing. An upload beyond processing plus waiting is
+    refused at once with 503 ``overloaded`` and ``Retry-After``, before its body is read (D-038)."""
+    upload_wait_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    """How long an admitted upload may wait for processing before it is answered 503 ``overloaded``."""
+    upload_body_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    """How long the body of an upload may take to arrive before it is answered 408 ``request_timeout``."""
+    processing_timeout_seconds: float = Field(default=60.0, ge=5.0, le=300.0)
+    """How long decoding or recognition of one upload may run before the request is answered 503
+    ``processing_timeout``; the processing slot stays taken until the computation ends."""
     allowed_mime_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
     evidence_thumbnails: bool = True
     """Serve reduced copies of gallery photographs as evidence (``/v1/evidence/images/{id}``): only
     photographs whose license and attribution passed validation, always shown with both. When off,
     evidence is listed with its source link and attribution only."""
+
+    @field_validator("allowed_mime_types")
+    @classmethod
+    def _image_types_listed_once(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        """At least one type, each once. Whether the decoder can read each is checked against the domain's
+        registry by every command (``interfaces.composition.check_settings``): this layer imports nothing."""
+        if not value or len(set(value)) != len(value):
+            raise ValueError("must be a non-empty list of distinct image types")
+        return value
+
+    @field_validator("persist_user_images")
+    @classmethod
+    def _uploads_are_never_stored(cls, value: bool) -> bool:
+        """No code stores an upload (NFR-5): accepting ``true`` would let an operator believe otherwise."""
+        if value:
+            raise ValueError("storing uploads is not implemented; uploads are never stored")
+        return value
 
     @field_validator("log_level")
     @classmethod

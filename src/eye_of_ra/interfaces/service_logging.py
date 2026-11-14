@@ -27,7 +27,7 @@ from typing import Any, Final, TextIO
 
 from eye_of_ra.config.settings import REPOSITORY_ROOT
 
-FIELDS: Final = ("request_id", "code", "cause", "status")
+FIELDS: Final = ("request_id", "method", "route", "status", "code", "decision", "duration_ms", "cause")
 """The only attributes of a record that are written beside its message."""
 WARNINGS_LOGGER: Final = "py.warnings"
 # A path in free text ends only at a character no file name can hold or at the end of the line; spaces,
@@ -138,7 +138,7 @@ class JsonLogFormatter(logging.Formatter):
             + f".{int(record.msecs):03d}Z",
             "level": record.levelname,
             "logger": record.name,
-            "message": redact_paths(record.getMessage()),
+            "message": redact_paths(_own_or_first_line(record)),
         }
         for name in FIELDS:
             value = getattr(record, name, None)
@@ -172,6 +172,43 @@ def capture_warnings() -> None:
     warnings.showwarning = _log_warning
 
 
+_OWN_LOGGERS: Final = ("eye_of_ra", "uvicorn", WARNINGS_LOGGER)
+_LIBRARY_MESSAGE_CHARS: Final = 200
+
+
+def _own_or_first_line(record: logging.LogRecord) -> str:
+    """The message of this package's loggers, of the web server and of captured warnings as written; of any
+    other library only its first line, shortened: asyncio, for one, appends the repr of an exception (its
+    message, which may quote a request) on the following lines."""
+    message = record.getMessage()
+    if record.name.startswith(_OWN_LOGGERS):
+        return message
+    first = message.splitlines()[0] if message else ""
+    return first[:_LIBRARY_MESSAGE_CHARS]
+
+
+class SafeStreamHandler(logging.StreamHandler):  # type: ignore[type-arg]
+    """A stream handler that, when a record cannot be formatted or written, writes one fixed line instead of
+    the library's traceback (which would carry local paths and the record's arguments). The request goes on;
+    the failure stays visible."""
+
+    def handleError(self, record: logging.LogRecord) -> None:  # noqa: N802 - the logging API's name
+        failure = sys.exc_info()[0]
+        line = json.dumps(
+            {
+                "level": "ERROR",
+                "logger": "eye_of_ra.logging",
+                "message": "a log record could not be written",
+                "cause": failure.__name__ if failure is not None else "unknown",
+            }
+        )
+        try:
+            self.stream.write(line + "\n")
+            self.flush()
+        except Exception:  # noqa: S110 - the stream itself is gone; nothing else can be done
+            pass
+
+
 def service_log_config(level: str) -> dict[str, Any]:
     """The logging configuration ``serve`` hands to the web server: every logger writes JSON lines to the
     standard error stream; the access log and the multipart parser's messages (which quote bytes of the
@@ -181,7 +218,11 @@ def service_log_config(level: str) -> dict[str, Any]:
         "disable_existing_loggers": False,
         "formatters": {"json": {"()": f"{__name__}.JsonLogFormatter"}},
         "handlers": {
-            "stderr": {"class": "logging.StreamHandler", "formatter": "json", "stream": "ext://sys.stderr"}
+            "stderr": {
+                "class": f"{__name__}.SafeStreamHandler",
+                "formatter": "json",
+                "stream": "ext://sys.stderr",
+            }
         },
         "loggers": {
             "eye_of_ra": {"handlers": ["stderr"], "level": level, "propagate": False},
