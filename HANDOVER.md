@@ -75,6 +75,8 @@ statement is true; no answer has been reviewed by a person (AC-10 to AC-12 DELEG
 version 1.1.0, nine paths) and one page at `/`. The contract is generated from the code (`eye-of-ra openapi`)
 and a test fails on drift. Routes and errors: [README.md](README.md#demonstration).
 
+**Languages (tourism product T1, after this handover was written).** The page is available in English, French, Spanish and Arabic (right to left); its words come from `interfaces/static/locales/`, and French, Spanish and Arabic texts are unreviewed drafts. See LOCALIZATION.md, PRODUCT_SPEC.md and PRODUCT_STATUS.md.
+
 ## 8. Security architecture
 
 Loopback-only serving, a `Host` guard and same-origin uploads; admission of uploads before their body is read

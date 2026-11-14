@@ -273,6 +273,7 @@ def reports(
     spec = {
         "script": str(web_ui.STATIC_DIR / "app.js"),
         "html": str(web_ui.STATIC_DIR / web_ui.INDEX_FILE),
+        "locales": str(web_ui.LOCALES_DIR),
         "scenarios": scenarios,
     }
     spec_path = tmp_path / "spec.json"
@@ -331,7 +332,9 @@ def test_the_page_opens_from_the_service_and_waits_for_a_photograph(
     assert "fake:colour-quadrants" in opened["versions"] and "v1 (1.1.0)" in opened["versions"]
     assert opened["upload"]["identify_disabled"] and opened["upload"]["ask_disabled"]
     assert all(opened["upload"]["chips_disabled"]) and opened["upload"]["question_disabled"]
+    # The page's own words first (the English catalog, tourism product T1), then the service.
     assert [request["address"] for request in opened["requests"]] == [
+        "/static/locales/en.json",
         "/v1/limits",
         "/v1/version",
         "/v1/landmarks",
@@ -339,7 +342,7 @@ def test_the_page_opens_from_the_service_and_waits_for_a_photograph(
     chosen = _end(reports, "known", "chosen")
     assert chosen["upload"]["preview"] and chosen["upload"]["caption"] == f"{PHOTO['name']} · 1 KB"
     assert not chosen["upload"]["identify_disabled"] and not chosen["upload"]["ask_disabled"]
-    assert len(chosen["requests"]) == 3, "choosing a photograph sends nothing"
+    assert chosen["requests"] == opened["requests"], "choosing a photograph sends nothing"
 
 
 def test_files_the_service_would_refuse_are_refused_before_anything_is_sent(
@@ -361,6 +364,7 @@ def test_files_the_service_would_refuse_are_refused_before_anything_is_sent(
         )
     end = _end(reports, "refused-files")
     assert {request["address"] for request in end["requests"]} == {
+        "/static/locales/en.json",
         "/v1/limits",
         "/v1/version",
         "/v1/landmarks",
@@ -382,7 +386,7 @@ def test_an_identified_photograph_is_named_with_its_score_and_its_limits(
     assert "A landmark is named at 0.50 or more" in result["body"]
     assert any("Limited coverage" in callout and "4 landmarks" in callout for callout in result["callouts"])
     assert not any("Weak match" in callout for callout in result["callouts"])
-    assert state["styles"] and all(set(style) <= {"width", "left"} for style in state["styles"])
+    assert state["styles"] and all(set(style) <= {"width", "insetInlineStart"} for style in state["styles"])
     sent = state["requests"][-1]
     assert (sent["address"], sent["method"], sent["fields"]) == ("/v1/identify", "POST", ["image"])
     assert (

@@ -1,0 +1,59 @@
+{
+ "format": 1,
+ "version": "1.0.0",
+ "review": {
+  "fr": "draft",
+  "es": "draft"
+ },
+ "note": "Display names in French and Spanish for the landmarks, sites and regions the service can recognise, keyed by the stable ids of the landmark registry (data/landmarks.json). English and Arabic names are not here: the registry holds them and the service returns them. Every name below is a draft made with an AI assistant and has not been reviewed by a person. A name is a label for display; it is not a historical statement.",
+ "names": {
+  "lm_great_sphinx": {
+   "fr": "Grand Sphinx de Gizeh",
+   "es": "Gran Esfinge de Guiza"
+  },
+  "lm_hatshepsut_temple": {
+   "fr": "Temple funéraire d’Hatchepsout",
+   "es": "Templo funerario de Hatshepsut"
+  },
+  "lm_abu_simbel_great_temple": {
+   "fr": "Grand temple d’Abou Simbel",
+   "es": "Gran Templo de Abu Simbel"
+  },
+  "lm_qaitbay_citadel": {
+   "fr": "Citadelle de Qaitbay",
+   "es": "Ciudadela de Qaitbay"
+  },
+  "site_giza_necropolis": {
+   "fr": "Nécropole de Gizeh",
+   "es": "Necrópolis de Guiza"
+  },
+  "site_deir_el_bahari": {
+   "fr": "Deir el-Bahari",
+   "es": "Deir el-Bahari"
+  },
+  "site_abu_simbel": {
+   "fr": "Abou Simbel",
+   "es": "Abu Simbel"
+  },
+  "site_qaitbay": {
+   "fr": "Port Est (Qaitbay)",
+   "es": "Puerto Este (Qaitbay)"
+  },
+  "reg_giza": {
+   "fr": "Gizeh",
+   "es": "Guiza"
+  },
+  "reg_luxor_west": {
+   "fr": "Louxor, rive ouest",
+   "es": "Lúxor, orilla occidental"
+  },
+  "reg_nubia": {
+   "fr": "Nubie",
+   "es": "Nubia"
+  },
+  "reg_alexandria": {
+   "fr": "Alexandrie",
+   "es": "Alejandría"
+  }
+ }
+}

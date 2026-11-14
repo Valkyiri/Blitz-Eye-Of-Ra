@@ -3,6 +3,13 @@
 // Everything shown comes from the v1 API of the same origin: /v1/limits, /v1/version, /v1/landmarks,
 // /v1/identify and /v1/ask. Text from the service (names, passages, attributions, notices) is untrusted data:
 // it is only ever placed in the page as text, never as markup, and only http(s) addresses become links.
+//
+// The words of the page come from one place: the translation catalogs in /static/locales (English is the
+// source; French, Spanish and Arabic are checked against it by the test suite). A catalog never holds a
+// historical statement: answers and source passages are quoted from their sources, in English, and are marked
+// as English text. Changing the language re-renders what is shown from what the service returned; the
+// landmark, the scores, the decision and the citations do not change. The chosen language lives in the
+// address (?lang=); nothing is stored on the device.
 "use strict";
 
 (() => {
@@ -10,6 +17,9 @@
 
   const ui = {
     service: byId("service-status"),
+    language: byId("language-select"),
+    languageDraft: byId("language-draft"),
+    metaDescription: byId("meta-description"),
     dropzone: byId("dropzone"),
     fileInput: byId("file-input"),
     uploadHint: byId("upload-hint"),
@@ -44,6 +54,11 @@
     coverageSummary: byId("coverage-summary"),
     coverageList: byId("coverage-list"),
     versions: byId("versions"),
+    statusesNote: byId("statuses-note"),
+    measuredNote: byId("measured-note"),
+    textsMissing: byId("page-texts-missing"),
+    noticeTranslation: byId("research-notice-translation"),
+    disclosureTranslation: byId("disclosure-translation"),
   };
 
   const state = {
@@ -51,64 +66,273 @@
     previewUrl: null,
     limits: null,
     versions: null,
+    catalogue: null,
     landmarks: new Map(),
     available: false,
+    unavailable: null,
+    halted: false,
+    highlighted: null,
     busy: false,
     controller: null,
+    service: ["checking", "service.checking", {}],
+    uploadProblem: null,
+    shown: { decision: null, answer: null, evidence: null },
+    failure: { result: null, answer: null },
   };
+
+  // ----- languages -------------------------------------------------------------------------------------
+
+  const LOCALES = ["en", "fr", "es", "ar"];
+  const SOURCE_LOCALE = "en";
+  const CATALOG_PATH = "/static/locales/";
+  const PLACEHOLDER = /\{([a-z_][a-z0-9_]*)\}/g;
+  const i18n = { locale: SOURCE_LOCALE, direction: "ltr", intl: SOURCE_LOCALE, review: "source", failed: false, catalogs: new Map(), names: null };
+
+  function primaryTag(value) {
+    const match = /^([A-Za-z]{2,3})(?:[-_][A-Za-z0-9]{1,8})*$/.exec(String(value || ""));
+    return match ? match[1].toLowerCase() : null;
+  }
+
+  function requestedLocale() {
+    let asked = null;
+    try {
+      asked = new URLSearchParams(location.search).get("lang");
+    } catch {
+      asked = null;
+    }
+    const browser = typeof navigator !== "undefined" && navigator ? navigator.languages || [navigator.language] : [];
+    for (const tag of [asked, ...browser]) {
+      const code = primaryTag(tag);
+      if (code && LOCALES.includes(code)) return code;
+    }
+    return SOURCE_LOCALE;
+  }
+
+  function own(object, key) {
+    return object !== null && typeof object === "object" && Object.prototype.hasOwnProperty.call(object, key);
+  }
+
+  function lookup(key) {
+    for (const code of [i18n.locale, SOURCE_LOCALE]) {
+      const catalog = i18n.catalogs.get(code);
+      if (catalog && own(catalog.messages, key)) return catalog.messages[key];
+    }
+    return null;
+  }
+
+  function has(key) {
+    return lookup(key) !== null;
+  }
+
+  function choose(message, count) {
+    if (typeof message === "string") return message;
+    const category = new Intl.PluralRules(i18n.intl).select(typeof count === "number" ? count : 0);
+    return own(message, category) ? message[category] : message.other;
+  }
+
+  function display(value) {
+    return typeof value === "number" ? formatNumber(value) : String(value);
+  }
+
+  // A message as text. A key no catalog has (the test suite keeps that from happening) shows as the key.
+  function t(key, params = {}) {
+    const message = lookup(key);
+    if (message === null) return key;
+    return choose(message, params.count).replace(PLACEHOLDER, (whole, name) => (own(params, name) ? display(params[name]) : whole));
+  }
+
+  // A message as text and elements: in a language other than English, a value that comes from the service or
+  // the visitor is isolated (<bdi>), so that a name or an address in another script keeps its own direction.
+  function tParts(key, params = {}) {
+    const text = choose(lookup(key) === null ? key : lookup(key), params.count);
+    const parts = [];
+    let last = 0;
+    for (const match of text.matchAll(PLACEHOLDER)) {
+      if (match.index > last) parts.push(text.slice(last, match.index));
+      const name = match[1];
+      parts.push(own(params, name) ? isolate(params[name]) : match[0]);
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) parts.push(text.slice(last));
+    return parts;
+  }
+
+  // ``lang`` names the language of a value the service wrote in English (a section heading, a recognizer name).
+  function isolate(value, lang) {
+    if (value !== null && typeof value === "object") return value;
+    const text = display(value);
+    if (i18n.locale === SOURCE_LOCALE || typeof value === "number") return text;
+    return node("bdi", { text, attrs: lang ? { lang, dir: lang === "ar" ? "rtl" : "ltr" } : {} });
+  }
+
+  function formatNumber(value, digits) {
+    const options = digits === undefined ? { useGrouping: false, maximumFractionDigits: 6 } : { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits };
+    return new Intl.NumberFormat(i18n.intl, options).format(value);
+  }
+
+  function formatDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!match || i18n.locale === SOURCE_LOCALE) return String(value);
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    return new Intl.DateTimeFormat(i18n.intl, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
+  }
+
+  function usableCatalog(body, code) {
+    return own(body, "messages") && body.locale === code && (body.direction === "ltr" || body.direction === "rtl") && typeof body.intl_locale === "string";
+  }
+
+  async function loadCatalog(code) {
+    if (i18n.catalogs.has(code)) return true;
+    try {
+      const body = await call(`${CATALOG_PATH}${code}.json`);
+      if (!usableCatalog(body, code)) return false;
+      i18n.catalogs.set(code, body);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadNames() {
+    if (i18n.names) return;
+    try {
+      const body = await call(`${CATALOG_PATH}landmarks.json`);
+      i18n.names = own(body, "names") ? body : null;
+    } catch {
+      i18n.names = null;
+    }
+  }
+
+  // Only the latest choice of language is applied: a catalog that arrives after the visitor chose another
+  // language changes nothing.
+  let localeTicket = 0;
+
+  async function useLocale(code) {
+    localeTicket += 1;
+    const ticket = localeTicket;
+    await loadCatalog(SOURCE_LOCALE);
+    const wanted = LOCALES.includes(code) ? code : SOURCE_LOCALE;
+    const loaded = wanted === SOURCE_LOCALE || (await loadCatalog(wanted));
+    const chosen = loaded ? wanted : SOURCE_LOCALE;
+    if (chosen === "fr" || chosen === "es") await loadNames();
+    if (ticket !== localeTicket) return false;
+    const catalog = i18n.catalogs.get(chosen);
+    i18n.locale = chosen;
+    i18n.direction = catalog ? catalog.direction : "ltr";
+    i18n.intl = catalog ? catalog.intl_locale : SOURCE_LOCALE;
+    i18n.review = catalog ? catalog.review : "source";
+    i18n.failed = !loaded;
+    return true;
+  }
+
+  // The name of a landmark, site or region in the page's language, with the language it is written in.
+  function placeName(entity) {
+    if (!entity) return { text: "", lang: SOURCE_LOCALE };
+    if (i18n.locale === "ar" && entity.name_ar) return { text: entity.name_ar, lang: "ar" };
+    const drafts = i18n.names && own(i18n.names.names, entity.id) ? i18n.names.names[entity.id] : null;
+    if (drafts && own(drafts, i18n.locale)) return { text: drafts[i18n.locale], lang: i18n.locale };
+    return { text: entity.name_en || entity.id || "", lang: SOURCE_LOCALE };
+  }
+
+  function nameNode(tag, className, entity) {
+    const name = placeName(entity);
+    return node(tag, { className, text: name.text, attrs: { lang: name.lang, dir: name.lang === "ar" ? "rtl" : "ltr" } });
+  }
+
+  // The registry's other names of a landmark beside the one the page shows: Arabic under English, English
+  // under Arabic, both under French or Spanish.
+  function otherNames(entity) {
+    const shown = placeName(entity).lang;
+    const lines = [];
+    if (shown !== SOURCE_LOCALE && entity.name_en) lines.push(["result-name-alt", entity.name_en, "en", "ltr"]);
+    if (shown !== "ar" && entity.name_ar) lines.push(["result-name-ar", entity.name_ar, "ar", "rtl"]);
+    return lines;
+  }
+
+  function applyStatic() {
+    const root = document.documentElement;
+    if (root) {
+      root.setAttribute("lang", i18n.locale);
+      root.setAttribute("dir", i18n.direction);
+    }
+    document.title = t("page.title");
+    if (ui.metaDescription) ui.metaDescription.setAttribute("content", t("page.description"));
+    for (const element of document.querySelectorAll("[data-i18n]")) element.textContent = t(element.getAttribute("data-i18n"));
+    for (const element of document.querySelectorAll("[data-i18n-attr]")) {
+      for (const pair of String(element.getAttribute("data-i18n-attr")).split(";")) {
+        const [name, key] = pair.split("=").map((part) => part.trim());
+        if (name && key) element.setAttribute(name, t(key));
+      }
+    }
+    if (ui.language) ui.language.value = i18n.locale;
+    if (ui.languageDraft) {
+      // A draft translation says so; a language whose texts could not be loaded says that instead.
+      if (i18n.failed) ui.languageDraft.textContent = t("page.text_unavailable");
+      show(ui.languageDraft, i18n.review === "draft" || i18n.failed);
+    }
+    if (ui.statusesNote) show(ui.statusesNote, i18n.locale !== SOURCE_LOCALE);
+    // The research notice stays in English, word for word; another language shows its draft translation beside it.
+    for (const element of [ui.noticeTranslation, ui.disclosureTranslation]) if (element) show(element, i18n.locale !== SOURCE_LOCALE);
+    if (ui.measuredNote) {
+      const counts = {};
+      for (const name of ["rejected", "known", "accepted", "lookalikes", "far_accepted", "far"]) {
+        counts[name] = Number(ui.measuredNote.getAttribute(`data-${name.replace("_", "-")}`));
+      }
+      ui.measuredNote.textContent = t("about.measured", counts);
+    }
+  }
+
+  async function changeLocale(code) {
+    if (!(await useLocale(code))) return;
+    try {
+      history.replaceState(null, "", `${location.pathname}?lang=${i18n.locale}${location.hash || ""}`);
+    } catch {
+      // The address cannot be changed here; the page is still shown in the chosen language.
+    }
+    rerender();
+  }
+
+  function rerender() {
+    applyStatic();
+    renderService();
+    applyLimits();
+    renderCoverage();
+    if (state.versions) renderVersions(state.versions);
+    renderUploadProblem();
+    renderCaption();
+    renderPlaceholders();
+    if (state.shown.decision) renderDecision(state.shown.decision);
+    if (state.shown.answer) renderAnswer(state.shown.answer.body, state.shown.answer.question);
+    if (state.shown.evidence) renderEvidence(...state.shown.evidence);
+    if (state.failure.result) ui.resultError.textContent = errorText(state.failure.result);
+    if (state.failure.answer) ui.answerError.textContent = errorText(state.failure.answer);
+  }
 
   const DEFAULT_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const TYPE_NAMES = { "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WebP" };
   const THUMBNAIL_PREFIX = "/v1/evidence/images/";
   const LABEL = /^[VT][0-9]{1,3}$/;
-  const EVIDENCE_PLACEHOLDER = ui.evidencePlaceholder.textContent;
-  const RESULT_PLACEHOLDER = ui.resultPlaceholder.textContent;
-  const ANSWER_PLACEHOLDER = ui.answerPlaceholder.textContent;
-  const PAGE_ERROR = "This page could not display the service's answer, so nothing is shown for it.";
-
-  const UNKNOWN_REASONS = {
-    low_similarity:
-      "The photograph does not match the reference photographs of any supported landmark closely enough, so no landmark is named.",
-    low_margin:
-      "The photograph resembles two supported landmarks about equally, so no single landmark is named.",
-    no_gallery: "This server has no reference photographs to compare with.",
-    input_rejected: "The photograph could not be used for recognition.",
-  };
-  const VIEW_TYPES = {
-    exterior_wide: "Wide exterior view",
-    facade: "Facade",
-    detail: "Detail",
-    interior: "Interior",
-    night: "Night view",
-    aerial: "Aerial view",
-    unknown: "View not classified",
-  };
-  const CLAIM_KINDS = {
-    identification: "Identification from the photograph",
-    recognition_confidence: "Match strength",
-    source_statement: "Quoted from a source",
-  };
-  const ANSWER_STATUS = {
-    answered: ["Answered from the sources", "pill-identified"],
-    qualified: ["Answered with a caveat", "pill-caution"],
-    unanswered: ["The sources do not answer this", "pill-neutral"],
-    abstained: ["Not answered", "pill-neutral"],
-  };
-  const CHECKS = [
-    ["citation_validity", "Citation points to listed evidence"],
-    ["verbatim_integrity", "Quotation is word for word, nothing added"],
-    ["entity_scope", "About this landmark"],
-    ["question_relevance", "Relevant to the question"],
-    ["temporal_support", "Date of the information"],
-    ["factual_support", "Support among the retrieved sources"],
-  ];
-  const SCOPES = { site: "about the wider site", mention: "from a page that mentions the landmark" };
+  const CHECKS = ["citation_validity", "verbatim_integrity", "entity_scope", "question_relevance", "temporal_support", "factual_support"];
+  const ANSWER_PILL = { answered: "pill-identified", qualified: "pill-caution", unanswered: "pill-neutral", abstained: "pill-neutral" };
 
   class ServiceError extends Error {
-    constructor(code, message) {
-      super(message);
+    constructor(code, detail, status) {
+      super(detail || code);
       this.code = code;
+      this.detail = detail || "";
+      this.status = status || null;
     }
+  }
+
+  // What the visitor reads for an error. In English it is the service's own sentence, as before; in another
+  // language it is the page's sentence for the error's code (the service's sentence is English only).
+  function errorText(error) {
+    if (!(error instanceof ServiceError) || error.code === "page") return t("page.error");
+    if (error.code === "network") return t("error.network");
+    if (error.code === "unreadable") return t("error.unreadable");
+    if (i18n.locale === SOURCE_LOCALE) return error.detail || t("error.status", { status: error.status });
+    if (has(`error.${error.code}`)) return t(`error.${error.code}`);
+    return t("error.unknown", { code: error.code });
   }
 
   // ----- small helpers ---------------------------------------------------------------------------------
@@ -122,6 +346,12 @@
     return element;
   }
 
+  // Text the service quoted from an English source: marked as English so that it is read, and laid out, as
+  // English whatever the page's language.
+  function english(tag, className, text) {
+    return node(tag, { className, text, attrs: { lang: "en", dir: "ltr" } });
+  }
+
   function show(element, visible) {
     element.hidden = !visible;
   }
@@ -130,8 +360,10 @@
     return String(value || "").replaceAll("_", " ");
   }
 
+  // Rounded as before T1 (toFixed), then written in the digits of the language: a score just below the
+  // threshold is never printed as the threshold.
   function fixed(value, digits = 2) {
-    return typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "n/a";
+    return typeof value === "number" && Number.isFinite(value) ? formatNumber(Number(value.toFixed(digits)), digits) : t("format.not_available");
   }
 
   function digitsToTellApart(first, second) {
@@ -141,14 +373,16 @@
   }
 
   function formatBytes(bytes) {
-    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(bytes % (1024 * 1024) ? 1 : 0)} MB`;
-    if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-    return `${bytes} bytes`;
+    if (bytes >= 1024 * 1024) return t("format.megabytes", { value: formatNumber(bytes / (1024 * 1024), bytes % (1024 * 1024) ? 1 : 0) });
+    if (bytes >= 1024) return t("format.kilobytes", { value: Math.round(bytes / 1024) });
+    return t("format.bytes", { value: bytes });
   }
 
   function typeNames(types) {
     const names = types.map((type) => TYPE_NAMES[type] || type);
-    return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names.join("");
+    return names.length > 1
+      ? t("format.list_or", { items: names.slice(0, -1).join(t("format.list_separator")), last: names[names.length - 1] })
+      : names.join("");
   }
 
   function hostOf(url) {
@@ -160,21 +394,19 @@
     }
   }
 
-  function externalLink(url, text) {
+  function externalLink(url, parts) {
     if (!hostOf(url)) return null;
-    return node("a", { text, attrs: { href: new URL(url).href, target: "_blank", rel: "noopener noreferrer" } });
+    return node("a", { attrs: { href: new URL(url).href, target: "_blank", rel: "noopener noreferrer" } }, parts);
   }
 
   function landmarkName(landmarkId) {
     const landmark = state.landmarks.get(landmarkId);
-    return landmark ? landmark.name_en : landmarkId;
+    return landmark ? placeName(landmark).text : landmarkId;
   }
 
-  function callout(kind, title, text) {
-    return node("div", { className: `callout callout-${kind}` }, [
-      node("span", { className: "callout-title", text: title }),
-      node("span", { text }),
-    ]);
+  function callout(kind, title, content) {
+    const body = typeof content === "string" ? node("span", { text: content }) : content;
+    return node("div", { className: `callout callout-${kind}` }, [node("span", { className: "callout-title", text: title }), body]);
   }
 
   // ----- talking to the service ------------------------------------------------------------------------
@@ -185,7 +417,7 @@
       response = await fetch(path, { ...options, headers: { Accept: "application/json" } });
     } catch (error) {
       if (error && error.name === "AbortError") throw error;
-      throw new ServiceError("network", "The server could not be reached. Check that it is running, then try again.");
+      throw new ServiceError("network");
     }
     let body = null;
     try {
@@ -196,9 +428,9 @@
     if (!response.ok) {
       const code = body && typeof body.code === "string" ? body.code : "http_error";
       const detail = body && typeof body.detail === "string" ? body.detail : "";
-      throw new ServiceError(code, detail || `The service answered with an error (${response.status}).`);
+      throw new ServiceError(code, detail, response.status);
     }
-    if (body === null) throw new ServiceError("http_error", "The service sent an answer this page could not read.");
+    if (body === null) throw new ServiceError("unreadable");
     return body;
   }
 
@@ -206,6 +438,17 @@
 
   async function start() {
     wire();
+    await useLocale(requestedLocale());
+    if (!i18n.catalogs.has(i18n.locale)) {
+      halt();
+      return;
+    }
+    // Every text the page shows before the service answers is in the chosen language from the start.
+    applyStatic();
+    renderService();
+    applyLimits();
+    renderCoverage();
+    renderPlaceholders();
     try {
       state.limits = await call("/v1/limits");
       applyLimits();
@@ -216,51 +459,89 @@
       const [versions, catalogue] = await Promise.all([call("/v1/version"), call("/v1/landmarks")]);
       state.versions = versions;
       state.available = true;
-      setCatalogue(catalogue);
+      state.catalogue = catalogue;
+      state.landmarks = new Map(catalogue.landmarks.map((landmark) => [landmark.id, landmark]));
+      renderCoverage();
       renderVersions(versions);
-      setService("ready", `Ready · ${catalogue.count} landmark${catalogue.count === 1 ? "" : "s"} supported`);
+      setService("ready", "service.ready", { count: catalogue.count });
     } catch (error) {
       state.available = false;
-      const text = error instanceof ServiceError ? error.message : "The service could not be reached.";
-      setService("unavailable", error && error.code === "pipeline_unavailable" ? "Recognition is not set up" : "Service unavailable");
-      ui.coverageSummary.textContent = text;
-      ui.resultPlaceholder.textContent = `${text} The README of the project lists the setup steps.`;
+      state.unavailable = error;
+      setService("unavailable", error && error.code === "pipeline_unavailable" ? "service.not_set_up" : "service.unavailable");
+      renderCoverage();
+      renderPlaceholders();
     }
     refreshControls();
   }
 
-  function setService(stateName, text) {
+  // No catalog could be loaded, not even the English one: the page cannot word a result, so it says so in
+  // the English of the page itself, sends nothing to the service and accepts no photograph.
+  function halt() {
+    state.halted = true;
+    ui.service.dataset.state = "unavailable";
+    ui.service.textContent = ui.textsMissing.textContent;
+    show(ui.textsMissing, true);
+    ui.fileInput.disabled = true;
+    if (ui.language) ui.language.disabled = true;
+  }
+
+  function setService(stateName, key, params = {}) {
+    state.service = [stateName, key, params];
+    renderService();
+  }
+
+  function renderService() {
+    const [stateName, key, params] = state.service;
     ui.service.dataset.state = stateName;
-    ui.service.textContent = text;
+    ui.service.textContent = t(key, params);
+  }
+
+  function unavailableText() {
+    return state.unavailable instanceof ServiceError ? errorText(state.unavailable) : t("service.unreachable");
   }
 
   function applyLimits() {
     const limits = state.limits;
-    if (!limits) return;
-    ui.uploadHint.textContent = `${typeNames(limits.allowed_image_types)} · up to ${formatBytes(limits.max_image_bytes)}`;
+    if (!limits) {
+      ui.uploadHint.textContent = t("upload.hint_default");
+      ui.questionHint.textContent = t("ask.hint");
+      ui.privacyNote.textContent = t("upload.privacy");
+      return;
+    }
+    ui.uploadHint.textContent = t("upload.hint_limit", { types: typeNames(limits.allowed_image_types), size: formatBytes(limits.max_image_bytes) });
     ui.fileInput.setAttribute("accept", limits.allowed_image_types.join(","));
     ui.questionInput.setAttribute("maxlength", String(limits.max_question_chars));
-    ui.questionHint.textContent = `Leave the question empty for a short overview. Up to ${limits.max_question_chars} characters.`;
-    if (limits.images_persisted) {
-      ui.privacyNote.textContent = "Your photograph is sent only to this server, which is set up to keep uploaded photographs.";
-    }
+    ui.questionHint.textContent = t("ask.hint_limit", { count: limits.max_question_chars });
+    ui.privacyNote.textContent = t(limits.images_persisted ? "upload.privacy_kept" : "upload.privacy");
   }
 
-  function setCatalogue(catalogue) {
-    state.landmarks = new Map(catalogue.landmarks.map((landmark) => [landmark.id, landmark]));
+  function renderCoverage() {
+    const catalogue = state.catalogue;
+    if (!catalogue) {
+      ui.coverageSummary.textContent = state.unavailable ? unavailableText() : t("about.coverage_loading");
+      return;
+    }
     const unaudited = catalogue.landmarks.filter((landmark) => landmark.validation_status !== "validated").length;
-    const version = catalogue.dataset_version ? ` (dataset version ${catalogue.dataset_version})` : "";
-    const audit = unaudited ? " The labels of their reference photographs have not been audited by a person." : "";
-    ui.coverageSummary.textContent = `This server recognises ${catalogue.count} landmark${catalogue.count === 1 ? "" : "s"}${version}.${audit}`;
+    const sentences = [
+      catalogue.dataset_version
+        ? t("about.coverage_summary_versioned", { count: catalogue.count, version: catalogue.dataset_version })
+        : t("about.coverage_summary", { count: catalogue.count }),
+    ];
+    if (unaudited) sentences.push(t("about.coverage_unaudited"));
+    if ((i18n.locale === "fr" || i18n.locale === "es") && i18n.names) sentences.push(t("about.names_draft"));
+    ui.coverageSummary.textContent = sentences.join(" ");
     ui.coverageList.replaceChildren(
       ...catalogue.landmarks.map((landmark) =>
         node("li", {}, [
-          node("span", { className: "coverage-name", text: landmark.name_en }),
-          node("span", { className: "coverage-name-ar", text: landmark.name_ar, attrs: { lang: "ar", dir: "rtl" } }),
-          node("span", {
-            className: "coverage-meta",
-            text: `${landmark.site.name_en} · ${landmark.reference_images} reference photographs · ${landmark.text_sources} text sources`,
-          }),
+          nameNode("span", "coverage-name", landmark),
+          ...otherNames(landmark).map(([className, text, lang, dir]) =>
+            node("span", { className: className === "result-name-ar" ? "coverage-name-ar" : "coverage-name-alt", text, attrs: { lang, dir } }),
+          ),
+          node(
+            "span",
+            { className: "coverage-meta" },
+            tParts("about.coverage_meta", { site: placeName(landmark.site).text, images: landmark.reference_images, sources: landmark.text_sources }),
+          ),
         ]),
       ),
     );
@@ -268,23 +549,29 @@
 
   function renderVersions(versions) {
     const rows = [
-      ["Image model", versions.model_id],
-      ["Recognizer", [versions.recognizer, versions.rule].filter(Boolean).map(humanise).join(", ")],
-      ["Acceptance threshold", typeof versions.threshold === "number" ? fixed(versions.threshold, 3) : null],
-      ["Minimum lead", typeof versions.min_margin === "number" ? fixed(versions.min_margin, 3) : null],
-      ["Reference photographs", versions.gallery_size],
-      ["Dataset version", versions.dataset_version],
-      ["Text retriever", versions.text_retriever],
-      ["Evidence selection", versions.fusion_policy],
-      ["Answer policy", versions.answer_policy],
-      ["Interface contract", versions.contract ? `v1 (${versions.contract})` : versions.api],
-      ["Software version", versions.package],
+      ["versions.model", versions.model_id],
+      ["versions.recognizer", [versions.recognizer, versions.rule].filter(Boolean).map(humanise).join(", ")],
+      ["versions.threshold", typeof versions.threshold === "number" ? fixed(versions.threshold, 3) : null],
+      ["versions.margin", typeof versions.min_margin === "number" ? fixed(versions.min_margin, 3) : null],
+      ["versions.gallery", typeof versions.gallery_size === "number" ? formatNumber(versions.gallery_size) : versions.gallery_size],
+      ["versions.dataset", versions.dataset_version],
+      ["versions.retriever", versions.text_retriever],
+      ["versions.fusion", versions.fusion_policy],
+      ["versions.answer_policy", versions.answer_policy],
+      ["versions.contract", versions.contract ? t("versions.contract_value", { contract: versions.contract }) : versions.api],
+      ["versions.software", versions.package],
     ];
     ui.versions.replaceChildren(
       ...rows
         .filter(([, value]) => value !== null && value !== undefined && value !== "")
-        .flatMap(([name, value]) => [node("dt", { text: name }), node("dd", { text: value })]),
+        .flatMap(([key, value]) => [node("dt", { text: t(key) }), node("dd", {}, [isolate(String(value), "en")])]),
     );
+  }
+
+  function renderPlaceholders() {
+    ui.resultPlaceholder.textContent = state.available || !state.unavailable ? t("result.placeholder") : `${unavailableText()} ${t("result.setup_steps")}`;
+    ui.answerPlaceholder.textContent = t("answer.placeholder");
+    if (!state.shown.evidence) ui.evidencePlaceholder.textContent = t("evidence.placeholder");
   }
 
   // ----- choosing a photograph -------------------------------------------------------------------------
@@ -299,10 +586,12 @@
     });
     for (const chip of ui.suggestions.querySelectorAll("button")) {
       chip.addEventListener("click", () => {
+        // The question sent is the English one in data-question: questions are understood in English only.
         ui.questionInput.value = chip.dataset.question || "";
         ask(ui.questionInput.value);
       });
     }
+    if (ui.language) ui.language.addEventListener("change", () => changeLocale(ui.language.value));
     for (const name of ["dragenter", "dragover"]) {
       ui.dropzone.addEventListener(name, (event) => {
         event.preventDefault();
@@ -323,42 +612,58 @@
   }
 
   function fileProblem(file) {
-    if (!file) return "No file was chosen.";
-    if (file.size === 0) return "That file is empty.";
+    if (!file) return ["upload.none", {}];
+    if (file.size === 0) return ["upload.empty", {}];
     const allowed = state.limits ? state.limits.allowed_image_types : DEFAULT_TYPES;
     const type = (file.type || "").toLowerCase();
     if (type === "image/heic" || type === "image/heif" || /[.]hei[cf]$/i.test(file.name || "")) {
-      return `HEIC photographs are not accepted yet. Export the photograph as ${typeNames(allowed)} and try again.`;
+      return ["upload.heic", { types: allowed }];
     }
-    if (type && !allowed.includes(type)) {
-      return `That file type is not accepted. Choose a ${typeNames(allowed)} photograph.`;
-    }
+    if (type && !allowed.includes(type)) return ["upload.type", { types: allowed }];
     if (state.limits && file.size > state.limits.max_image_bytes) {
-      return `That photograph is ${formatBytes(file.size)}. The limit is ${formatBytes(state.limits.max_image_bytes)}.`;
+      return ["upload.too_large", { size: file.size, limit: state.limits.max_image_bytes }];
     }
     return null;
   }
 
+  function renderUploadProblem() {
+    if (!state.uploadProblem) return;
+    const [key, params] = state.uploadProblem;
+    const values = {};
+    if (params.types) values.types = typeNames(params.types);
+    if (params.size !== undefined) values.size = formatBytes(params.size);
+    if (params.limit !== undefined) values.limit = formatBytes(params.limit);
+    ui.uploadError.textContent = t(key, values);
+  }
+
+  function renderCaption() {
+    if (!state.file) return;
+    ui.previewCaption.replaceChildren(...tParts("upload.preview_caption", { name: state.file.name || t("upload.unnamed"), size: formatBytes(state.file.size) }));
+  }
+
   function selectFile(file) {
+    if (state.halted) return;
     cancel();
     clearResults();
     releasePreview();
     const problem = fileProblem(file);
     if (problem) {
       state.file = null;
+      state.uploadProblem = problem;
       ui.fileInput.value = "";
-      ui.uploadError.textContent = problem;
+      renderUploadProblem();
       show(ui.uploadError, true);
       show(ui.preview, false);
       refreshControls();
       return;
     }
+    state.uploadProblem = null;
     show(ui.uploadError, false);
     state.file = file;
     state.previewUrl = URL.createObjectURL(file);
     show(ui.previewImage, true);
     ui.previewImage.src = state.previewUrl;
-    ui.previewCaption.textContent = `${file.name || "Photograph"} · ${formatBytes(file.size)}`;
+    renderCaption();
     show(ui.preview, true);
     refreshControls();
     ui.identifyButton.focus();
@@ -375,6 +680,7 @@
     clearResults();
     releasePreview();
     state.file = null;
+    state.uploadProblem = null;
     ui.fileInput.value = "";
     ui.questionInput.value = "";
     show(ui.preview, false);
@@ -406,9 +712,12 @@
     for (const element of [ui.resultBody, ui.resultError, ui.resultLoading, ui.answerBody, ui.answerError, ui.answerLoading, ui.evidenceBody]) {
       show(element, false);
     }
-    ui.evidencePlaceholder.textContent = EVIDENCE_PLACEHOLDER;
-    if (state.available) ui.resultPlaceholder.textContent = RESULT_PLACEHOLDER;
-    ui.answerPlaceholder.textContent = ANSWER_PLACEHOLDER;
+    state.shown = { decision: null, answer: null, evidence: null };
+    state.failure = { result: null, answer: null };
+    state.highlighted = null;
+    ui.evidencePlaceholder.textContent = t("evidence.placeholder");
+    if (state.available) ui.resultPlaceholder.textContent = t("result.placeholder");
+    ui.answerPlaceholder.textContent = t("answer.placeholder");
     for (const element of [ui.resultPlaceholder, ui.answerPlaceholder, ui.evidencePlaceholder]) show(element, true);
   }
 
@@ -425,20 +734,26 @@
   function begin(kind) {
     cancel();
     state.busy = true;
+    state.highlighted = null;
     state.controller = new AbortController();
-    // A question about a photograph that is already identified leaves that result where it is.
+    // A question about a photograph that is already identified leaves that result where it is. What is hidden
+    // here is forgotten, so that a change of language during the request does not show it again.
     if (kind === "identify" || ui.resultBody.hidden) {
+      state.shown.decision = null;
       show(ui.resultPlaceholder, false);
       show(ui.resultError, false);
       show(ui.resultBody, false);
       show(ui.resultLoading, true);
+      state.failure.result = null;
       ui.result.setAttribute("aria-busy", "true");
     }
     if (kind === "ask") {
+      state.shown.answer = null;
       show(ui.answerPlaceholder, false);
       show(ui.answerError, false);
       show(ui.answerBody, false);
       show(ui.answerLoading, true);
+      state.failure.answer = null;
       ui.answer.setAttribute("aria-busy", "true");
     }
     refreshControls();
@@ -458,17 +773,20 @@
   }
 
   function fail(error, kind) {
-    const text = error instanceof ServiceError ? error.message : PAGE_ERROR;
     if (kind === "ask") {
       // The message belongs to the question. What was identified before stays; if nothing was, the result
       // panel goes back to its opening sentence.
-      ui.answerError.textContent = text;
+      state.failure.answer = error;
+      state.shown.answer = null;
+      ui.answerError.textContent = errorText(error);
       show(ui.answerBody, false);
       show(ui.answerError, true);
       if (ui.resultBody.hidden) show(ui.resultPlaceholder, true);
       return;
     }
-    ui.resultError.textContent = text;
+    state.failure.result = error;
+    state.shown.decision = null;
+    ui.resultError.textContent = errorText(error);
     show(ui.resultBody, false);
     show(ui.resultError, true);
   }
@@ -498,7 +816,8 @@
       }
     } catch {
       // An answer this page cannot display is shown as that, never as a half-filled or empty panel.
-      fail(new ServiceError("page", PAGE_ERROR), kind);
+      state.shown = { decision: null, answer: null, evidence: null };
+      fail(new ServiceError("page"), kind);
     }
   }
 
@@ -521,61 +840,46 @@
       const top = decision.hypotheses[0];
       const landmark = state.landmarks.get(top.landmark_id);
       const weak = flags.has("low_confidence_identification");
-      parts.push(node("span", { className: `pill ${weak ? "pill-caution" : "pill-identified"}`, text: weak ? "Identified · weak match" : "Identified" }));
+      parts.push(node("span", { className: `pill ${weak ? "pill-caution" : "pill-identified"}`, text: t(weak ? "result.identified_weak" : "result.identified") }));
       const siteLevel = decision.level === "site";
       const named = landmark && siteLevel ? landmark.site : landmark;
-      parts.push(node("h3", { className: "result-name", text: named ? named.name_en : siteLevel ? top.site_id : top.landmark_id }));
-      if (named) parts.push(node("p", { className: "result-name-ar", text: named.name_ar, attrs: { lang: "ar", dir: "rtl" } }));
+      if (named) {
+        parts.push(nameNode("h3", "result-name", named));
+        for (const [className, text, lang, dir] of otherNames(named)) parts.push(node("p", { className, text, attrs: { lang, dir } }));
+      } else {
+        parts.push(node("h3", { className: "result-name", text: siteLevel ? top.site_id : top.landmark_id, attrs: { dir: "ltr" } }));
+      }
       if (landmark) {
-        const where = siteLevel ? landmark.region.name_en : `${landmark.site.name_en} · ${landmark.region.name_en}`;
-        parts.push(node("p", { className: "result-where", text: where }));
+        const where = siteLevel
+          ? [isolate(placeName(landmark.region).text)]
+          : tParts("result.where", { site: placeName(landmark.site).text, region: placeName(landmark.region).text });
+        parts.push(node("p", { className: "result-where" }, where));
       }
-      if (siteLevel) {
-        parts.push(callout("info", "Site-level match", "The photograph is matched to this site, not to one monument within it."));
-      }
-      if (weak) {
-        parts.push(
-          callout(
-            "caution",
-            "Weak match",
-            "This photograph is only just above the acceptance threshold. Treat the identification as uncertain: a similar monument that is not in the supported list can score like this.",
-          ),
-        );
-      }
+      if (siteLevel) parts.push(callout("info", t("result.site_title"), t("result.site_text")));
+      if (weak) parts.push(callout("caution", t("result.weak_title"), t("result.weak_text")));
       parts.push(scoreBlock(decision, body.versions, false));
-      parts.push(
-        callout(
-          "info",
-          "Limited coverage",
-          `Eye of Ra knows ${supported} landmark${supported === 1 ? "" : "s"}. A lookalike monument outside that list can be mistaken for one of them, and unknown-landmark detection has not met its target.`,
-        ),
-      );
+      parts.push(callout("info", t("result.coverage_title"), t("result.coverage_text", { count: supported })));
     } else {
-      parts.push(node("span", { className: "pill pill-unknown", text: "Not identified" }));
-      parts.push(node("h3", { className: "result-name", text: "Unknown" }));
-      parts.push(node("p", { className: "result-where", text: UNKNOWN_REASONS[decision.reason] || "No supported landmark is named for this photograph." }));
+      parts.push(node("span", { className: "pill pill-unknown", text: t("result.not_identified") }));
+      parts.push(node("h3", { className: "result-name", text: t("result.unknown") }));
+      const reason = `unknown.${decision.reason}`;
+      parts.push(node("p", { className: "result-where", text: has(reason) ? t(reason) : t("unknown.default") }));
       if (body.site_hint) {
-        const names = body.site_hint.candidate_landmark_ids.map(landmarkName).join(", ");
-        parts.push(callout("info", "Possible site", `The photograph may show a place where these supported landmarks stand: ${names}. None of them is named.`));
+        const names = body.site_hint.candidate_landmark_ids.map(landmarkName).join(t("format.list_separator"));
+        parts.push(callout("info", t("result.possible_site_title"), node("span", {}, tParts("result.possible_site_text", { names }))));
       }
-      parts.push(
-        callout(
-          "info",
-          "What this means",
-          `Unknown is the correct result for anything outside the ${supported} supported landmark${supported === 1 ? "" : "s"}. For a supported landmark, a closer, front-on photograph in daylight may be recognised.`,
-        ),
-      );
+      parts.push(callout("info", t("result.meaning_title"), t("result.meaning_text", { count: supported })));
       if (decision.hypotheses.length) {
         const details = node("details", { className: "details" }, [
-          node("summary", { text: "Closest candidates (diagnostic, not an identification)" }),
+          node("summary", { text: t("result.candidates") }),
           scoreBlock(decision, body.versions, true),
           node(
             "ul",
             { className: "candidate-list" },
             decision.hypotheses.slice(0, 4).map((hypothesis) =>
               node("li", {}, [
-                node("span", { text: landmarkName(hypothesis.landmark_id) }),
-                node("span", { text: `score ${fixed(hypothesis.score)}` }),
+                node("span", {}, [isolate(landmarkName(hypothesis.landmark_id))]),
+                node("span", { text: t("result.candidate_score", { score: fixed(hypothesis.score) }) }),
               ]),
             ),
           ),
@@ -583,6 +887,7 @@
         parts.push(details);
       }
     }
+    state.shown.decision = body;
     ui.resultBody.replaceChildren(...parts.filter(Boolean));
     show(ui.resultPlaceholder, false);
     show(ui.resultBody, true);
@@ -598,34 +903,34 @@
     const block = node("div", { className: "score" });
     block.append(
       node("div", { className: "score-heading" }, [
-        node("span", { text: nearest ? "Similarity to the closest reference photograph" : "Recognizer score" }),
+        node("span", { text: t(nearest ? "score.similarity" : "score.recognizer") }),
         node("span", { className: "score-value", text: fixed(top.score, digits) }),
       ]),
     );
     if (nearest && twoRules && threshold !== null) {
       const meter = node("div", {
         className: "meter",
-        attrs: { role: "img", "aria-label": `Similarity ${fixed(top.score, digits)}; a landmark is named at ${fixed(threshold, digits)} or more` },
+        attrs: { role: "img", "aria-label": t("score.meter", { score: fixed(top.score, digits), threshold: fixed(threshold, digits) }) },
       });
       const fill = node("div", { className: below ? "meter-fill is-below" : "meter-fill" });
       fill.style.width = `${Math.max(0, Math.min(1, top.score)) * 100}%`;
       const tick = node("div", { className: "meter-threshold" });
-      tick.style.left = `${Math.max(0, Math.min(1, threshold)) * 100}%`;
+      // The marker sits at the threshold measured from the start of the line: the left in English, the
+      // right in Arabic, as the bar itself fills.
+      tick.style.insetInlineStart = `${Math.max(0, Math.min(1, threshold)) * 100}%`;
       meter.append(fill, tick);
       block.append(meter);
       const second = decision.hypotheses[1];
       const margin = typeof versions.min_margin === "number" ? versions.min_margin : null;
-      const lead = second && margin !== null
-        ? ` Its lead over the next landmark is ${fixed(top.score - second.score, digitsToTellApart(top.score - second.score, margin))}; at least ${fixed(margin, digitsToTellApart(top.score - second.score, margin))} is required.`
-        : "";
-      block.append(
-        node("p", {
-          className: "score-legend",
-          text: `Scale 0 to 1. A landmark is named at ${fixed(threshold, digits)} or more (the marker).${lead} This is a similarity score, not a probability.`,
-        }),
-      );
+      const sentences = [t("score.scale", { threshold: fixed(threshold, digits) })];
+      if (second && margin !== null) {
+        const leadDigits = digitsToTellApart(top.score - second.score, margin);
+        sentences.push(t("score.lead", { lead: fixed(top.score - second.score, leadDigits), margin: fixed(margin, leadDigits) }));
+      }
+      sentences.push(t("score.not_probability"));
+      block.append(node("p", { className: "score-legend", text: sentences.join(" ") }));
     } else {
-      block.append(node("p", { className: "score-legend", text: "A score of the recognizer, not a probability." }));
+      block.append(node("p", { className: "score-legend", text: t("score.recognizer_legend") }));
     }
     return block;
   }
@@ -635,24 +940,27 @@
   function renderAnswer(body, question) {
     const answer = body.answer;
     const parts = [];
-    const [statusText, statusClass] = ANSWER_STATUS[answer.status] || [humanise(answer.status), "pill-neutral"];
+    const pill = ANSWER_PILL[answer.status] || "pill-neutral";
+    const status = has(`answer.status_${answer.status}`) ? t(`answer.status_${answer.status}`) : humanise(answer.status);
     parts.push(
       node("div", { className: "answer-head" }, [
-        node("span", { className: `pill ${statusClass}`, text: statusText }),
-        node("p", { className: "answer-question", text: question ? `“${question}”` : "Overview" }),
+        node("span", { className: `pill ${pill}`, text: status }),
+        !question
+          ? node("p", { className: "answer-question", text: t("answer.overview") })
+          : i18n.locale === SOURCE_LOCALE
+            ? node("p", { className: "answer-question", text: t("answer.question", { question }) })
+            : node("p", { className: "answer-question" }, tParts("answer.question", { question: node("bdi", { text: question }) })),
       ]),
     );
+    if (i18n.locale !== SOURCE_LOCALE) parts.push(callout("info", t("answer.english_title"), t("answer.english_text")));
     if (answer.abstained) {
       const unknown = body.decision.status !== "identified";
-      parts.push(
-        callout(
-          "info",
-          "No answer",
-          unknown
-            ? "Eye of Ra does not answer questions about a photograph it could not identify."
-            : answer.abstain_reason || "No answer could be given safely from the evidence.",
-        ),
-      );
+      const reason = unknown
+        ? t("answer.unknown_photo")
+        : i18n.locale === SOURCE_LOCALE && answer.abstain_reason
+          ? answer.abstain_reason
+          : t("answer.not_safe");
+      parts.push(callout("info", t("answer.none_title"), reason));
     }
     const known = new Set((answer.citations || []).map((citation) => citation.label));
     const claims = (answer.claims || []).length === answer.sentences.length ? answer.claims : null;
@@ -666,20 +974,13 @@
       );
     }
     for (const notice of answer.notices || []) {
-      parts.push(callout("caution", notice.code === "low_confidence_identification" ? "Weak match" : "Note", notice.text));
+      const title = notice.code === "low_confidence_identification" ? t("result.weak_title") : t("answer.note_title");
+      parts.push(callout("caution", title, english("span", "", notice.text)));
     }
     const withheld = (answer.verification_issues || []).length;
-    if (withheld) {
-      parts.push(callout("caution", "Left out", `${withheld} statement${withheld === 1 ? "" : "s"} did not pass a rule check and ${withheld === 1 ? "is" : "are"} not shown.`));
-    }
-    if (answer.sentences.length) {
-      parts.push(
-        node("p", {
-          className: "answer-footnote",
-          text: "Statements are quoted from the listed sources and checked by rules. No person has reviewed this answer, and a rule check does not establish that a statement is true.",
-        }),
-      );
-    }
+    if (withheld) parts.push(callout("caution", t("answer.left_out_title"), t("answer.left_out_text", { count: withheld })));
+    if (answer.sentences.length) parts.push(node("p", { className: "answer-footnote", text: t("answer.footnote") }));
+    state.shown.answer = { body, question };
     ui.answerBody.replaceChildren(...parts);
     show(ui.answerPlaceholder, false);
     show(ui.answerBody, true);
@@ -709,7 +1010,7 @@
   }
 
   function citeButton(label) {
-    const button = node("button", { className: "cite", text: label, attrs: { type: "button", "aria-label": `Show evidence ${label}` } });
+    const button = node("button", { className: "cite", text: label, attrs: { type: "button", "aria-label": t("answer.cite", { label }) } });
     button.addEventListener("click", () => highlight(label));
     return button;
   }
@@ -717,46 +1018,55 @@
   function highlight(label) {
     const card = byId(`evidence-${label}`);
     if (!card) return;
-    for (const other of document.querySelectorAll(".card.is-highlighted")) other.classList.remove("is-highlighted");
-    card.classList.add("is-highlighted");
+    state.highlighted = label;
+    markHighlighted();
     card.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     card.focus({ preventScroll: true });
   }
 
+  // The cited card the visitor last went to stays marked when the evidence is drawn again in another language.
+  function markHighlighted() {
+    for (const other of document.querySelectorAll(".card.is-highlighted")) other.classList.remove("is-highlighted");
+    const card = state.highlighted ? byId(`evidence-${state.highlighted}`) : null;
+    if (card) card.classList.add("is-highlighted");
+  }
+
   function checkResult(key, verification, claim) {
-    const result = humanise(verification[key]);
+    const value = verification[key];
+    const result = has(`check.result_${value}`) ? t(`check.result_${value}`) : humanise(value);
     // The service reports this check as passed for a statement that quotes nothing; say that it quotes nothing.
-    return key === "verbatim_integrity" && !claim.quote ? `${result} (nothing is quoted)` : result;
+    return key === "verbatim_integrity" && !claim.quote ? t("check.nothing_quoted", { result }) : result;
   }
 
   function claimItem(sentence, claim, known) {
-    const text = node("p", { className: "claim-text" });
+    const text = english("p", "claim-text", null);
     text.append(citedText(sentence, known));
     const item = node("li", { className: "claim" }, [text]);
     if (!claim) return item;
-    const tags = [node("span", { className: "tag", text: CLAIM_KINDS[claim.kind] || humanise(claim.kind) })];
+    const kind = `claim.kind_${claim.kind}`;
+    const tags = [node("span", { className: "tag", text: has(kind) ? t(kind) : humanise(claim.kind) })];
     if (claim.as_of) {
-      const dated = `source as of ${claim.as_of}`;
-      tags.push(node("span", { className: claim.time_sensitive ? "tag tag-caution" : "tag", text: claim.time_sensitive ? `${dated}; may have changed` : dated }));
+      const date = formatDate(claim.as_of);
+      tags.push(node("span", { className: claim.time_sensitive ? "tag tag-caution" : "tag", text: t(claim.time_sensitive ? "claim.as_of_changed" : "claim.as_of", { date }) }));
     } else if (claim.time_sensitive) {
-      tags.push(node("span", { className: "tag tag-caution", text: "may have changed" }));
+      tags.push(node("span", { className: "tag tag-caution", text: t("claim.may_change") }));
     }
-    if (claim.disputed) tags.push(node("span", { className: "tag tag-caution", text: "sources disagree" }));
-    if (SCOPES[claim.scope]) tags.push(node("span", { className: "tag", text: SCOPES[claim.scope] }));
+    if (claim.disputed) tags.push(node("span", { className: "tag tag-caution", text: t("claim.disputed") }));
+    if (claim.scope === "site" || claim.scope === "mention") tags.push(node("span", { className: "tag", text: t(`claim.scope_${claim.scope}`) }));
     const others = (claim.corroborated_by || []).length;
-    if (others) tags.push(node("span", { className: "tag", text: `also stated by ${others} other source${others === 1 ? "" : "s"}` }));
+    if (others) tags.push(node("span", { className: "tag", text: t("claim.corroborated", { count: others }) }));
     item.append(node("div", { className: "claim-meta" }, tags));
     if (claim.verification) {
       const verification = claim.verification;
       item.append(
         node("details", { className: "details" }, [
-          node("summary", { text: "Rule checks for this statement" }),
+          node("summary", { text: t("claim.checks") }),
           node(
             "ul",
             { className: "check-list" },
-            CHECKS.map(([key, name]) => node("li", {}, [node("span", { text: name }), node("span", { text: checkResult(key, verification, claim) })])),
+            CHECKS.map((key) => node("li", {}, [node("span", { text: t(`check.${key}`) }), node("span", { text: checkResult(key, verification, claim) })])),
           ),
-          node("p", { className: "fine-print", text: `${verification.reason} These are rule checks on the retrieved evidence; they do not establish that the statement is true.` }),
+          node("p", { className: "fine-print" }, [english("span", "", verification.reason), " ", t("claim.checks_note")]),
         ]),
       );
     }
@@ -784,11 +1094,9 @@
     const any = visual.length + text.length > 0;
     show(ui.evidenceBody, any);
     show(ui.evidencePlaceholder, !any);
-    if (!any) {
-      ui.evidencePlaceholder.textContent = identified
-        ? "No evidence was returned for this result."
-        : "No evidence is shown for a photograph that was not identified.";
-    }
+    if (!any) ui.evidencePlaceholder.textContent = t(identified ? "evidence.none_identified" : "evidence.none_unknown");
+    state.shown.evidence = [visual, text, labels, identified];
+    markHighlighted();
   }
 
   function cardLabel(label, fallback) {
@@ -801,17 +1109,26 @@
     return node("li", { className: "card", attrs });
   }
 
+  function viewName(viewType) {
+    return has(`view.${viewType}`) ? t(`view.${viewType}`) : humanise(viewType);
+  }
+
+  function sourceLink(url, key) {
+    const host = hostOf(url);
+    return host ? externalLink(url, tParts(key, { host })) : null;
+  }
+
   function visualCard(item, index, labels, answered) {
     const label = labels.get(item.image_id) || null;
     const card = cardShell(label);
-    const view = VIEW_TYPES[item.view_type] || humanise(item.view_type);
+    const view = viewName(item.view_type);
     const name = landmarkName(item.landmark_id);
-    const missing = node("div", { className: "card-image-missing", text: "No preview is served for this photograph. Use the source link." });
+    const missing = node("div", { className: "card-image-missing", text: t("card.no_preview") });
     const reduced = typeof item.thumbnail_url === "string" && item.thumbnail_url.startsWith(THUMBNAIL_PREFIX);
     if (reduced) {
       const image = node("img", {
         className: "card-image",
-        attrs: { src: item.thumbnail_url, alt: `Reference photograph of ${name}: ${view.toLowerCase()}`, loading: "lazy" },
+        attrs: { src: item.thumbnail_url, alt: t("card.image_alt", { name, view: view.toLocaleLowerCase(i18n.intl) }), loading: "lazy" },
       });
       image.addEventListener("error", () => image.replaceWith(missing));
       card.append(image);
@@ -820,15 +1137,14 @@
     }
     const body = node("div", { className: "card-body" }, [
       node("div", { className: "card-head" }, [
-        cardLabel(label, answered ? "Not cited" : `Photograph ${index + 1}`),
-        node("span", { className: "card-fact", text: `similarity ${fixed(item.similarity)}` }),
+        cardLabel(label, answered ? t("card.not_cited") : t("card.photograph", { number: index + 1 })),
+        node("span", { className: "card-fact", text: t("card.similarity", { score: fixed(item.similarity) }) }),
       ]),
-      node("div", { className: "card-title", text: `${name} · ${view}` }),
-      node("p", { className: "card-credit", text: item.attribution_text || "No attribution is required for this photograph." }),
-      node("p", { className: "card-credit", text: reduced ? `License: ${item.license}. Shown reduced in size.` : `License: ${item.license}.` }),
+      node("div", { className: "card-title" }, tParts("card.title", { name, view })),
+      item.attribution_text ? english("p", "card-credit", item.attribution_text) : node("p", { className: "card-credit", text: t("card.no_attribution") }),
+      node("p", { className: "card-credit" }, tParts(reduced ? "card.license_reduced" : "card.license", { license: item.license })),
     ]);
-    const host = hostOf(item.source_url);
-    const link = host ? externalLink(item.source_url, `Source page on ${host}`) : null;
+    const link = sourceLink(item.source_url, "card.source_page");
     if (link) body.append(node("p", { className: "card-credit" }, [link]));
     card.append(body);
     return card;
@@ -837,25 +1153,25 @@
   function textCard(item, labels) {
     const label = labels.get(item.chunk_id) || null;
     const card = cardShell(label);
-    const passage = node("p", { className: "card-passage is-clamped", text: item.text });
-    const toggle = node("button", { className: "text-button", text: "Show the full passage", attrs: { type: "button", "aria-expanded": "false" } });
+    const passage = english("p", "card-passage is-clamped", item.text);
+    const toggle = node("button", { className: "text-button", text: t("card.show_full"), attrs: { type: "button", "aria-expanded": "false" } });
     toggle.addEventListener("click", () => {
       const clamped = passage.classList.toggle("is-clamped");
-      toggle.textContent = clamped ? "Show the full passage" : "Show less";
+      toggle.textContent = clamped ? t("card.show_full") : t("card.show_less");
       toggle.setAttribute("aria-expanded", String(!clamped));
     });
+    const scope = item.scope === "site" || item.scope === "mention" ? t(`claim.scope_${item.scope}`) : null;
+    const fact = i18n.locale === SOURCE_LOCALE
+      ? [[item.section, scope].filter(Boolean).join(" · ")]
+      : [item.section ? isolate(item.section, "en") : null, item.section && scope ? " · " : null, scope].filter(Boolean);
     const body = node("div", { className: "card-body" }, [
-      node("div", { className: "card-head" }, [
-        cardLabel(label, "Retrieved, not quoted"),
-        node("span", { className: "card-fact", text: [item.section, SCOPES[item.scope]].filter(Boolean).join(" · ") }),
-      ]),
+      node("div", { className: "card-head" }, [cardLabel(label, t("card.retrieved")), node("span", { className: "card-fact" }, fact)]),
       passage,
       toggle,
-      node("p", { className: "card-credit", text: item.attribution_text }),
-      node("p", { className: "card-credit", text: `License: ${item.license}.` }),
+      english("p", "card-credit", item.attribution_text),
+      node("p", { className: "card-credit" }, tParts("card.license", { license: item.license })),
     ]);
-    const host = hostOf(item.source_url);
-    const link = host ? externalLink(item.source_url, `Read the source on ${host}`) : null;
+    const link = sourceLink(item.source_url, "card.read_source");
     if (link) body.append(node("p", { className: "card-credit" }, [link]));
     card.append(body);
     return card;

@@ -1,0 +1,75 @@
+# Blitz: Eye of Ra — Product Status
+
+**Updated:** 2026-11-14. This file tracks the tourism product, T1 to T8 ([PRODUCT_SPEC.md](PRODUCT_SPEC.md), D-040).
+Research milestones and gates are tracked in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). The two are
+separate: no product result changes a research status, and no research result passes a product checkpoint.
+
+**Owner decision D-040 (2026-11-14):** approved only for restricted local development of the T1 multilingual foundation. English remains the baseline. French, Spanish and Arabic texts and landmark names may be committed and shown in the local development demonstration only as clearly identified unreviewed drafts; they are **not approved for public tourism release**. Native-language validation and historical-content approval are not complete. D-Q38 to D-Q45 remain open. No language model may be downloaded or used and no multilingual historical answer may be published under this decision. T1 is an engineering localization foundation, not a production-ready tourism product.
+
+## 1. Research statuses carried into the product (unchanged)
+
+| Research item | Status |
+|---|---|
+| Gate 3 (research validation) | NOT PASSED |
+| AC-1 (recognition accuracy) | partly met |
+| AC-4 (unknown-landmark detection) | not met |
+| AC-10, AC-11, AC-12 and AC-14 (human audits) | DELEGATED / PENDING |
+| Gate B (dataset label audit and photographer spread) | OPEN |
+| Gate 2's independent evaluation (text retrieval) | OPEN |
+| AC-15 (latency on reference hardware) | PENDING (D-Q35) |
+| AC-16 (clean-clone reproduction of the Milestone 9 report) | NOT MET (D-Q31) |
+| AC-18 | NOT MET |
+| NFR-3 | NOT MET |
+| Container | BLOCKED / NOT VERIFIED (D-Q37) |
+| Upstream model provenance | NOT VERIFIED (D-Q36) |
+| Gate 4 | NOT PASSED |
+
+## 2. Product milestones
+
+| Milestone | Status | Evidence |
+|---|---|---|
+| T1 Multilingual foundation, four-language interface, Arabic right-to-left | **Engineering closeout authorized by the owner (2026-11-14): committed on `455145d` as `feat: add four-language tourism UI and Arabic RTL foundation` and pushed; independently reviewed (2 High, 5 Medium, 5 Low findings, all fixed with tests). Restricted local development only (D-040); not a production-ready tourism product.** Human review of the French, Spanish and Arabic texts DELEGATED / PENDING (PA-T1.9) | [reports/product_t1_multilingual_foundation.md](reports/product_t1_multilingual_foundation.md) |
+| T2 Localized knowledge and multilingual grounded answers | NOT STARTED (needs D-Q39, D-Q40, D-Q41) | — |
+| T3 Mobile experience | NOT STARTED | — |
+| T4 Maps and itineraries | NOT STARTED (needs D-Q43) | — |
+| T5 Business accounts and portal | NOT STARTED (needs D-Q42, D-Q34) | — |
+| T6 Distribution and privacy-safe analytics | NOT STARTED (needs D-Q45) | — |
+| T7 Secure production infrastructure | NOT STARTED (needs D-Q44, D-Q7, D-Q37, D-Q36) | — |
+| T8 Pilot and release | NOT STARTED | — |
+
+## 3. Product checkpoints
+
+| Checkpoint | After | Status |
+|---|---|---|
+| P1 | T2 | NOT REACHED |
+| P2 | T4 | NOT REACHED |
+| P3 | T6 | NOT REACHED |
+| P4 (release) | T8 | NOT REACHED |
+
+## 4. T1 acceptance criteria
+
+The test counts and outputs are in the T1 report. Statuses:
+
+| ID | Criterion | Status |
+|---|---|---|
+| PA-T1.1 | Four complete catalogs | MET: `check_catalogs` reports 0 issues over 221 keys in each of en, fr, es and ar |
+| PA-T1.2 | Every word from a catalog; English unchanged | MET after the review fixes: the texts shown before the service answers and every rule-check result are now translated (findings H1, H2), with tests; the key-use, enumeration and English-text tests pass; the Milestone 10 page tests pass, with the catalog request added to the expected requests |
+| PA-T1.3 | Arabic right-to-left | MET by tests and the browser check in the T1 report; a fluent reader has not reviewed the layout (PA-T1.9) |
+| PA-T1.4 | The language changes no decision | MET in the page tests for en, fr, es and ar |
+| PA-T1.5 | An unknown photograph is never named | MET in the page tests for en, fr, es and ar |
+| PA-T1.6 | Errors in every language | MET: every API error code has a sentence in every catalog; an unknown code has a fallback |
+| PA-T1.7 | Honest translations | MET: draft notice, English-answer notice and English status note on the page; the research notice stays in English word for word with its draft translation beside it (finding M4); no historical statement in a catalog |
+| PA-T1.8 | Engineering checks | MET on the final working tree (T1 report); the GitHub Actions run of the T1 commit is verified after the push and reported in the closeout, outside this commit |
+| PA-T1.9 | Human review of fr, es and ar texts and names | DELEGATED / PENDING (D-Q38, D-Q39, D-Q40) |
+
+## 5. Delegated product validation
+
+| Item | Who | Status |
+|---|---|---|
+| French catalog and names (`fr.json`, `landmarks.json`) | A fluent French reviewer (D-Q40) | DELEGATED / PENDING |
+| Spanish catalog and names (`es.json`, `landmarks.json`) | A fluent Spanish reviewer (D-Q40) | DELEGATED / PENDING |
+| Arabic catalog, terminology and layout (`ar.json`) | A fluent Arabic reviewer, with the glossary of D-Q38 | DELEGATED / PENDING |
+| Screen-reader pass in each language | An accessibility reviewer (planned with T3) | DELEGATED / PENDING |
+
+No agent has produced, simulated or prefilled any of these judgements. Every translation stays marked `draft`
+until a named reviewer has approved it.

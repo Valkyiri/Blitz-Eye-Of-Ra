@@ -143,6 +143,126 @@ def test_the_package_ships_the_page_files() -> None:
     ]
 
 
+def test_the_translation_catalogs_are_served_by_name_and_nothing_else_is(world: ApiWorld) -> None:
+    # tourism product T1: the four catalogs and the localized names, as JSON, from a fixed list
+    on_disk = sorted(path.name for path in web_ui.LOCALES_DIR.iterdir())
+    assert on_disk == sorted(web_ui.LOCALE_FILES), (
+        "a file in static/locales that is not served, or the reverse"
+    )
+    for name in web_ui.LOCALE_FILES:
+        response = world.client.get(f"/static/locales/{name}")
+        assert response.status_code == 200, name
+        assert response.headers["content-type"] == "application/json; charset=utf-8"
+        assert response.headers["cache-control"] == "no-cache"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.content == (web_ui.LOCALES_DIR / name).read_bytes()
+    for path in (
+        "/static/locales/de.json",
+        "/static/locales/EN.json",
+        "/static/locales/en.json.bak",
+        "/static/locales/en",
+        "/static/locales/..%2Fapp.js",
+        "/static/locales/%2e%2e%2f%2e%2e%2fapi.py",
+        "/static/locales/..%5C..%5Capi.py",
+        "/static/locales/en.json/../../../web_ui.py",
+        "/static/locales/",
+        "/static/locales",
+    ):
+        response = world.client.get(path)
+        assert response.status_code == 404, path
+        assert response.json()["code"] == api_errors.NOT_FOUND and "def " not in response.text
+
+
+def test_the_package_ships_the_translation_catalogs() -> None:
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    patterns = project["tool"]["setuptools"]["package-data"]["eye_of_ra"]
+    package = web_ui.STATIC_DIR.parents[1]
+    for name in web_ui.LOCALE_FILES:
+        relative = (web_ui.LOCALES_DIR / name).relative_to(package).as_posix()
+        assert any(fnmatch(relative, pattern) for pattern in patterns), f"{relative} is not packaged"
+
+
+def test_the_catalogs_name_no_address_and_hold_no_markup() -> None:
+    for name in web_ui.LOCALE_FILES:
+        text = (web_ui.LOCALES_DIR / name).read_text(encoding="utf-8")
+        assert not re.search(r"https?://|//[a-z]|www\.", text), f"{name} names an address"
+        assert "<" not in text and ">" not in text, f"{name} holds markup"
+
+
+class _Selector(HTMLParser):
+    """The language selector: its label, its options and their languages."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.label_for: str | None = None
+        self.select: dict[str, str] = {}
+        self.options: list[dict[str, str]] = []
+        self.texts: list[str] = []
+        self.root: dict[str, str] = {}
+        self._in_option = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        if tag == "html":
+            self.root = values
+        if tag == "label" and values.get("for") == "language-select":
+            self.label_for = values["for"]
+        if tag == "select" and values.get("id") == "language-select":
+            self.select = values
+        if tag == "option":
+            self.options.append(values)
+            self._in_option = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "option":
+            self._in_option = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_option:
+            self.texts.append(data.strip())
+
+
+def test_the_language_selector_is_labelled_and_names_each_language_in_itself() -> None:
+    from eye_of_ra.adapters.locale_files import read_catalogs  # noqa: PLC0415 - only this test reads them
+
+    selector = _Selector()
+    selector.feed(_asset(web_ui.INDEX_FILE))
+    assert selector.root == {"lang": "en", "dir": "ltr"}
+    assert selector.label_for == "language-select" and selector.select.get("name") == "lang"
+    catalogs = {locale.value: catalog for locale, catalog in read_catalogs(web_ui.LOCALES_DIR).items()}
+    assert [option["value"] for option in selector.options] == ["en", "fr", "es", "ar"]
+    for option, text in zip(selector.options, selector.texts, strict=True):
+        catalog = catalogs[option["value"]]
+        # each language is offered in its own name, marked as written in that language and direction
+        assert option["lang"] == option["value"] and text == catalog.native_name
+        assert option.get("dir", "ltr") == catalog.direction
+
+
+def test_the_stylesheet_lays_out_by_logical_direction() -> None:
+    css = _asset("app.css")
+    rules = re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+    physical = re.compile(
+        r"(?:^|;)\s*(?:(?:margin|padding|border)-(?:left|right)[a-z-]*|left|right|float|clear)\s*:"
+        r"|text-align\s*:\s*(?:left|right)"
+    )
+    # documented exception: an Arabic or English name beside a name in the other script sits at the physical
+    # side, and right-to-left pages mirror it
+    allowed = {
+        ".coverage-name-ar",
+        ".coverage-name-alt",
+        'html[dir="rtl"] .coverage-name-ar,\nhtml[dir="rtl"] .coverage-name-alt',
+    }
+    for selector, body in rules:
+        if physical.search(body):
+            assert selector.strip() in allowed, f"{selector.strip()} uses a physical left or right"
+    assert 'html[dir="rtl"] .meter-fill' in css and "to left" in css, (
+        "the meter fills from the start of the line"
+    )
+    assert re.search(r'html\[lang="ar"\]\s*\{[^}]*--sans:\s*var\(--arabic\)', css)
+    assert re.search(r'html\[lang="ar"\] :not\(:lang\(en\)\)\s*\{[^}]*letter-spacing:\s*normal', css)
+    assert "inset-inline-start" in css and "margin-inline-start" in css
+
+
 # ----- self-contained and safe with untrusted text -------------------------------------------------------
 
 
@@ -211,7 +331,16 @@ def test_every_address_the_script_calls_is_in_the_contract(world: ApiWorld) -> N
 
 
 def test_the_research_notice_is_shown_word_for_word(page: _Page) -> None:
-    assert page.visible.count(RESEARCH_NOTICE) == 2  # under the masthead and in the disclosure section
+    # In English under the masthead and in the disclosure section, marked as English so that every language
+    # shows it word for word; twice more as the source text of its translations, which are hidden in English
+    assert page.visible.count(RESEARCH_NOTICE) == 4
+    html = _asset(web_ui.INDEX_FILE)
+    for element in (
+        'id="research-notice-text" lang="en" dir="ltr">',
+        'id="disclosure-lead" lang="en" dir="ltr">',
+    ):
+        assert f"{element}{RESEARCH_NOTICE}<" in html, element
+    assert html.count(f'data-i18n="notice.text" hidden>{RESEARCH_NOTICE}<') == 2
     assert "research-notice" in page.ids
     lowered = page.visible.lower()
     for claim in ("human-verified", "verified by experts", "100%", "guaranteed", "always correct"):

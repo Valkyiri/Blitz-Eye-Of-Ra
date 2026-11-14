@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Research demonstration: identify a supported Egyptian landmark in a photograph and read what the cited sources say about it.">
+  <meta id="meta-description" name="description" content="Research demonstration: identify a supported Egyptian landmark in a photograph and read what the cited sources say about it.">
   <title>Eye of Ra · landmark recognition demonstration</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b1626'/%3E%3Cpath d='M6 24C15 12 33 12 42 24C33 35 15 35 6 24Z' fill='none' stroke='%23d9b56a' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%2352c7ba'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to the demonstration</a>
+  <a class="skip-link" href="#main" data-i18n="page.skip">Skip to the demonstration</a>
   <noscript><p class="message message-error noscript">This demonstration needs JavaScript to send your photograph to the service.</p></noscript>
 
   <header class="masthead">
@@ -24,81 +24,93 @@
           <path d="M28 41V51" />
           <path d="M39 37C47 40 51 46 47 50C44 53 40 50 42 47" />
         </svg>
-        <div>
+        <div lang="en" dir="ltr">
           <p class="brand-over">Blitz</p>
           <h1 class="brand-name">Eye of Ra</h1>
         </div>
       </div>
-      <p class="tagline">Photograph a monument. See what it is, and what the sources say about it.</p>
+      <p class="tagline" data-i18n="masthead.tagline">Photograph a monument. See what it is, and what the sources say about it.</p>
+      <div class="language">
+        <label class="language-label" for="language-select" data-i18n="language.label">Language</label>
+        <select class="language-select" id="language-select" name="lang" autocomplete="off">
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </div>
       <p class="service-status" id="service-status" role="status" data-state="checking">Checking the service…</p>
     </div>
+    <p class="language-draft" id="language-draft" role="note" data-i18n="language.draft" hidden>This translation is a draft made with an AI assistant. No person has reviewed it yet.</p>
   </header>
 
-  <aside class="research-notice" id="research-notice" aria-label="Research notice"><strong>Research demonstration.</strong> <span id="research-notice-text">This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</span></aside>
+  <aside class="research-notice" id="research-notice" aria-label="Research notice" data-i18n-attr="aria-label=notice.label"><strong data-i18n="notice.title">Research demonstration.</strong> <span id="research-notice-text" lang="en" dir="ltr">This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</span><span class="notice-translation" id="research-notice-translation" data-i18n="notice.text" hidden>This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</span></aside>
+
+  <p class="message message-error texts-missing" id="page-texts-missing" role="alert" data-i18n="page.texts_missing" hidden>The texts of this page could not be loaded, so it cannot be used. Reload the page to try again.</p>
 
   <main id="main" class="layout">
 
     <section class="panel" id="upload" aria-labelledby="upload-title">
-      <p class="step">Step 1</p>
-      <h2 id="upload-title">Your photograph</h2>
+      <p class="step" data-i18n="upload.step">Step 1</p>
+      <h2 id="upload-title" data-i18n="upload.title">Your photograph</h2>
       <label class="dropzone" id="dropzone" for="file-input">
         <svg class="dropzone-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
           <path d="M8 34V14a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" />
           <path d="M8 31l9-9 8 8 5-5 10 10" />
           <circle cx="31" cy="18" r="3" />
         </svg>
-        <span class="dropzone-title">Drop a photograph here</span>
-        <span class="dropzone-or">or <span class="link-like">choose a file</span></span>
+        <span class="dropzone-title" data-i18n="upload.drop">Drop a photograph here</span>
+        <span class="dropzone-or"><span data-i18n="upload.or">or</span> <span class="link-like" data-i18n="upload.choose">choose a file</span></span>
         <span class="dropzone-hint" id="upload-hint">JPEG, PNG or WebP</span>
         <input class="visually-hidden" type="file" id="file-input" accept="image/jpeg,image/png,image/webp">
       </label>
       <figure class="preview" id="preview" hidden>
-        <img id="preview-image" alt="The photograph you selected">
+        <img id="preview-image" alt="The photograph you selected" data-i18n-attr="alt=upload.preview_alt">
         <figcaption id="preview-caption"></figcaption>
       </figure>
       <p class="message message-error" id="upload-error" role="alert" hidden></p>
       <div class="actions">
-        <button class="button button-primary" id="identify-button" type="button" disabled>Identify the landmark</button>
-        <button class="button button-quiet" id="reset-button" type="button" hidden>Use another photograph</button>
+        <button class="button button-primary" id="identify-button" type="button" data-i18n="upload.identify" disabled>Identify the landmark</button>
+        <button class="button button-quiet" id="reset-button" type="button" data-i18n="upload.reset" hidden>Use another photograph</button>
       </div>
       <p class="fine-print" id="privacy-note">Your photograph is sent only to this server, analysed in memory and not stored.</p>
     </section>
 
     <section class="panel" id="result" aria-labelledby="result-title" aria-busy="false">
-      <p class="step">Step 2</p>
-      <h2 id="result-title">Recognition result</h2>
+      <p class="step" data-i18n="result.step">Step 2</p>
+      <h2 id="result-title" data-i18n="result.title">Recognition result</h2>
       <p class="placeholder" id="result-placeholder">The result appears here once you identify a photograph.</p>
       <div class="loading" id="result-loading" role="status" hidden>
         <span class="spinner" aria-hidden="true"></span>
-        <span id="result-loading-text">Looking at your photograph…</span>
+        <span id="result-loading-text" data-i18n="result.loading">Looking at your photograph…</span>
       </div>
       <p class="message message-error" id="result-error" role="alert" hidden></p>
       <div id="result-body" aria-live="polite" hidden></div>
     </section>
 
     <section class="panel" id="ask" aria-labelledby="ask-title">
-      <p class="step">Step 3</p>
-      <h2 id="ask-title">Ask Eye of Ra</h2>
+      <p class="step" data-i18n="ask.step">Step 3</p>
+      <h2 id="ask-title" data-i18n="ask.title">Ask Eye of Ra</h2>
       <form id="ask-form" novalidate>
-        <label class="field-label" for="question-input">Your question about the landmark</label>
+        <label class="field-label" for="question-input" data-i18n="ask.label">Your question about the landmark</label>
         <div class="ask-row">
-          <input class="text-input" type="text" id="question-input" name="question" autocomplete="off" placeholder="For example: When was it built?" maxlength="500" disabled>
-          <button class="button button-primary" id="ask-button" type="submit" disabled>Ask</button>
+          <input class="text-input" type="text" id="question-input" name="question" autocomplete="off" placeholder="For example: When was it built?" data-i18n-attr="placeholder=ask.placeholder" maxlength="500" dir="auto" disabled>
+          <button class="button button-primary" id="ask-button" type="submit" data-i18n="ask.button" disabled>Ask</button>
         </div>
         <p class="fine-print" id="question-hint">Leave the question empty for a short overview.</p>
-        <div class="suggestions" id="suggestions" role="group" aria-label="Example questions">
-          <button class="chip" type="button" data-question="" disabled>Tell me about it</button>
-          <button class="chip" type="button" data-question="When was it built?" disabled>When was it built?</button>
-          <button class="chip" type="button" data-question="Who built it?" disabled>Who built it?</button>
-          <button class="chip" type="button" data-question="Where is it?" disabled>Where is it?</button>
-          <button class="chip" type="button" data-question="What are the opening hours?" disabled>What are the opening hours?</button>
+        <div class="suggestions" id="suggestions" role="group" aria-label="Example questions" data-i18n-attr="aria-label=ask.examples">
+          <button class="chip" type="button" data-question="" data-i18n="ask.chip_overview" disabled>Tell me about it</button>
+          <button class="chip" type="button" data-question="When was it built?" data-i18n="ask.chip_built" disabled>When was it built?</button>
+          <button class="chip" type="button" data-question="Who built it?" data-i18n="ask.chip_builder" disabled>Who built it?</button>
+          <button class="chip" type="button" data-question="Where is it?" data-i18n="ask.chip_where" disabled>Where is it?</button>
+          <button class="chip" type="button" data-question="What are the opening hours?" data-i18n="ask.chip_hours" disabled>What are the opening hours?</button>
         </div>
       </form>
       <div id="answer" aria-busy="false">
         <p class="placeholder" id="answer-placeholder">Choose a photograph, then ask. Answers quote the listed sources and say so when the sources do not answer.</p>
         <div class="loading" id="answer-loading" role="status" hidden>
           <span class="spinner" aria-hidden="true"></span>
-          <span>Reading the sources…</span>
+          <span data-i18n="answer.loading">Reading the sources…</span>
         </div>
         <p class="message message-error" id="answer-error" role="alert" hidden></p>
         <div id="answer-body" aria-live="polite" hidden></div>
@@ -106,37 +118,39 @@
     </section>
 
     <section class="panel panel-wide" id="evidence" aria-labelledby="evidence-title">
-      <p class="step">Evidence</p>
-      <h2 id="evidence-title">Supporting evidence</h2>
+      <p class="step" data-i18n="evidence.step">Evidence</p>
+      <h2 id="evidence-title" data-i18n="evidence.title">Supporting evidence</h2>
       <p class="placeholder" id="evidence-placeholder">The reference photographs and source passages behind a result are listed here, each with its source, license and attribution.</p>
       <div id="evidence-body" hidden>
         <div class="evidence-group" id="visual-group" hidden>
-          <h3>Reference photographs</h3>
-          <p class="fine-print">Photographs of the identified landmark from the reference gallery that resemble yours, with near-duplicates and repeats of one photographer limited. Reduced copies are shown under the license named on each card.</p>
+          <h3 data-i18n="evidence.visual_title">Reference photographs</h3>
+          <p class="fine-print" data-i18n="evidence.visual_note">Photographs of the identified landmark from the reference gallery that resemble yours, with near-duplicates and repeats of one photographer limited. Reduced copies are shown under the license named on each card.</p>
           <ul class="card-grid" id="visual-list"></ul>
         </div>
         <div class="evidence-group" id="text-group" hidden>
-          <h3>Source passages</h3>
-          <p class="fine-print">Passages retrieved for the question. A statement in the answer quotes one of them word for word.</p>
+          <h3 data-i18n="evidence.text_title">Source passages</h3>
+          <p class="fine-print" data-i18n="evidence.text_note">Passages retrieved for the question. A statement in the answer quotes one of them word for word.</p>
           <ul class="card-list" id="text-list"></ul>
         </div>
       </div>
     </section>
 
     <section class="panel panel-wide disclosure" id="disclosure" aria-labelledby="disclosure-title">
-      <p class="step">Read before relying on a result</p>
-      <h2 id="disclosure-title">About this demonstration</h2>
-      <p class="disclosure-lead">This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</p>
+      <p class="step" data-i18n="about.step">Read before relying on a result</p>
+      <h2 id="disclosure-title" data-i18n="about.title">About this demonstration</h2>
+      <p class="disclosure-lead" id="disclosure-lead" lang="en" dir="ltr">This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</p>
+      <p class="disclosure-lead notice-translation" id="disclosure-translation" data-i18n="notice.text" hidden>This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</p>
       <div class="disclosure-grid">
         <div>
-          <h3>What it covers</h3>
+          <h3 data-i18n="about.covers_title">What it covers</h3>
           <p id="coverage-summary">The supported landmarks are loading…</p>
           <ul class="coverage-list" id="coverage-list"></ul>
-          <p class="fine-print">A monument outside this list cannot be identified. It is reported as unknown, or, when it resembles a supported landmark, it may be mistaken for one.</p>
+          <p class="fine-print" data-i18n="about.coverage_note">A monument outside this list cannot be identified. It is reported as unknown, or, when it resembles a supported landmark, it may be mistaken for one.</p>
         </div>
         <div>
-          <h3>What has and has not been validated</h3>
-          <ul class="status-list" id="research-status">
+          <h3 data-i18n="about.validated_title">What has and has not been validated</h3>
+          <p class="fine-print" id="statuses-note" data-i18n="about.statuses_note" hidden>These statuses are shown in English, exactly as they are recorded.</p>
+          <ul class="status-list" id="research-status" lang="en" dir="ltr">
             <li><span class="status-name">Gate 3 (research validation)</span> <span class="status-value status-open">NOT PASSED</span></li>
             <li><span class="status-name">AC-1 (recognition accuracy)</span> <span class="status-value status-partial">PARTLY MET</span></li>
             <li><span class="status-name">AC-4 (unknown-landmark detection)</span> <span class="status-value status-open">NOT MET</span></li>
@@ -144,27 +158,27 @@
             <li><span class="status-name">Gate B (dataset: label audit and spread of photographers)</span> <span class="status-value status-open">OPEN</span></li>
             <li><span class="status-name">Gate 2's independent evaluation (text retrieval)</span> <span class="status-value status-open">OPEN</span></li>
           </ul>
-          <p class="fine-print" id="measured-note">In the single evaluation on held-back photographs, the deployed settings rejected 16 of 91 photographs of supported landmarks, accepted 31 of 124 photographs of lookalike monuments as a supported landmark, and accepted 0 of 143 unrelated photographs.</p>
+          <p class="fine-print" id="measured-note" data-rejected="16" data-known="91" data-accepted="31" data-lookalikes="124" data-far-accepted="0" data-far="143">In the single evaluation on held-back photographs, the deployed settings rejected 16 of 91 photographs of supported landmarks, accepted 31 of 124 photographs of lookalike monuments as a supported landmark, and accepted 0 of 143 unrelated photographs.</p>
         </div>
         <div>
-          <h3>How to read a result</h3>
+          <h3 data-i18n="about.howto_title">How to read a result</h3>
           <ul class="plain-list">
-            <li>A match score is a similarity to reference photographs. It is not a probability.</li>
-            <li>An answer is made of statements quoted from the listed sources and checked by rules. No answer has been reviewed by a person, and a rule check does not establish that a statement is true.</li>
-            <li>Opening hours, prices and similar details are quoted with the date of their source. Check them before you travel.</li>
+            <li data-i18n="about.howto_score">A match score is a similarity to reference photographs. It is not a probability.</li>
+            <li data-i18n="about.howto_answer">An answer is made of statements quoted from the listed sources and checked by rules. No answer has been reviewed by a person, and a rule check does not establish that a statement is true.</li>
+            <li data-i18n="about.howto_dates">Opening hours, prices and similar details are quoted with the date of their source. Check them before you travel.</li>
           </ul>
         </div>
         <div>
-          <h3>This server</h3>
+          <h3 data-i18n="about.server_title">This server</h3>
           <dl class="versions" id="versions"></dl>
-          <p class="fine-print">Photographs are analysed in memory and are not stored. There are no accounts. The interface contract is published at <a href="/v1/openapi.json">/v1/openapi.json</a>.</p>
+          <p class="fine-print"><span data-i18n="about.server_note">Photographs are analysed in memory and are not stored. There are no accounts. The interface contract is published at</span> <a href="/v1/openapi.json" dir="ltr">/v1/openapi.json</a>.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Blitz: Eye of Ra · research demonstration · reference photographs and texts from Wikimedia projects under the licenses shown with each item.</p>
+    <p data-i18n="footer.text">Blitz: Eye of Ra · research demonstration · reference photographs and texts from Wikimedia projects under the licenses shown with each item.</p>
   </footer>
 </body>
 </html>

@@ -110,7 +110,7 @@ a:hover {
 
 .skip-link {
   position: absolute;
-  left: 1rem;
+  inset-inline-start: 1rem;
   top: -4rem;
   z-index: 10;
   padding: 0.6rem 1rem;
@@ -135,8 +135,7 @@ a:hover {
 .masthead::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: -5px;
   height: 4px;
   background: repeating-linear-gradient(
@@ -156,7 +155,7 @@ a:hover {
   display: grid;
   gap: 0.9rem 2rem;
   grid-template-columns: 1fr;
-  grid-template-areas: "brand" "tagline" "status";
+  grid-template-areas: "brand" "tagline" "language" "status";
   align-items: center;
 }
 
@@ -240,11 +239,17 @@ a:hover {
   margin: 1.6rem auto 0;
   padding: 0.85rem 1.1rem;
   border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--gold-400);
+  border-inline-start: 4px solid var(--gold-400);
   border-radius: var(--radius-small);
   background: rgba(217, 181, 106, 0.08);
   color: var(--sand-50);
   width: calc(min(1180px, 100%) - 2.5rem);
+}
+
+/* In another language the notice is shown in English, word for word, and its draft translation below it. */
+.notice-translation {
+  display: block;
+  margin-block-start: 0.35rem;
 }
 
 .research-notice strong {
@@ -426,6 +431,11 @@ a:hover {
   color: #fbd3ca;
 }
 
+.texts-missing {
+  width: calc(min(1180px, 100%) - 2.5rem);
+  margin: 1rem auto 0;
+}
+
 .noscript {
   max-width: 1180px;
   margin: 1rem auto;
@@ -492,7 +502,15 @@ a:hover {
   font-size: 1.35rem;
   color: var(--gold-300);
   margin: 0 0 0.4rem;
-  text-align: left;
+  /* the paragraph is right-to-left; it lines up with the page, whatever the page's direction */
+  text-align: match-parent;
+}
+
+.result-name-alt {
+  font-size: 1.1rem;
+  color: var(--gold-300);
+  margin: 0 0 0.4rem;
+  text-align: match-parent;
 }
 
 .result-where {
@@ -505,7 +523,7 @@ a:hover {
   padding: 0.8rem 1rem;
   border-radius: var(--radius-small);
   border: 1px solid var(--line);
-  border-left-width: 4px;
+  border-inline-start-width: 4px;
   background: rgba(7, 15, 28, 0.4);
 }
 
@@ -517,7 +535,7 @@ a:hover {
 
 .callout-caution {
   border-color: rgba(242, 200, 116, 0.55);
-  border-left-color: var(--amber-300);
+  border-inline-start-color: var(--amber-300);
 }
 
 .callout-caution .callout-title {
@@ -525,7 +543,7 @@ a:hover {
 }
 
 .callout-info {
-  border-left-color: var(--turquoise-400);
+  border-inline-start-color: var(--turquoise-400);
 }
 
 .callout-info .callout-title {
@@ -561,9 +579,10 @@ a:hover {
 
 .meter-fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline-start: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold-600), var(--gold-300));
+  background: linear-gradient(to right, var(--gold-600), var(--gold-300));
 }
 
 .meter-fill.is-below {
@@ -575,7 +594,7 @@ a:hover {
   top: -0.35rem;
   bottom: -0.35rem;
   width: 3px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   border-radius: 2px;
   background: var(--sand-50);
   /* a dark edge keeps the marker visible on the gold fill as well as on the empty track */
@@ -628,7 +647,7 @@ a:hover {
 .check-list li span:last-child {
   font-variant-numeric: tabular-nums;
   color: var(--sand-200);
-  text-align: right;
+  text-align: end;
 }
 
 /* Ask */
@@ -860,7 +879,7 @@ a:hover {
 .card-fact {
   color: var(--sand-200);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 .card-credit {
@@ -965,6 +984,17 @@ a:hover {
   margin-left: 0.6rem;
 }
 
+.coverage-name-alt {
+  color: var(--sand-200);
+  margin-left: 0.6rem;
+}
+
+html[dir="rtl"] .coverage-name-ar,
+html[dir="rtl"] .coverage-name-alt {
+  margin-left: 0;
+  margin-right: 0.6rem;
+}
+
 .coverage-meta {
   display: block;
   font-size: 0.84rem;
@@ -972,7 +1002,7 @@ a:hover {
 }
 
 .plain-list li {
-  padding-left: 1.1rem;
+  padding-inline-start: 1.1rem;
   position: relative;
   margin-bottom: 0.55rem;
   color: var(--sand-200);
@@ -981,7 +1011,7 @@ a:hover {
 .plain-list li::before {
   content: "";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0.62em;
   width: 0.42rem;
   height: 0.42rem;
@@ -1021,12 +1051,66 @@ a:hover {
   margin: 0 auto;
 }
 
+/* Language */
+
+.language {
+  grid-area: language;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+}
+
+.language-label {
+  font-size: 0.86rem;
+  color: var(--sand-200);
+}
+
+.language-select {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--sand-50);
+  background: var(--navy-950);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  padding: 0.3rem 0.5rem;
+}
+
+.language-select:focus-visible {
+  outline: 2px solid var(--gold-400);
+  outline-offset: 2px;
+}
+
+.language-draft {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1rem;
+  font-size: 0.86rem;
+  color: var(--amber-300);
+}
+
+/* Arabic: its own typefaces, and no letter spacing or capitals, which would break the joining of letters */
+
+html[lang="ar"] {
+  --sans: var(--arabic);
+  --serif: var(--arabic);
+}
+
+html[lang="ar"] :not(:lang(en)) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html[dir="rtl"] .meter-fill {
+  background: linear-gradient(to left, var(--gold-600), var(--gold-300));
+}
+
 /* Wider screens */
 
 @media (min-width: 720px) {
   .masthead-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "brand status" "tagline tagline";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand language status" "tagline tagline tagline";
     padding: 2rem 1.75rem 1.9rem;
   }
 
@@ -1053,8 +1137,8 @@ a:hover {
 
 @media (min-width: 1000px) {
   .masthead-inner {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "brand tagline status";
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand tagline language status";
   }
 
   .layout {

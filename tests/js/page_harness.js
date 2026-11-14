@@ -8,6 +8,10 @@
 //
 // Usage: node page_harness.js <spec.json>   →  one JSON report on stdout.
 // The spec names the script and the page, and lists scenarios: canned responses per address and steps.
+// When it also names the folder of the translation catalogs ("locales"), every scenario is served those
+// files at /static/locales/<name>, as the page's own server serves them (tourism product T1), unless the
+// scenario says "no_locales". A scenario may give the address ("search": "?lang=ar") and the browser's
+// languages ("languages": ["fr-FR"]).
 "use strict";
 
 const fs = require("fs");
@@ -17,10 +21,25 @@ const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const SCRIPT = fs.readFileSync(spec.script, "utf8");
 const HTML = fs.readFileSync(spec.html, "utf8");
 const FORBIDDEN_ATTRIBUTE = /^(on|style$|srcdoc$)/i;
+const LOCALE_ROUTES = {};
+if (spec.locales) {
+  for (const name of fs.readdirSync(spec.locales)) {
+    if (name.endsWith(".json")) {
+      LOCALE_ROUTES[`/static/locales/${name}`] = { status: 200, body: JSON.parse(fs.readFileSync(`${spec.locales}/${name}`, "utf8")) };
+    }
+  }
+}
 
-function makeWorld() {
+function attributesOf(text) {
+  const attrs = {};
+  for (const match of String(text || "").matchAll(/([a-zA-Z0-9:-]+)(?:="([^"]*)")?/g)) attrs[match[1]] = match[2] === undefined ? "" : match[2];
+  return attrs;
+}
+
+function makeWorld(scenario = {}) {
   const forbidden = [];
   const requests = [];
+  const history = [];
 
   class FakeNode {
     constructor(tag) {
@@ -103,40 +122,67 @@ function makeWorld() {
     return found;
   }
 
-  // The elements of the page that have an id, with their opening text and state.
+  // The elements of the page that have an id or a translation key, with their opening text, attributes
+  // and state. The chips are children of the suggestions group.
   const byId = {};
-  for (const match of HTML.matchAll(/<([a-z0-9]+)((?:\s[^>]*)?\sid="([^"]+)"[^>]*)>([^<]*)/g)) {
+  const keyed = [];
+  for (const match of HTML.matchAll(/<([a-z0-9]+)(\s[^>]*)?>([^<]*)/g)) {
+    const attrs = attributesOf(match[2]);
+    if (!("id" in attrs) && !("data-i18n" in attrs) && !("data-i18n-attr" in attrs)) continue;
+    if (attrs.class === "chip") continue;
     const node = new FakeNode(match[1]);
-    node.attrs.id = match[3];
-    node.own = match[4];
-    node.hidden = /\shidden(?=[\s>]|$)/.test(match[2]);
-    node.disabled = /\sdisabled(?=[\s>]|$)/.test(match[2]);
-    byId[match[3]] = node;
+    for (const [name, value] of Object.entries(attrs)) if (name !== "hidden" && name !== "disabled") node.attrs[name] = value;
+    node.own = match[3];
+    node.hidden = "hidden" in attrs;
+    node.disabled = "disabled" in attrs;
+    if ("id" in attrs) byId[attrs.id] = node;
+    else keyed.push(node);
   }
-  for (const match of HTML.matchAll(/<button class="chip"[^>]*data-question="([^"]*)"([^>]*)>([^<]*)/g)) {
+  for (const match of HTML.matchAll(/<button class="chip"([^>]*)>([^<]*)/g)) {
+    const attrs = attributesOf(match[1]);
     const chip = new FakeNode("button");
-    chip.dataset.question = match[1];
-    chip.disabled = /\sdisabled/.test(match[2]);
-    chip.own = match[3];
+    for (const [name, value] of Object.entries(attrs)) if (name !== "disabled") chip.attrs[name] = value;
+    chip.dataset.question = attrs["data-question"];
+    chip.disabled = "disabled" in attrs;
+    chip.own = match[2];
     byId.suggestions.children.push(chip);
     byId.suggestions.own = null;
   }
+  const htmlTag = /<html(\s[^>]*)?>/.exec(HTML);
+  const documentElement = new FakeNode("html");
+  Object.assign(documentElement.attrs, attributesOf(htmlTag && htmlTag[1]));
   const roots = () => Object.values(byId);
+  function everyNode() {
+    const found = new Set([...roots(), ...keyed]);
+    for (const root of [...roots(), ...keyed]) walk(root, (node) => found.add(node));
+    return [...found];
+  }
   function dynamicId(id) {
     let found = null;
     for (const root of roots()) walk(root, (node) => { if (!found && node.attrs.id === id) found = node; });
     return found;
   }
 
-  const world = { byId, forbidden, requests, focused: null, routes: {}, FakeNode };
-  world.context = {
-    console, URL, FormData, AbortController, Map, Set, Number, String, Boolean, Object, Math, Promise, Error,
-    document: {
-      getElementById: (id) => byId[id] || dynamicId(id),
-      createElement: (tag) => new FakeNode(tag),
-      createDocumentFragment: () => new FakeFragment(),
-      querySelectorAll: (selector) => roots().flatMap((root) => select(root, selector)),
+  const world = { byId, keyed, documentElement, forbidden, requests, history, held: {}, focused: null, routes: {}, FakeNode };
+  const document = {
+    title: (/<title>([^<]*)<\/title>/.exec(HTML) || [null, ""])[1],
+    documentElement,
+    getElementById: (id) => byId[id] || dynamicId(id),
+    createElement: (tag) => new FakeNode(tag),
+    createDocumentFragment: () => new FakeFragment(),
+    querySelectorAll: (selector) => {
+      const attribute = /^\[([a-z0-9-]+)\]$/.exec(selector);
+      if (attribute) return everyNode().filter((node) => node.getAttribute(attribute[1]) !== null);
+      return roots().flatMap((root) => select(root, selector));
     },
+  };
+  world.document = document;
+  world.context = {
+    console, URL, URLSearchParams, FormData, AbortController, Map, Set, Number, String, Boolean, Object, Math, Promise, Error,
+    document,
+    navigator: { languages: scenario.languages || ["en-GB", "en"], language: (scenario.languages || ["en-GB"])[0] },
+    location: { search: scenario.search || "", pathname: "/", hash: "" },
+    history: { replaceState: (_state, _title, url) => history.push(String(url)) },
     window: { addEventListener() {}, matchMedia: () => ({ matches: true }) },
     fetch: async (address, options = {}) => {
       const sent = { address, method: options.method || "GET" };
@@ -149,6 +195,8 @@ function makeWorld() {
       }
       requests.push(sent);
       const route = world.routes[address];
+      // A held route answers only when a "release" step names it (or never): a request still in flight.
+      if (route && route.hold) await new Promise((resolve) => { world.held[route.hold] = resolve; });
       if (!route || route.unreachable) throw new TypeError("fetch failed");
       return {
         ok: route.status >= 200 && route.status < 300,
@@ -222,10 +270,47 @@ function snapshot(world) {
     image: find(card, (node) => node.tagName === "img").map((node) => node.attrs.src)[0] || null,
     links: find(card, (node) => node.tagName === "a").map((node) => node.attrs.href),
   }));
-  const dynamic = ["result-body", "answer-body", "visual-list", "text-list", "coverage-list", "versions"].map((id) => byId[id]);
+  const dynamic = ["result-body", "answer-body", "visual-list", "text-list", "coverage-list", "versions", "preview-caption"].map((id) => byId[id]);
   const all = (test) => dynamic.flatMap((root) => find(root, test));
   const answerBody = byId["answer-body"];
+  const translated = {};
+  for (const node of [...Object.values(byId), ...world.keyed, ...byId.suggestions.children]) {
+    const key = node.getAttribute("data-i18n");
+    if (key !== null) translated[key] = node.textContent;
+    const attributes = node.getAttribute("data-i18n-attr");
+    if (attributes !== null) {
+      for (const pair of attributes.split(";")) {
+        const [name, value] = pair.split("=").map((part) => part.trim());
+        translated[`@${name}:${value}`] = node.getAttribute(name);
+      }
+    }
+  }
   return {
+    language: {
+      lang: world.documentElement.getAttribute("lang"),
+      dir: world.documentElement.getAttribute("dir"),
+      title: world.document.title,
+      selected: byId["language-select"] ? byId["language-select"].value : null,
+      draft: byId["language-draft"] ? (byId["language-draft"].hidden ? null : byId["language-draft"].textContent) : null,
+      statuses_note: byId["statuses-note"] ? !byId["statuses-note"].hidden : null,
+      measured: byId["measured-note"] ? byId["measured-note"].textContent : null,
+      description: byId["meta-description"] ? byId["meta-description"].getAttribute("content") : null,
+      question_hint: byId["question-hint"].textContent,
+      translated,
+      history: world.history.slice(),
+      select_disabled: byId["language-select"] ? byId["language-select"].disabled : null,
+      notice: byId["research-notice-text"] ? byId["research-notice-text"].textContent : null,
+      notice_translations: ["research-notice-translation", "disclosure-translation"].filter((id) => byId[id] && !byId[id].hidden).map((id) => byId[id].textContent),
+      placeholders: ["result-placeholder", "answer-placeholder", "evidence-placeholder", "coverage-summary"].map((id) => byId[id].textContent),
+      texts_missing: byId["page-texts-missing"] ? !byId["page-texts-missing"].hidden : null,
+      file_disabled: byId["file-input"].disabled,
+      // Text written into the page with its language or isolated from its surroundings (<bdi>), as a
+      // reader of mixed-direction text needs it.
+      english: all((node) => node.attrs.lang === "en").map(everything),
+      arabic: all((node) => node.attrs.lang === "ar").map(everything),
+      isolated: all((node) => node.tagName === "bdi").map(everything),
+      directions: all((node) => node.attrs.lang !== undefined).map((node) => [node.attrs.lang, node.attrs.dir || null]),
+    },
     service: { state: byId["service-status"].dataset.state, text: byId["service-status"].textContent },
     upload: {
       hint: byId["upload-hint"].textContent,
@@ -259,6 +344,8 @@ function snapshot(world) {
     links: all((node) => node.tagName === "a").map((node) => ({ href: node.attrs.href, rel: node.attrs.rel, text: seen(node) })),
     images: all((node) => node.tagName === "img").map((node) => node.attrs.src),
     highlighted: all(has("is-highlighted")).map((node) => node.attrs.id),
+    scores: all(has("score-value")).map(seen),
+    focused: world.focused ? world.focused.attrs.id || world.focused.tagName : null,
     styles: all((node) => Object.keys(node.style).length > 0).map((node) => node.style),
     forbidden: world.forbidden.slice(),
     requests: world.requests.slice(),
@@ -266,8 +353,8 @@ function snapshot(world) {
 }
 
 async function run(scenario) {
-  const world = makeWorld();
-  world.routes = { ...scenario.routes };
+  const world = makeWorld(scenario);
+  world.routes = { ...(scenario.no_locales ? {} : LOCALE_ROUTES), ...scenario.routes };
   const { byId } = world;
   const report = { name: scenario.name, snapshots: {}, error: null };
   try {
@@ -298,8 +385,15 @@ async function run(scenario) {
         if (button) button.fire("click");
       } else if (action === "break-image") {
         for (const image of find(byId["visual-list"], (node) => node.tagName === "img")) image.fire("error");
+      } else if (action === "language") {
+        byId["language-select"].value = argument;
+        byId["language-select"].fire("change");
       } else if (action === "route") {
         world.routes[argument] = extra;
+      } else if (action === "release") {
+        const resolve = world.held[argument];
+        delete world.held[argument];
+        if (resolve) resolve();
       } else if (action === "snapshot") {
         report.snapshots[argument] = snapshot(world);
         continue;

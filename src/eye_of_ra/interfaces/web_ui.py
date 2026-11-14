@@ -1,7 +1,9 @@
-"""The demonstration page: one HTML document, one stylesheet and one script, served by the API application.
+"""The demonstration page: one HTML document, one stylesheet and one script, served by the API application,
+and the translation catalogs the script reads (tourism product T1: ``static/locales``).
 
 The page calls the v1 endpoints of the same origin and nothing else. Assets are served by name from a fixed
-list, so no request path ever reaches the file system, and neither route is part of the OpenAPI contract.
+list, so no request path ever reaches the file system, and none of these routes is part of the OpenAPI
+contract.
 """
 
 from __future__ import annotations
@@ -14,11 +16,15 @@ from fastapi import FastAPI, Response, status
 from eye_of_ra.interfaces.api_errors import NOT_FOUND, ApiError
 
 STATIC_DIR: Final = Path(__file__).resolve().parent / "static"
+LOCALES_DIR: Final = STATIC_DIR / "locales"
 INDEX_FILE: Final = "index.html"
 ASSETS: Final = {
     "app.css": "text/css; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
 }
+LOCALE_FILES: Final = ("en.json", "fr.json", "es.json", "ar.json", "landmarks.json")
+"""The translation catalogs of the four languages and the localized landmark names."""
+_JSON: Final = "application/json; charset=utf-8"
 _REVALIDATE: Final = {"Cache-Control": "no-cache"}
 
 
@@ -28,6 +34,7 @@ class UiAssetsMissingError(RuntimeError):
 
 def install_ui(app: FastAPI) -> None:
     missing = [name for name in (INDEX_FILE, *ASSETS) if not (STATIC_DIR / name).is_file()]
+    missing += [f"locales/{name}" for name in LOCALE_FILES if not (LOCALES_DIR / name).is_file()]
     if missing:
         raise UiAssetsMissingError(f"demonstration page files missing from the package: {', '.join(missing)}")
 
@@ -43,3 +50,9 @@ def install_ui(app: FastAPI) -> None:
         if media_type is None:
             raise ApiError(status.HTTP_404_NOT_FOUND, NOT_FOUND, "No such asset.")
         return Response((STATIC_DIR / name).read_bytes(), media_type=media_type, headers=_REVALIDATE)
+
+    @app.get("/static/locales/{name}", include_in_schema=False)
+    def locale_file(name: str) -> Response:
+        if name not in LOCALE_FILES:
+            raise ApiError(status.HTTP_404_NOT_FOUND, NOT_FOUND, "No such asset.")
+        return Response((LOCALES_DIR / name).read_bytes(), media_type=_JSON, headers=_REVALIDATE)
