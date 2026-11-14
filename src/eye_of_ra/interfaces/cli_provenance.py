@@ -34,7 +34,7 @@ from eye_of_ra.adapters.evaluation_inputs import (
     summary,
 )
 from eye_of_ra.adapters.slice_loader import load_slice_spec
-from eye_of_ra.adapters.source_snapshot import compare, run_provenance, take_snapshot
+from eye_of_ra.adapters.source_snapshot import LINE_ENDINGS_ONLY, compare, run_provenance, take_snapshot
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.slice import SliceSpec
 from eye_of_ra.interfaces.composition import slice_paths
@@ -100,7 +100,7 @@ def cmd_source_snapshot(args: argparse.Namespace, settings: Settings) -> int:
         if recorded is None:
             print(f"error: no readable manifest at {args.check}", file=sys.stderr)
             return EXIT_USAGE
-        return _report_differences(compare(recorded, current), args.check, f"source {current.sha256}")
+        return _report_differences(compare(recorded, current, root), args.check, f"source {current.sha256}")
     provenance = run_provenance(root)
     print(f"source snapshot: {current.sha256} ({len(current.files)} files under {', '.join(current.paths)})")
     print(
@@ -310,7 +310,7 @@ def cmd_evaluation_inputs(args: argparse.Namespace, settings: Settings) -> int:
             print(f"error: no readable manifest at {args.check}", file=sys.stderr)
             return EXIT_USAGE
         return _report_differences(
-            compare_inputs(recorded, manifest), args.check, f"inputs {manifest['sha256']}"
+            compare_inputs(recorded, manifest, Path()), args.check, f"inputs {manifest['sha256']}"
         )
     print(f"evaluation inputs: {manifest['sha256']} ({manifest['files']} files; not the source snapshot)")
     for layer in (REPOSITORY, ARTIFACTS):
@@ -337,11 +337,23 @@ def cmd_evaluation_inputs(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def _report_differences(differences: list[str], manifest: Path, what: str) -> int:
-    if differences:
-        print(f"DIFFERENT: {len(differences)} difference(s) from {manifest}")
-        for line in differences[:MAX_DIFFERENCES_SHOWN]:
+    """DIFFERENT for any real difference. Files whose bytes differ only by CRLF against LF are listed under
+    a SAME result: the same text, as a clean checkout (LF) and a Windows working tree (CRLF) hold it."""
+    endings = [line for line in differences if line.startswith(LINE_ENDINGS_ONLY)]
+    real = [line for line in differences if not line.startswith(LINE_ENDINGS_ONLY)]
+    if real:
+        print(f"DIFFERENT: {len(real)} difference(s) from {manifest}")
+        for line in [*real, *endings][:MAX_DIFFERENCES_SHOWN]:
             print(f"  {line}")
         return EXIT_DIFFERENT
+    if endings:
+        print(
+            f"SAME CONTENT: {what} differs from what {manifest} records only by the line endings of "
+            f"{len(endings)} file(s) (CRLF against LF)"
+        )
+        for line in endings[:MAX_DIFFERENCES_SHOWN]:
+            print(f"  {line}")
+        return EXIT_OK
     print(f"SAME: {what} is what {manifest} records")
     return EXIT_OK
 

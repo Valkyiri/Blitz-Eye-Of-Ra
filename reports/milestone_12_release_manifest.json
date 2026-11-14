@@ -1,0 +1,531 @@
+{
+ "format_version": 1,
+ "kind": "Release and handover manifest (Milestone 12): what to rebuild, from which inputs, and how each value is known.",
+ "evidence_classes": {
+  "repository": "recomputed from repository files by this command; the same commit gives the same values",
+  "machine": "read from this machine's git-ignored assets; another machine may differ",
+  "declared": "stated by the named document; copied here, not computed",
+  "unverified": "a claim nobody has verified"
+ },
+ "file_hashes": "SHA-256 and size of each file's text as the repository stores it: CRLF line endings are counted as LF (.gitattributes stores text with LF; a Windows working tree may hold CRLF), so every checkout of one commit gives the same values.",
+ "recorded_at": "2026-11-14T11:59:48Z",
+ "repository": {
+  "evidence": "repository",
+  "remote": "https://github.com/Valkyiri/Blitz-Eye-Of-Ra",
+  "base_commit": "d8804eadd35a75b763d7f61a03686ae2f729661a",
+  "source_matches_base_commit": false,
+  "source_snapshot_sha256": "3d4f35ca9741b31953a199a6e5ef2e8375389a8656c15217207a3be4ada01616",
+  "source_files": 199,
+  "note": "The source snapshot identifies the code; the base commit identifies the code only when source_matches_base_commit is true."
+ },
+ "python": {
+  "evidence": "repository",
+  "version_file": "3.13",
+  "pyproject": {
+   "path": "pyproject.toml",
+   "sha256": "a055c6280561a8077fa6a7b805b5bc3d473738e6c5a8bdebed92b34db82aefed",
+   "bytes": 4066
+  }
+ },
+ "dependencies": {
+  "evidence": "repository",
+  "lock_file": {
+   "path": "uv.lock",
+   "sha256": "d0ac7fa32978ab618b7a5a8145b3609e20d025780de8b5d1755c5f88b740e7b9",
+   "bytes": 462092
+  },
+  "requires_python": ">=3.12",
+  "packages_total": 108,
+  "versions": {
+   "torch": "2.15.0",
+   "torchvision": "0.29.2",
+   "timm": "1.0.31",
+   "huggingface-hub": "2.4.0",
+   "safetensors": "0.8.0",
+   "numpy": "2.5.4",
+   "pillow": "13.0.0",
+   "fastapi": "0.162.2",
+   "starlette": "1.10.0",
+   "uvicorn": "0.54.0",
+   "h11": "0.16.0",
+   "pydantic": "2.14.3",
+   "pydantic-settings": "2.16.2",
+   "python-multipart": "0.0.33"
+  },
+  "linux_gpu_packages": 17,
+  "install": "uv sync --locked (uv sync --locked --offline reuses the local package cache)",
+  "linux_note": "On Linux the lock file installs PyTorch from PyPI with its CUDA packages; a CPU-only image needs another package index, an owner decision (D-038, D-Q7)."
+ },
+ "model": {
+  "evidence": "repository",
+  "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+  "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+  "file": "model.safetensors",
+  "revision": "4610ca143709d58a633b6397a74412c2c3842454",
+  "recorded_weights": {
+   "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+   "filename": "model.safetensors",
+   "sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+  },
+  "recorded_in": "reports/milestone_09_evaluation_inputs.json",
+  "upstream_status": "NOT VERIFIED",
+  "upstream_evidence": "unverified",
+  "upstream_procedure": "eye-of-ra model-provenance --online (one metadata request, no download; needs authorised network access, D-Q36)"
+ },
+ "datasets": [
+  {
+   "evidence": "repository",
+   "slice_id": "slice-0.1.0",
+   "dataset_version": "0.1.0",
+   "seed": 20261109,
+   "specification": {
+    "path": "data/slice/slice-0.1.0.json",
+    "sha256": "59330cd8169a6d575e46b2bc2a525bd19f4b7f6c208fa2c8963f8ba2a3614e5e",
+    "bytes": 4249
+   },
+   "manifest": {
+    "path": "data/manifests/slice-0.1.0/manifest.jsonl",
+    "sha256": "cf0cad0979205c781ffb3b09dc7197d7d011e743c04e1359cb9263244f5f926f",
+    "bytes": 1496247
+   },
+   "sidecar": "data/manifests/slice-0.1.0/MANIFEST_SHA256",
+   "sidecar_matches": true,
+   "records_by_split": {
+    "calib": 84,
+    "gallery": 108,
+    "test": 128,
+    "unassigned": 742,
+    "val": 29
+   },
+   "current": false
+  },
+  {
+   "evidence": "repository",
+   "slice_id": "slice-0.2.0",
+   "dataset_version": "0.2.0",
+   "seed": 20261109,
+   "specification": {
+    "path": "data/slice/slice-0.2.0.json",
+    "sha256": "c9a8d548032e60e5e2113216ffb1e29886f2231b90e6961fe46b34a71af59fc8",
+    "bytes": 8196
+   },
+   "manifest": {
+    "path": "data/manifests/slice-0.2.0/manifest.jsonl",
+    "sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410",
+    "bytes": 4745249
+   },
+   "sidecar": "data/manifests/slice-0.2.0/MANIFEST_SHA256",
+   "sidecar_matches": true,
+   "records_by_split": {
+    "calib": 388,
+    "gallery": 232,
+    "holdout": 141,
+    "test": 400,
+    "unassigned": 2293,
+    "val": 63
+   },
+   "current": true
+  }
+ ],
+ "reference_data": {
+  "evidence": "repository",
+  "files": [
+   {
+    "path": "data/landmarks.json",
+    "sha256": "9d1d51ca4356637ff7d67d233c4a4b09087c8c9a4159578609c357aa7635b682",
+    "bytes": 47460
+   },
+   {
+    "path": "data/manifest.schema.json",
+    "sha256": "7301f5428ee676047b3807cae36d61e7042cda185fffdb68a0ab9b51d9fa96a5",
+    "bytes": 29170
+   },
+   {
+    "path": "data/DATASET_PROTOCOL.md",
+    "sha256": "af121cec4a828fc3ce1302c7a7163d06b54d0054b95471d25a080c50a312f176",
+    "bytes": 20845
+   }
+  ]
+ },
+ "production_configuration": {
+  "evidence": "repository",
+  "source": "reports/milestone_09_preregistration.json",
+  "note": "Frozen by the Gate 3 preregistration; the service's defaults are compared with it.",
+  "recognition": {
+   "recognizer": "nearest_neighbour",
+   "rule": "similarity_and_margin",
+   "threshold": 0.6860378980636597,
+   "min_margin": 0.11121273040771484,
+   "calibration": {
+    "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+    "frr_target": 0.05,
+    "calibrated_at": "2026-11-09T17:36:58",
+    "dataset_slice_id": "slice-0.2.0",
+    "dataset_dataset_version": "0.2.0",
+    "dataset_split_version": "splits-slice-0.2.0-seed20261109",
+    "dataset_manifest_sha256": "cffe0e4cc6b466fa90ba7746748fdfa4f1cc90e1f63db33fe4272bb6e8673410"
+   }
+  },
+  "pipeline": {
+   "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+   "text_retriever": "hybrid",
+   "fusion_policy": "diverse",
+   "answer_policy": "grounded",
+   "text_evidence_k": 3,
+   "max_answer_claims": 2,
+   "visitor_info_max_age_days": 1095,
+   "answer_intent_evidence": true,
+   "visual_max_per_group": 2
+  },
+  "settings_defaults_match": {
+   "text_retriever": true,
+   "fusion_policy": true,
+   "answer_policy": true,
+   "text_evidence_k": true,
+   "max_answer_claims": true,
+   "visitor_info_max_age_days": true,
+   "answer_intent_evidence": true,
+   "visual_max_per_group": true,
+   "encoder": true
+  }
+ },
+ "corpus": {
+  "evidence": "repository",
+  "sources": {
+   "path": "data/corpus/sources.json",
+   "sha256": "9bf6f6d8b8e1117a7e2664499c66e02d68c748c43978c32f115779ecca73e1da",
+   "bytes": 5463
+  },
+  "files": [
+   {
+    "path": "data/corpus/slice-0.1.0/corpus.json",
+    "sha256": "c133b3b1c118ff445d350a151b99fb0c4dad9e3bbc75beb07fa7a046ee91cd6c",
+    "bytes": 1442
+   },
+   {
+    "path": "data/corpus/slice-0.1.0/chunks.jsonl",
+    "sha256": "7181cc232efb3226b3c0c97b7a2e9ef65cb1f5202a08c2e89f2553aa23dbe041",
+    "bytes": 150014
+   },
+   {
+    "path": "data/corpus/slice-0.1.0/aliases.json",
+    "missing": true
+   },
+   {
+    "path": "data/corpus/slice-0.2.0/corpus.json",
+    "sha256": "5f461b11966ee8a678d1d860efe400c05622de1370f428655f8306eb94a921bb",
+    "bytes": 32975
+   },
+   {
+    "path": "data/corpus/slice-0.2.0/chunks.jsonl",
+    "sha256": "bcc7e2209b122e1290654ef920edd8a4b46069d7474afd56a6fb7e7e56e74525",
+    "bytes": 261058
+   },
+   {
+    "path": "data/corpus/slice-0.2.0/aliases.json",
+    "sha256": "f2476adcc7f2332f1a3b251ef94ebd7064828060177d018d6aa23c234723f4ba",
+    "bytes": 17975
+   }
+  ],
+  "evaluation_sets": [
+   {
+    "path": "data/corpus/eval/questions-0.1.0.json",
+    "sha256": "c6e760d05ca286afd311bb934147fcd162503269bf130a6ea9b449066aa28145",
+    "bytes": 25649
+   },
+   {
+    "path": "data/corpus/eval/answers-0.1.0.json",
+    "sha256": "e73c894b8321cfa7598e66370f72373bf69bba33d6d48a492e0ce9b60bb645b7",
+    "bytes": 67389
+   }
+  ]
+ },
+ "api": {
+  "evidence": "repository",
+  "contract_version": "1.1.0",
+  "document": {
+   "path": "contracts/openapi-v1.json",
+   "sha256": "d1a55ba43ba9e163641ab28a582fdd5a56ca167c8772304ef9861fc0665d114c",
+   "bytes": 60805
+  },
+  "document_version": "1.1.0",
+  "paths": [
+   "/v1/ask",
+   "/v1/evidence/images/{image_id}",
+   "/v1/health",
+   "/v1/identify",
+   "/v1/landmarks",
+   "/v1/landmarks/{landmark_id}",
+   "/v1/limits",
+   "/v1/metrics",
+   "/v1/version"
+  ]
+ },
+ "ci": {
+  "evidence": "repository",
+  "workflow": {
+   "path": ".github/workflows/ci.yml",
+   "sha256": "c63a40abe043bb24298a512013fec6ce4c7582013feda7e14b48e08afdddc81f",
+   "bytes": 1552
+  },
+  "commands": [
+   "uv sync --locked --python 3.13",
+   "uv run ruff check . --output-format=github",
+   "uv run ruff format --check .",
+   "uv run mypy",
+   "uv run lint-imports",
+   "uv run eye-of-ra gate3-report --update",
+   "uv run pytest --cov --cov-report=term-missing",
+   "uv run eye-of-ra openapi --check",
+   "uv run pip-audit",
+   "uv run eye-of-ra validate-registry"
+  ]
+ },
+ "reports": {
+  "evidence": "repository",
+  "immutable": [
+   {
+    "path": "reports/milestone_09_gate3_eval.json",
+    "sha256": "e5d25488958e5ec5f54a5f7415dea3bf651bf28e8988f48798226d6229d7e2ae",
+    "bytes": 1679492
+   },
+   {
+    "path": "reports/milestone_09_preregistration.json",
+    "sha256": "7c1e15aae33c84360de6cd409b578f5947e9276cb4228857135414770a262d25",
+    "bytes": 20328
+   },
+   {
+    "path": "reports/milestone_09_test_access_ledger.json",
+    "sha256": "e3f870bd0126bbbb5050cdc85454b362b14deac66ae5a711ec964a7d88a92c86",
+    "bytes": 1735
+   }
+  ],
+  "generated": [
+   {
+    "path": "reports/milestone_09_research_validation.md",
+    "sha256": "444f34d48750b5e5ac795c7a22ea0fce790146ac70367eda8347169c1edd7d89",
+    "bytes": 107196,
+    "generated_by": "eye-of-ra gate3-report --update",
+    "checked_by": "eye-of-ra gate3-report --check"
+   },
+   {
+    "path": "reports/milestone_09_reproducibility.json",
+    "sha256": "5f3533cffd8ae7728eac93c480ce92c99d186184ad57a990952fc3f01760c09e",
+    "bytes": 7264,
+    "generated_by": "eye-of-ra gate3-report --manifest FILE",
+    "checked_by": "eye-of-ra gate3-report --check-manifest reports/milestone_09_reproducibility.json"
+   },
+   {
+    "path": "contracts/openapi-v1.json",
+    "sha256": "d1a55ba43ba9e163641ab28a582fdd5a56ca167c8772304ef9861fc0665d114c",
+    "bytes": 60805,
+    "generated_by": "eye-of-ra openapi",
+    "checked_by": "eye-of-ra openapi --check"
+   },
+   {
+    "path": "reports/milestone_09_evaluation_inputs.json",
+    "sha256": "2c5a4a8b7d839cf2cf6eb40df0eec74b73c6a881edf53f650094989acb9a6501",
+    "bytes": 10119,
+    "generated_by": "eye-of-ra evaluation-inputs --out FILE",
+    "checked_by": "eye-of-ra evaluation-inputs --check reports/milestone_09_evaluation_inputs.json"
+   },
+   {
+    "path": "reports/milestone_11_source_snapshot.json",
+    "sha256": "b3b41a6f4eee656bfa7455ed6894b7b753ca964928a84185cf74ee981e61ddeb",
+    "bytes": 22234,
+    "generated_by": "eye-of-ra source-snapshot --out FILE",
+    "checked_by": "eye-of-ra source-snapshot --check reports/milestone_11_source_snapshot.json"
+   },
+   {
+    "path": "reports/milestone_12_source_snapshot.json",
+    "sha256": "71ef2ca4981b0cab1885217ab4fe2e63666c7d9f097350eaae890963bfa3fd1b",
+    "bytes": 22811,
+    "generated_by": "eye-of-ra source-snapshot --out FILE",
+    "checked_by": "eye-of-ra source-snapshot --check reports/milestone_12_source_snapshot.json"
+   },
+   {
+    "path": "reports/milestone_08_answer_audit/",
+    "generated_by": "eye-of-ra answer-audit-package",
+    "checked_by": "eye-of-ra answer-audit-package --check"
+   }
+  ]
+ },
+ "assets": {
+  "evidence": "declared",
+  "note": "Not in git (D-008). An operator gives a new machine these; the commands verify them.",
+  "items": [
+   {
+    "name": "slice images",
+    "location": "data/store/<characters 5 and 6 of the id>/<image id>.jpg (git-ignored)",
+    "obtained_by": "a copy from a machine that has them. No command rebuilds the store of a frozen dataset version: collect-slice refuses an existing manifest, and its --append adds new records",
+    "verified_by": "eye-of-ra release-manifest (machine.images: each present file's SHA-256 against its manifest record)",
+    "development_reads": "gallery, calib, val"
+   },
+   {
+    "name": "encoder weights",
+    "location": "the Hugging Face cache: models--timm--<model>/snapshots/<revision>/model.safetensors",
+    "obtained_by": "a copy of the cache folder; or, with authorised network access, one eye-of-ra ask on a development photograph, which downloads the pinned commit and refuses bytes other than the recorded ones. Never build-gallery: it would record whatever weights it loaded",
+    "verified_by": "eye-of-ra model-provenance (local bytes) and the start-up check of serve and ask"
+   },
+   {
+    "name": "gallery index and calibration",
+    "location": "artifacts/<slice>/gallery/ and artifacts/<slice>/calibration.json (git-ignored)",
+    "obtained_by": "a copy; or eye-of-ra build-gallery and eye-of-ra calibrate (they read the gallery and calibration images only), with weights model-provenance reports MATCH and all images present",
+    "verified_by": "a copy: eye-of-ra evaluation-inputs --check reports/milestone_09_evaluation_inputs.json; a rebuild: gallery_build.json names the recorded weights checksum and missing_files is empty, and release-manifest reports machine.artifacts.calibration_matches_preregistration (a rebuilt calibration records a new time, so its bytes differ)"
+   },
+   {
+    "name": "embedding cache",
+    "location": "artifacts/<slice>/embeddings/ (git-ignored)",
+    "obtained_by": "a copy only: rebuilding it (eye-of-ra embed-splits) encodes every split, the frozen test split and the holdout included, which the test-access protocol does not permit",
+    "verified_by": "eye-of-ra evaluation-inputs --check reports/milestone_09_evaluation_inputs.json"
+   }
+  ]
+ },
+ "research_status": {
+  "gate3_acceptance": {
+   "evidence": "repository",
+   "source": "reports/milestone_09_gate3_eval.json",
+   "statuses": {
+    "AC-1": "partly met",
+    "AC-2": "not applicable",
+    "AC-3": "met",
+    "AC-4": "not met",
+    "AC-5": "met",
+    "AC-6": "met",
+    "AC-7": "met",
+    "AC-8": "met",
+    "AC-9": "met",
+    "AC-10": "DELEGATED / PENDING",
+    "AC-11": "DELEGATED / PENDING",
+    "AC-12": "DELEGATED / PENDING",
+    "AC-13": "met",
+    "AC-14": "DELEGATED / PENDING"
+   }
+  },
+  "declared": {
+   "evidence": "declared",
+   "statuses": [
+    {
+     "item": "Gate 3",
+     "status": "NOT PASSED",
+     "source": "D-034"
+    },
+    {
+     "item": "Gate B",
+     "status": "OPEN",
+     "source": "D-026, D-Q19"
+    },
+    {
+     "item": "Gate 2 independent evaluation",
+     "status": "OPEN",
+     "source": "D-Q23"
+    },
+    {
+     "item": "AC-10, AC-11, AC-12, AC-14",
+     "status": "DELEGATED / PENDING",
+     "source": "D-032, D-Q25"
+    },
+    {
+     "item": "Human audits (labels, questions, answers)",
+     "status": "PENDING",
+     "source": "D-032"
+    },
+    {
+     "item": "AC-15",
+     "status": "PENDING reference hardware (D-Q35)",
+     "source": "D-038"
+    },
+    {
+     "item": "AC-16",
+     "status": "NOT MET: the Milestone 9 report was not reproduced from a clean clone (D-Q31)",
+     "source": "D-039"
+    },
+    {
+     "item": "AC-18",
+     "status": "NOT MET",
+     "source": "D-038, D-Q34"
+    },
+    {
+     "item": "NFR-3",
+     "status": "NOT MET",
+     "source": "reports/milestone_11_security_reliability.md"
+    },
+    {
+     "item": "Container",
+     "status": "BLOCKED / NOT VERIFIED",
+     "source": "D-038, D-Q7"
+    },
+    {
+     "item": "Upstream model provenance",
+     "status": "NOT VERIFIED",
+     "source": "D-Q36"
+    },
+    {
+     "item": "Gate 4",
+     "status": "NOT PASSED",
+     "source": "PROJECT_SPEC.md §8"
+    }
+   ]
+  }
+ },
+ "machine": {
+  "evidence": "machine",
+  "python": "3.13.9",
+  "platform": "Windows-11",
+  "settings_differing_from_defaults": [],
+  "model": {
+   "local_file_present": true,
+   "local_sha256_status": "MATCH",
+   "findings": [
+    {
+     "check": "a local file filed under the pinned commit",
+     "status": "PRESENT"
+    },
+    {
+     "check": "local SHA-256 against the recorded checksum",
+     "status": "MATCH"
+    },
+    {
+     "check": "refs/main written by the Hub client at download",
+     "status": "MATCH"
+    },
+    {
+     "check": "blob ETag kept by the Hub client (LFS SHA-256 served at download)",
+     "status": "NOT AVAILABLE"
+    },
+    {
+     "check": "upstream LFS SHA-256 and size at the pinned commit",
+     "status": "NOT VERIFIED"
+    }
+   ]
+  },
+  "artifacts": {
+   "gallery_build_present": true,
+   "calibration_present": true,
+   "calibration_matches_preregistration": true,
+   "embedding_cache_present": true
+  },
+  "images": {
+   "splits_checked": [
+    "gallery",
+    "calib",
+    "val"
+   ],
+   "expected": {
+    "gallery": 232,
+    "calib": 388,
+    "val": 63
+   },
+   "present": {
+    "gallery": 232,
+    "calib": 388,
+    "val": 63
+   },
+   "verified": {
+    "gallery": 232,
+    "calib": 388,
+    "val": 63
+   }
+  }
+ }
+}

@@ -55,11 +55,11 @@ class Settings(BaseSettings):
     )
     """The Hugging Face commit of the weights of ``encoder_model``: the revision the local cache filed them
     under when they were downloaded (2026-11-09, ``refs/main``). The service and the commands that build or
-    evaluate with this encoder (``build-gallery``, ``calibrate``, ``evaluate-slice``, ``embed``) load this
-    commit only; the service also checks the bytes against the checksum recorded with the gallery. The commit
-    belongs to the default model: another ``encoder_model`` needs its own commit, or nothing loads. Whether
-    the upstream file of this commit has the recorded checksum is not verified offline (Milestone 11, D-038,
-    D-Q36)."""
+    evaluate with this encoder (``build-gallery``, ``calibrate``, ``evaluate-slice``, ``embed-splits``) load
+    this commit only; the service also checks the bytes against the checksum recorded with the gallery. The
+    commit belongs to the default model: another ``encoder_model`` needs its own commit, or nothing loads.
+    Whether the upstream file of this commit has the recorded checksum is not verified offline (Milestone 11,
+    D-038, D-Q36)."""
     encoder_image_size: int = Field(default=224, ge=14, le=518)
     commons_user_agent: str = (
         "BlitzEyeOfRa/0.4 (independent research project; https://github.com/Valkyiri/Blitz-Eye-Of-Ra)"

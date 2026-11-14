@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
-from eye_of_ra.adapters.source_snapshot import combine_hashes, git_output
+from eye_of_ra.adapters.source_snapshot import changed_lines, combine_hashes, git_output
 
 REPOSITORY: Final = "repository_inputs"
 ARTIFACTS: Final = "build_artifacts"
@@ -192,11 +192,14 @@ def file_hashes(manifest: Mapping[str, Any]) -> dict[str, str]:
     }
 
 
-def compare_inputs(recorded: Mapping[str, Any], current: Mapping[str, Any]) -> list[str]:
+def compare_inputs(
+    recorded: Mapping[str, Any], current: Mapping[str, Any], root: Path | None = None
+) -> list[str]:
     """Differences between a recorded input manifest and the current inputs, one line per file or model
-    identifier; empty when they are the same."""
+    identifier; empty when they are the same. With ``root``, a file that differs only by its line endings is
+    named as such (``source_snapshot.LINE_ENDINGS_ONLY``)."""
     before, now = file_hashes(recorded), file_hashes(current)
-    lines = [f"changed: {name}" for name in sorted(before.keys() & now.keys()) if before[name] != now[name]]
+    lines = changed_lines(before, now, root)
     lines += [f"missing now: {name}" for name in sorted(before.keys() - now.keys())]
     lines += [f"new now: {name}" for name in sorted(now.keys() - before.keys())]
     if list(recorded.get("models", [])) != list(current.get("models", [])):

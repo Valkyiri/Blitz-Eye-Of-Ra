@@ -1,0 +1,58 @@
+# The build context of the reproduction environment (Dockerfile, D-039): code, data files under git, reports.
+# It mirrors .gitignore (D-008), with "**/" so that a pattern matches at any depth (Docker's patterns do not
+# cross "/" otherwise). Never images, weights, build artifacts, environments, caches, local settings or stray
+# local files.
+
+# Version control, environments and tool caches
+.git
+**/.venv
+**/.venv-*
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.import_linter_cache
+**/.coverage
+**/.coverage.*
+**/htmlcov
+**/coverage.xml
+**/build
+**/dist
+**/*.egg-info
+
+# Secrets and local configuration (the example file is kept)
+**/.env
+**/.env.*
+!.env.example
+
+# Datasets, images, weights, indexes, caches and generated binaries
+data/store
+data/images
+data/cache
+artifacts
+**/weights
+**/models
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.safetensors
+**/*.onnx
+**/*.npy
+**/*.npz
+**/*.faiss
+**/*.jpg
+**/*.jpeg
+**/*.png
+**/*.webp
+**/*.heic
+reports/milestone_09_plots
+**/*.log
+
+# OS and editors, and local files that are not part of the repository
+**/.DS_Store
+**/Thumbs.db
+.idea
+.vscode
+tone 4*

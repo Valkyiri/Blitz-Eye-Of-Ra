@@ -12,6 +12,11 @@ numbers. This module therefore records two separate things:
 
 The fingerprint is the SHA-256 of the lines ``<sha256 of the file's bytes>  <posix path>`` of every listed
 file, sorted by path and each ended by a newline.
+
+A check names a file whose bytes differ from the record only by their line endings (CRLF against LF: the
+bytes with one convention exchanged for the other hash exactly to the recorded value) apart from a real
+change (Milestone 12): the repository stores LF (``.gitattributes``), a clean checkout writes LF, and a tool
+on Windows may have written CRLF into the working tree from which a record was taken.
 """
 
 from __future__ import annotations
@@ -122,12 +127,68 @@ def run_provenance(root: Path, paths: Sequence[str] = SNAPSHOT_PATHS) -> dict[st
     }
 
 
-def compare(recorded: Mapping[str, Any], current: SourceSnapshot) -> list[str]:
+LINE_ENDINGS_ONLY: Final = "line endings only:"
+"""Prefix of a difference that is not one: the bytes differ from the record only by CRLF against LF."""
+TEXT_SUFFIXES: Final = frozenset(
+    {
+        ".py",
+        ".pyi",
+        ".typed",
+        ".json",
+        ".jsonl",
+        ".md",
+        ".txt",
+        ".toml",
+        ".lock",
+        ".yml",
+        ".yaml",
+        ".cfg",
+        ".csv",
+    }
+    | {".html", ".js", ".css", ".svg"}
+)
+"""The only files a difference of line endings may be found in. A binary file (an array, an image, weights)
+never is: exchanging bytes 13 and 10 in it is corruption, not a convention."""
+
+
+def line_endings_only(path: Path, recorded_sha256: str) -> bool:
+    """Whether ``path`` is a text file (``TEXT_SUFFIXES``, no NUL byte, no carriage return outside a CRLF
+    pair) whose text, written with LF or with CRLF line endings, has exactly the recorded SHA-256."""
+    if path.suffix.lower() not in TEXT_SUFFIXES:
+        return False
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    crlf, lf, cr = bytes((13, 10)), bytes((10,)), bytes((13,))
+    unix = data.replace(crlf, lf)
+    if bytes((0,)) in data or cr in unix:  # a stray carriage return changes the text itself
+        return False
+    return recorded_sha256 in {
+        hashlib.sha256(unix).hexdigest(),
+        hashlib.sha256(unix.replace(lf, crlf)).hexdigest(),
+    }
+
+
+def changed_lines(before: Mapping[str, str], now: Mapping[str, str], root: Path | None) -> list[str]:
+    """One line per file whose hash changed; with ``root``, a change of line endings only is named as such."""
+    lines = []
+    for name in sorted(before.keys() & now.keys()):
+        if before[name] == now[name]:
+            continue
+        if root is not None and line_endings_only(root / name, before[name]):
+            lines.append(f"{LINE_ENDINGS_ONLY} {name}")
+        else:
+            lines.append(f"changed: {name}")
+    return lines
+
+
+def compare(recorded: Mapping[str, Any], current: SourceSnapshot, root: Path | None = None) -> list[str]:
     """Differences between a recorded manifest and the current tree, one line per file; empty when the
-    trees are the same."""
+    trees are the same. With ``root``, a file that differs only by its line endings is named as such."""
     before = {str(name): str(digest) for name, digest in dict(recorded.get("file_sha256", {})).items()}
     now = dict(current.files)
-    lines = [f"changed: {name}" for name in sorted(before.keys() & now.keys()) if before[name] != now[name]]
+    lines = changed_lines(before, now, root)
     lines += [f"missing now: {name}" for name in sorted(before.keys() - now.keys())]
     lines += [f"new now: {name}" for name in sorted(now.keys() - before.keys())]
     if not lines and recorded.get("sha256") != current.sha256:
