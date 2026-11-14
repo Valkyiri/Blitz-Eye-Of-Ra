@@ -1,0 +1,1413 @@
+{
+ "format": 1,
+ "version": "0.3.0",
+ "note": "Question phrasings in French, Spanish and Arabic for the closed list of question types the answer layer understands (tourism product T2, D-Q41 proposed default). Written by an AI assistant and NOT reviewed by a fluent speaker: every language is marked draft. A phrasing only selects a question type; it is never shown as an answer and holds no historical statement. Landmark names are labels keyed by the stable ids of the landmark registry. 0.3.0 (focused post-fix review): stricter reading, so that an uncertain question is not answered (closing words only in hours phrasings, ticket nouns only with a price word, tense words only where the English form keeps the tense, no generic nouns as fillers, no Arabic article as a prefix).",
+ "english_starters": [
+  "when",
+  "who",
+  "whom",
+  "whose",
+  "where",
+  "what",
+  "which",
+  "why",
+  "how",
+  "is",
+  "are",
+  "was",
+  "were",
+  "do",
+  "does",
+  "did",
+  "can",
+  "could",
+  "tell",
+  "show"
+ ],
+ "locales": {
+  "fr": {
+   "review": "draft",
+   "prefixes": [],
+   "conjunctions": [],
+   "coordinators": [
+    "et",
+    "puis",
+    "ensuite"
+   ],
+   "generic_determiners": [
+    "les",
+    "des",
+    "ces",
+    "mes",
+    "tes",
+    "ses",
+    "nos",
+    "vos",
+    "leurs",
+    "quelques",
+    "plusieurs",
+    "deux",
+    "un",
+    "une"
+   ],
+   "demonstratives": [
+    "ce",
+    "cet",
+    "cette"
+   ],
+   "refused": [
+    "d'où",
+    "pourquoi"
+   ],
+   "fillers": [
+    "le",
+    "la",
+    "les",
+    "l",
+    "un",
+    "une",
+    "des",
+    "de",
+    "du",
+    "d",
+    "ce",
+    "cet",
+    "cette",
+    "ces",
+    "c",
+    "il",
+    "elle",
+    "on",
+    "t",
+    "y",
+    "en",
+    "au",
+    "aux",
+    "a",
+    "est",
+    "sont",
+    "se",
+    "s",
+    "qu",
+    "que",
+    "quel",
+    "quelle",
+    "quels",
+    "quelles",
+    "lui",
+    "moi",
+    "me",
+    "m",
+    "nous",
+    "vous",
+    "je",
+    "j",
+    "svp",
+    "plait",
+    "merci",
+    "bonjour",
+    "ca",
+    "cela",
+    "exactement",
+    "vraiment",
+    "donc",
+    "alors",
+    "dis",
+    "dites",
+    "dire",
+    "savoir",
+    "sais",
+    "voudrais",
+    "aimerais",
+    "pouvez",
+    "peux",
+    "pourriez",
+    "combien",
+    "et",
+    "bien",
+    "son",
+    "sa",
+    "ses",
+    "ce monument",
+    "le monument",
+    "cet édifice",
+    "ce bâtiment",
+    "ce lieu",
+    "cet endroit"
+   ],
+   "interrogatives": [
+    "quel",
+    "quelle",
+    "quels",
+    "quelles",
+    "combien"
+   ],
+   "intent_fillers": {
+    "build_date": [
+     "été",
+     "était",
+     "fut",
+     "ont",
+     "ils"
+    ],
+    "builder": [
+     "été",
+     "était",
+     "fut",
+     "ont",
+     "ils"
+    ],
+    "dimension": [
+     "fait"
+    ],
+    "price": [
+     "billet",
+     "billets",
+     "ticket",
+     "tickets",
+     "entrée",
+     "entrées",
+     "pour"
+    ]
+   },
+   "weekdays": [
+    [
+     "lundi",
+     "lundis"
+    ],
+    [
+     "mardi",
+     "mardis"
+    ],
+    [
+     "mercredi",
+     "mercredis"
+    ],
+    [
+     "jeudi",
+     "jeudis"
+    ],
+    [
+     "vendredi",
+     "vendredis"
+    ],
+    [
+     "samedi",
+     "samedis"
+    ],
+    [
+     "dimanche",
+     "dimanches"
+    ]
+   ],
+   "dimensions": {
+    "height": [
+     "hauteur",
+     "haut",
+     "haute"
+    ],
+    "length": [
+     "longueur",
+     "long",
+     "longue"
+    ],
+    "width": [
+     "largeur",
+     "large"
+    ],
+    "size": [
+     "taille",
+     "dimensions",
+     "dimension",
+     "mesure",
+     "grandeur",
+     "superficie"
+    ],
+    "weight": [
+     "poids",
+     "pèse",
+     "lourd",
+     "lourde"
+    ]
+   },
+   "intents": {
+    "overview": [
+     [
+      [
+       "parle",
+       "parlez",
+       "raconte",
+       "racontez",
+       "décris",
+       "décrivez",
+       "présente",
+       "présentez",
+       "informations",
+       "information",
+       "renseignements",
+       "en savoir plus",
+       "tout savoir"
+      ]
+     ]
+    ],
+    "definition": [
+     [
+      [
+       "qu'est-ce que",
+       "qu'est-ce",
+       "c'est quoi",
+       "de quoi s'agit-il",
+       "quel est ce",
+       "quelle est cette"
+      ]
+     ]
+    ],
+    "build_date": [
+     [
+      [
+       "quand",
+       "en quelle année",
+       "quelle année",
+       "en quel siècle",
+       "quel siècle",
+       "à quelle époque",
+       "quelle époque",
+       "à quelle date",
+       "quelle date",
+       "date de"
+      ],
+      [
+       "construit",
+       "construite",
+       "construits",
+       "construites",
+       "bâti",
+       "bâtie",
+       "édifié",
+       "édifiée",
+       "érigé",
+       "érigée",
+       "sculpté",
+       "sculptée",
+       "construction",
+       "édification",
+       "fondé",
+       "fondée",
+       "créé",
+       "créée",
+       "réalisé",
+       "réalisée",
+       "date"
+      ]
+     ],
+     [
+      [
+       "de quand date",
+       "date de construction",
+       "quel âge",
+       "quel est son âge",
+       "date de quand"
+      ]
+     ]
+    ],
+    "builder": [
+     [
+      [
+       "qui",
+       "par qui"
+      ],
+      [
+       "construit",
+       "construite",
+       "bâti",
+       "bâtie",
+       "édifié",
+       "érigé",
+       "sculpté",
+       "fait construire",
+       "fit construire",
+       "commandé",
+       "ordonné",
+       "architecte",
+       "bâtisseur",
+       "constructeur",
+       "auteur"
+      ]
+     ]
+    ],
+    "location": [
+     [
+      [
+       "où"
+      ],
+      [
+       "se trouve",
+       "trouve",
+       "situé",
+       "située",
+       "se situe",
+       "est",
+       "sont",
+       "localisé",
+       "localisée"
+      ]
+     ],
+     [
+      [
+       "dans quelle ville",
+       "dans quel pays",
+       "dans quelle région",
+       "dans quel endroit",
+       "quelle ville",
+       "localisation",
+       "emplacement",
+       "adresse"
+      ]
+     ]
+    ],
+    "opening_hours": [
+     [
+      [
+       "horaires d'ouverture",
+       "horaire d'ouverture",
+       "horaires",
+       "horaire",
+       "heures d'ouverture",
+       "heure d'ouverture",
+       "heures de visite",
+       "heure de fermeture",
+       "heures de fermeture",
+       "quand ouvre",
+       "quand ferme"
+      ]
+     ],
+     [
+      [
+       "à quelle heure",
+       "quelle heure",
+       "jusqu'à quelle heure",
+       "de quelle heure"
+      ],
+      [
+       "ouvre",
+       "ouvrent",
+       "ouvert",
+       "ouverte",
+       "ferme",
+       "ferment",
+       "fermé",
+       "fermée",
+       "ouverture",
+       "fermeture"
+      ]
+     ]
+    ],
+    "opening_status": [
+     [
+      [
+       "ouvert",
+       "ouverte",
+       "ouverts",
+       "ouvertes",
+       "ouvre"
+      ]
+     ]
+    ],
+    "price": [
+     [
+      [
+       "prix",
+       "tarif",
+       "tarifs",
+       "coûte",
+       "coûtent",
+       "coût",
+       "droit d'entrée",
+       "frais d'entrée",
+       "payer",
+       "payant",
+       "payante",
+       "gratuit",
+       "gratuite"
+      ]
+     ]
+    ],
+    "access": [
+     [
+      [
+       "comment aller",
+       "comment y aller",
+       "comment s'y rendre",
+       "comment se rendre",
+       "comment arriver",
+       "comment accéder",
+       "comment venir",
+       "accès",
+       "accéder",
+       "s'y rendre",
+       "se rendre",
+       "transport",
+       "transports"
+      ]
+     ]
+    ]
+   },
+   "names": {
+    "lm_great_sphinx": [
+     "Grand Sphinx de Gizeh",
+     "Sphinx de Gizeh",
+     "Grand Sphinx de Guizeh",
+     "Sphinx de Guizeh"
+    ],
+    "lm_hatshepsut_temple": [
+     "Temple d'Hatchepsout",
+     "Temple de Hatchepsout",
+     "Temple funéraire d'Hatchepsout",
+     "Temple funéraire de Hatchepsout",
+     "Temple d'Hatshepsout",
+     "Temple d'Hatshepsut",
+     "Temple de Hatshepsut",
+     "Temple de Deir el-Bahari"
+    ],
+    "lm_abu_simbel_great_temple": [
+     "Grand Temple d'Abou Simbel",
+     "Grand temple d'Abou-Simbel",
+     "Temple d'Abou Simbel",
+     "Abou Simbel",
+     "Abou-Simbel",
+     "Grand Temple d'Abu Simbel",
+     "Temple de Ramsès II à Abou Simbel"
+    ],
+    "lm_qaitbay_citadel": [
+     "Citadelle de Qaitbay",
+     "Citadelle de Qaïtbay",
+     "Citadelle de Qaitbey",
+     "Fort de Qaitbay",
+     "Fort Qaïtbay",
+     "Citadelle Qaitbay"
+    ],
+    "lm_abu_simbel_nefertari_temple": [
+     "Petit Temple d'Abou Simbel",
+     "Petit temple d'Abou-Simbel",
+     "Temple de Néfertari",
+     "Temple d'Hathor et de Néfertari"
+    ],
+    "lm_khufu_pyramid": [
+     "Pyramide de Khéops",
+     "Grande Pyramide de Gizeh",
+     "Grande Pyramide"
+    ],
+    "lm_khafre_pyramid": [
+     "Pyramide de Khéphren"
+    ],
+    "lm_menkaure_pyramid": [
+     "Pyramide de Mykérinos"
+    ],
+    "lm_karnak_temple": [
+     "Temple de Karnak"
+    ],
+    "lm_luxor_temple": [
+     "Temple de Louxor"
+    ]
+   }
+  },
+  "es": {
+   "review": "draft",
+   "prefixes": [],
+   "conjunctions": [],
+   "coordinators": [
+    "y",
+    "e",
+    "luego",
+    "después"
+   ],
+   "generic_determiners": [
+    "los",
+    "las",
+    "unos",
+    "unas",
+    "estos",
+    "estas",
+    "esos",
+    "esas",
+    "aquellos",
+    "aquellas",
+    "mis",
+    "tus",
+    "sus",
+    "dos",
+    "un",
+    "una"
+   ],
+   "demonstratives": [
+    "este",
+    "esta",
+    "ese",
+    "esa",
+    "aquel",
+    "aquella"
+   ],
+   "refused": [
+    "de dónde",
+    "por qué",
+    "para qué"
+   ],
+   "fillers": [
+    "el",
+    "la",
+    "los",
+    "las",
+    "lo",
+    "un",
+    "una",
+    "unos",
+    "unas",
+    "de",
+    "del",
+    "al",
+    "a",
+    "se",
+    "es",
+    "son",
+    "esta",
+    "estan",
+    "este",
+    "esto",
+    "ese",
+    "esa",
+    "eso",
+    "me",
+    "te",
+    "le",
+    "nos",
+    "usted",
+    "ustedes",
+    "favor",
+    "por favor",
+    "puedo",
+    "puede",
+    "puedes",
+    "podria",
+    "podrias",
+    "saber",
+    "decir",
+    "dime",
+    "digame",
+    "quiero",
+    "quisiera",
+    "que",
+    "cual",
+    "cuales",
+    "y",
+    "en",
+    "mi",
+    "su",
+    "sus",
+    "exactamente",
+    "realmente",
+    "aqui",
+    "hola",
+    "gracias",
+    "cuanto",
+    "cuanta",
+    "cuantos",
+    "cuantas",
+    "hay",
+    "tiene",
+    "tienen",
+    "este monumento",
+    "el monumento",
+    "este edificio",
+    "el edificio",
+    "este lugar"
+   ],
+   "interrogatives": [
+    "que",
+    "cual",
+    "cuales",
+    "cuanto",
+    "cuanta",
+    "cuantos",
+    "cuantas"
+   ],
+   "intent_fillers": {
+    "build_date": [
+     "fue",
+     "fueron",
+     "era"
+    ],
+    "builder": [
+     "fue",
+     "fueron",
+     "era"
+    ],
+    "price": [
+     "entrada",
+     "entradas",
+     "boleto",
+     "boletos",
+     "billete",
+     "billetes",
+     "ticket",
+     "tickets",
+     "para"
+    ]
+   },
+   "weekdays": [
+    [
+     "lunes"
+    ],
+    [
+     "martes"
+    ],
+    [
+     "miércoles"
+    ],
+    [
+     "jueves"
+    ],
+    [
+     "viernes"
+    ],
+    [
+     "sábado",
+     "sábados"
+    ],
+    [
+     "domingo",
+     "domingos"
+    ]
+   ],
+   "dimensions": {
+    "height": [
+     "altura",
+     "alto",
+     "alta"
+    ],
+    "length": [
+     "longitud",
+     "largo",
+     "larga"
+    ],
+    "width": [
+     "ancho",
+     "ancha",
+     "anchura"
+    ],
+    "size": [
+     "tamaño",
+     "dimensiones",
+     "dimensión",
+     "medidas",
+     "mide",
+     "superficie"
+    ],
+    "weight": [
+     "peso",
+     "pesa",
+     "pesado",
+     "pesada"
+    ]
+   },
+   "intents": {
+    "overview": [
+     [
+      [
+       "háblame",
+       "hábleme",
+       "cuéntame",
+       "cuénteme",
+       "describe",
+       "descríbeme",
+       "describa",
+       "información",
+       "informaciones",
+       "datos",
+       "qué sabes",
+       "qué sabe"
+      ]
+     ]
+    ],
+    "definition": [
+     [
+      [
+       "qué es",
+       "de qué se trata",
+       "qué monumento es"
+      ]
+     ]
+    ],
+    "build_date": [
+     [
+      [
+       "cuándo",
+       "en qué año",
+       "qué año",
+       "en qué siglo",
+       "qué siglo",
+       "en qué época",
+       "qué época",
+       "en qué fecha",
+       "qué fecha",
+       "fecha de"
+      ],
+      [
+       "construyó",
+       "construyeron",
+       "construido",
+       "construida",
+       "construidos",
+       "edificó",
+       "edificaron",
+       "edificado",
+       "edificada",
+       "erigió",
+       "erigido",
+       "erigida",
+       "esculpió",
+       "esculpido",
+       "esculpida",
+       "construcción",
+       "fundó",
+       "fundado",
+       "fundada",
+       "creado",
+       "creada",
+       "levantó",
+       "levantado",
+       "data"
+      ]
+     ],
+     [
+      [
+       "de cuándo data",
+       "fecha de construcción",
+       "qué antigüedad",
+       "cuántos años tiene",
+       "qué edad tiene"
+      ]
+     ]
+    ],
+    "builder": [
+     [
+      [
+       "quién",
+       "quiénes",
+       "por quién"
+      ],
+      [
+       "construyó",
+       "construyeron",
+       "construido",
+       "construida",
+       "edificó",
+       "erigió",
+       "esculpió",
+       "mandó construir",
+       "ordenó construir",
+       "hizo construir",
+       "levantó",
+       "arquitecto",
+       "constructor",
+       "constructores",
+       "autor"
+      ]
+     ]
+    ],
+    "location": [
+     [
+      [
+       "dónde"
+      ],
+      [
+       "está",
+       "se encuentra",
+       "encuentra",
+       "queda",
+       "ubica",
+       "se ubica",
+       "sitúa",
+       "situado",
+       "situada",
+       "ubicado",
+       "ubicada"
+      ]
+     ],
+     [
+      [
+       "en qué ciudad",
+       "en qué país",
+       "en qué región",
+       "qué ciudad",
+       "ubicación",
+       "localización",
+       "dirección"
+      ]
+     ]
+    ],
+    "opening_hours": [
+     [
+      [
+       "horario de apertura",
+       "horarios de apertura",
+       "horario",
+       "horarios",
+       "hora de apertura",
+       "horas de apertura",
+       "hora de cierre",
+       "horas de visita",
+       "horario de visita",
+       "cuándo abre",
+       "cuándo cierra",
+       "cuándo abren",
+       "cuándo cierran"
+      ]
+     ],
+     [
+      [
+       "a qué hora",
+       "qué hora",
+       "hasta qué hora",
+       "desde qué hora"
+      ],
+      [
+       "abre",
+       "abren",
+       "cierra",
+       "cierran",
+       "abierto",
+       "abierta",
+       "apertura",
+       "cierre"
+      ]
+     ]
+    ],
+    "opening_status": [
+     [
+      [
+       "abierto",
+       "abierta",
+       "abiertos",
+       "abiertas",
+       "abre"
+      ]
+     ]
+    ],
+    "price": [
+     [
+      [
+       "precio",
+       "precios",
+       "cuesta",
+       "cuestan",
+       "cuánto vale",
+       "cuánto valen",
+       "tarifa",
+       "tarifas",
+       "pagar",
+       "gratis",
+       "gratuito",
+       "gratuita"
+      ]
+     ]
+    ],
+    "access": [
+     [
+      [
+       "cómo llegar",
+       "cómo llego",
+       "cómo se llega",
+       "cómo ir",
+       "cómo voy",
+       "cómo puedo llegar",
+       "cómo puedo ir",
+       "cómo acceder",
+       "acceso",
+       "llegar",
+       "transporte"
+      ]
+     ]
+    ]
+   },
+   "names": {
+    "lm_great_sphinx": [
+     "Gran Esfinge de Guiza",
+     "Esfinge de Guiza",
+     "Gran Esfinge de Giza",
+     "Esfinge de Giza",
+     "Gran Esfinge",
+     "Esfinge"
+    ],
+    "lm_hatshepsut_temple": [
+     "Templo de Hatshepsut",
+     "Templo funerario de Hatshepsut",
+     "Templo de la reina Hatshepsut",
+     "Templo de Deir el-Bahari"
+    ],
+    "lm_abu_simbel_great_temple": [
+     "Gran Templo de Abu Simbel",
+     "Templo mayor de Abu Simbel",
+     "Templo de Abu Simbel",
+     "Templo de Ramsés II en Abu Simbel"
+    ],
+    "lm_qaitbay_citadel": [
+     "Ciudadela de Qaitbay",
+     "Fortaleza de Qaitbay",
+     "Fuerte de Qaitbay",
+     "Ciudadela de Qaitbey"
+    ],
+    "lm_abu_simbel_nefertari_temple": [
+     "Templo pequeño de Abu Simbel",
+     "Pequeño templo de Abu Simbel",
+     "Templo de Nefertari",
+     "Templo de Hathor y Nefertari"
+    ],
+    "lm_khufu_pyramid": [
+     "Gran Pirámide de Guiza",
+     "Gran Pirámide de Giza",
+     "Pirámide de Keops",
+     "Gran Pirámide"
+    ],
+    "lm_khafre_pyramid": [
+     "Pirámide de Kefrén"
+    ],
+    "lm_menkaure_pyramid": [
+     "Pirámide de Micerino"
+    ],
+    "lm_karnak_temple": [
+     "Templo de Karnak"
+    ],
+    "lm_luxor_temple": [
+     "Templo de Luxor"
+    ]
+   }
+  },
+  "ar": {
+   "review": "draft",
+   "prefixes": [
+    "و",
+    "ف"
+   ],
+   "conjunctions": [
+    "و",
+    "ف"
+   ],
+   "coordinators": [
+    "و",
+    "ثم"
+   ],
+   "generic_determiners": [],
+   "demonstratives": [
+    "هذا",
+    "هذه",
+    "ذلك",
+    "تلك"
+   ],
+   "refused": [
+    "من أين",
+    "لماذا"
+   ],
+   "fillers": [
+    "هو",
+    "هي",
+    "هذا",
+    "هذه",
+    "ذلك",
+    "تلك",
+    "في",
+    "عن",
+    "على",
+    "إلى",
+    "لي",
+    "لنا",
+    "يا",
+    "رجاء",
+    "فضلك",
+    "سمحت",
+    "لو",
+    "يكون",
+    "تكون",
+    "أريد",
+    "أعرف",
+    "معرفة",
+    "يمكن",
+    "يمكنني",
+    "ممكن",
+    "هل",
+    "ما",
+    "كم",
+    "الذي",
+    "التي",
+    "شكرا",
+    "مرحبا",
+    "عنه",
+    "عنها",
+    "إليه",
+    "إليها",
+    "من فضلك",
+    "لو سمحت",
+    "هذا المعلم",
+    "هذا المكان",
+    "هذا المبنى",
+    "هذا الأثر",
+    "هذا النصب"
+   ],
+   "interrogatives": [
+    "ما",
+    "كم"
+   ],
+   "intent_fillers": {
+    "build_date": [
+     "كان",
+     "كانت",
+     "تم"
+    ],
+    "builder": [
+     "كان",
+     "كانت",
+     "تم"
+    ],
+    "price": [
+     "تذكرة",
+     "التذكرة",
+     "تذاكر",
+     "التذاكر",
+     "الدخول",
+     "رسوم",
+     "الرسوم"
+    ]
+   },
+   "weekdays": [
+    [
+     "الاثنين",
+     "الإثنين",
+     "يوم الاثنين",
+     "يوم الإثنين"
+    ],
+    [
+     "الثلاثاء",
+     "يوم الثلاثاء"
+    ],
+    [
+     "الأربعاء",
+     "يوم الأربعاء"
+    ],
+    [
+     "الخميس",
+     "يوم الخميس"
+    ],
+    [
+     "الجمعة",
+     "يوم الجمعة"
+    ],
+    [
+     "السبت",
+     "يوم السبت"
+    ],
+    [
+     "الأحد",
+     "يوم الأحد"
+    ]
+   ],
+   "dimensions": {
+    "height": [
+     "ارتفاع",
+     "ارتفاعه",
+     "ارتفاعها",
+     "علو",
+     "علوه"
+    ],
+    "length": [
+     "طول",
+     "طوله",
+     "طولها"
+    ],
+    "width": [
+     "عرض",
+     "عرضه",
+     "عرضها"
+    ],
+    "size": [
+     "حجم",
+     "حجمه",
+     "حجمها",
+     "أبعاد",
+     "أبعاده",
+     "أبعادها",
+     "مساحة",
+     "مساحته",
+     "مساحتها"
+    ],
+    "weight": [
+     "وزن",
+     "وزنه",
+     "وزنها"
+    ]
+   },
+   "intents": {
+    "overview": [
+     [
+      [
+       "حدثني",
+       "حدثنا",
+       "أخبرني",
+       "أخبرنا",
+       "معلومات",
+       "تكلم",
+       "تحدث",
+       "صف",
+       "عرفني",
+       "نبذة"
+      ]
+     ]
+    ],
+    "definition": [
+     [
+      [
+       "ما هو",
+       "ما هي",
+       "ما هذا",
+       "ما هذه",
+       "ماذا يكون",
+       "ما اسم",
+       "ماهو",
+       "ماهي"
+      ]
+     ]
+    ],
+    "build_date": [
+     [
+      [
+       "متى",
+       "في أي عام",
+       "في أي سنة",
+       "في أي قرن",
+       "في أي عصر",
+       "أي عام",
+       "أي سنة",
+       "أي قرن",
+       "تاريخ"
+      ],
+      [
+       "بني",
+       "بنيت",
+       "بناء",
+       "بنائه",
+       "بنائها",
+       "شيد",
+       "شيدت",
+       "تشييد",
+       "أنشئ",
+       "أنشئت",
+       "إنشاء",
+       "إنشائه",
+       "أقيم",
+       "أقيمت",
+       "نحت",
+       "تأسس",
+       "تأسست",
+       "يعود تاريخه",
+       "يعود تاريخها",
+       "يرجع تاريخه",
+       "يرجع تاريخها"
+      ]
+     ],
+     [
+      [
+       "تاريخ بناء",
+       "تاريخ إنشاء",
+       "تاريخ تشييد",
+       "كم عمر",
+       "ما عمر",
+       "عمره",
+       "عمرها"
+      ]
+     ]
+    ],
+    "builder": [
+     [
+      [
+       "من",
+       "من الذي",
+       "من هو الذي"
+      ],
+      [
+       "بنى",
+       "شيد",
+       "أنشأ",
+       "بناه",
+       "بناها",
+       "شيده",
+       "شيدها",
+       "أمر ببناء",
+       "قام ببناء",
+       "قام بتشييد",
+       "نحت",
+       "نحته",
+       "صمم",
+       "صممه",
+       "المعماري",
+       "المهندس"
+      ]
+     ]
+    ],
+    "location": [
+     [
+      [
+       "أين"
+      ]
+     ],
+     [
+      [
+       "في أي مدينة",
+       "في أي مكان",
+       "في أي منطقة",
+       "في أي بلد",
+       "موقعه",
+       "موقعها",
+       "عنوانه",
+       "عنوانها",
+       "العنوان"
+      ]
+     ],
+     [
+      [
+       "أين"
+      ],
+      [
+       "يقع",
+       "تقع",
+       "يوجد",
+       "توجد",
+       "مكانه",
+       "مكانها"
+      ]
+     ]
+    ],
+    "opening_hours": [
+     [
+      [
+       "مواعيد",
+       "ساعات العمل",
+       "ساعات الزيارة",
+       "ساعات الفتح",
+       "أوقات العمل",
+       "أوقات الزيارة",
+       "مواعيد العمل",
+       "مواعيد الزيارة",
+       "مواعيد زيارة",
+       "متى يفتح",
+       "متى يغلق",
+       "متى تفتح",
+       "متى تغلق",
+       "وقت الفتح",
+       "وقت الإغلاق"
+      ]
+     ],
+     [
+      [
+       "في أي ساعة",
+       "أي ساعة",
+       "حتى أي ساعة"
+      ],
+      [
+       "يفتح",
+       "تفتح",
+       "يغلق",
+       "تغلق",
+       "مفتوح",
+       "مفتوحة"
+      ]
+     ]
+    ],
+    "opening_status": [
+     [
+      [
+       "مفتوح",
+       "مفتوحة",
+       "يفتح",
+       "تفتح"
+      ]
+     ]
+    ],
+    "price": [
+     [
+      [
+       "سعر",
+       "السعر",
+       "أسعار",
+       "الأسعار",
+       "ثمن",
+       "الثمن",
+       "تكلفة",
+       "التكلفة",
+       "تكلف",
+       "يكلف",
+       "بكم",
+       "مجاني",
+       "مجانا",
+       "رسوم الدخول"
+      ]
+     ]
+    ],
+    "access": [
+     [
+      [
+       "كيف أصل",
+       "كيف أذهب",
+       "كيف يمكنني الوصول",
+       "كيف الوصول",
+       "طريقة الوصول",
+       "الوصول",
+       "المواصلات"
+      ]
+     ]
+    ]
+   },
+   "names": {
+    "lm_great_sphinx": [
+     "أبو الهول",
+     "تمثال أبو الهول",
+     "أبي الهول",
+     "تمثال أبي الهول"
+    ],
+    "lm_hatshepsut_temple": [
+     "معبد حتشبسوت",
+     "معبد الملكة حتشبسوت",
+     "معبد الدير البحري"
+    ],
+    "lm_abu_simbel_great_temple": [
+     "معبد أبو سمبل الكبير",
+     "معبد أبو سمبل",
+     "أبو سمبل",
+     "معبد رمسيس الثاني في أبو سمبل"
+    ],
+    "lm_qaitbay_citadel": [
+     "قلعة قايتباي",
+     "قلعة قيتباي",
+     "قلعة قايتباى"
+    ],
+    "lm_abu_simbel_nefertari_temple": [
+     "معبد أبو سمبل الصغير",
+     "معبد نفرتاري"
+    ],
+    "lm_khufu_pyramid": [
+     "الهرم الأكبر",
+     "هرم خوفو"
+    ],
+    "lm_khafre_pyramid": [
+     "هرم خفرع"
+    ],
+    "lm_menkaure_pyramid": [
+     "هرم منقرع"
+    ],
+    "lm_karnak_temple": [
+     "معبد الكرنك"
+    ],
+    "lm_luxor_temple": [
+     "معبد الأقصر"
+    ]
+   }
+  }
+ }
+}

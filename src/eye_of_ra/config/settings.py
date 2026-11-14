@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     manifests_dir: Path = Path("data/manifests")
     corpus_dir: Path = Path("data/corpus")
     corpus_sources_path: Path = Path("data/corpus/sources.json")
+    question_lexicon_path: Path = Path("data/multilingual/question_lexicon.json")
     text_retriever: str = "hybrid"
     max_question_chars: int = Field(default=500, gt=0, le=500)
     fusion_policy: str = "diverse"

@@ -77,6 +77,8 @@ and a test fails on drift. Routes and errors: [README.md](README.md#demonstratio
 
 **Languages (tourism product T1, after this handover was written).** The page is available in English, French, Spanish and Arabic (right to left); its words come from `interfaces/static/locales/`, and French, Spanish and Arabic texts are unreviewed drafts. See LOCALIZATION.md, PRODUCT_SPEC.md and PRODUCT_STATUS.md.
 
+**Questions in other languages (tourism product T2, after this handover was written).** Contract 1.2.0 adds an optional `locale` to `POST /v1/ask` and a `question` object to its answer (additions only). A French, Spanish or Arabic question of a closed list of types is answered with the same cited English evidence as in English; any other question is not answered. D-041 is accepted with restrictions, for local development only. See LOCALIZATION.md §1.7 and reports/product_t2_multilingual_qa.md.
+
 ## 8. Security architecture
 
 Loopback-only serving, a `Host` guard and same-origin uploads; admission of uploads before their body is read

@@ -29,6 +29,7 @@ from eye_of_ra.interfaces import (
     cli_api,
     cli_fusion,
     cli_gate3,
+    cli_multilingual,
     cli_provenance,
     cli_release,
     cli_research,
@@ -67,6 +68,7 @@ def build_parser(settings: Settings) -> argparse.ArgumentParser:
     cli_text.register(commands, settings)
     cli_fusion.register(commands, settings)
     cli_answers.register(commands, settings)
+    cli_multilingual.register(commands, settings)
     cli_answer_audit.register(commands, settings)
     cli_provenance.register(commands, settings)
     cli_release.register(commands, settings)

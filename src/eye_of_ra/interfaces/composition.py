@@ -26,6 +26,7 @@ from eye_of_ra.adapters.image_store import (
 )
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.adapters.question_lexicon import read_question_lexicon
 from eye_of_ra.adapters.recognizers import make_recognizer
 from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.retrievers import make_text_retriever
@@ -43,6 +44,7 @@ from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.images import SUPPORTED_IMAGE_TYPES
 from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
 from eye_of_ra.domain.ports import Recognizer, TextRetriever
+from eye_of_ra.domain.question_language import QuestionLexicon
 from eye_of_ra.domain.recognition import AbstentionPolicy
 from eye_of_ra.domain.records import ViewType
 from eye_of_ra.domain.scoring import RecognitionPolicy, ScoreRule
@@ -451,6 +453,11 @@ def build_pipeline(
 @lru_cache(maxsize=1)
 def cached_pipeline(settings: Settings) -> SlicePipeline:
     return build_pipeline(settings)
+
+
+def load_question_lexicon(settings: Settings) -> QuestionLexicon:
+    """The phrasings of questions in French, Spanish and Arabic (tourism product T2); read fail-closed."""
+    return read_question_lexicon(settings.question_lexicon_path)
 
 
 def make_store(settings: Settings) -> ImageStore:

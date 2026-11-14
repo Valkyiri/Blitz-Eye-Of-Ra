@@ -121,7 +121,43 @@ historical statement, address or markup; the tests check this.
 3. **Raise the versions** (§1.2).
 4. **Run the tests** of §3.2.
 
-### 1.7 Adding a language
+### 1.7 Questions in another language (tourism product T2, D-041)
+
+The interface words come from the catalogs; questions are read with a second file,
+`data/multilingual/question_lexicon.json` (version 0.3.0, every language `draft`). It lists, per language:
+
+- the phrasings of each question type (what it is, an overview, when it was built, who built it, where it is,
+  opening hours, whether it is open, the ticket price, how to get there);
+- the words of the dimensions (height, length, width, size, weight) and of the seven days;
+- filler words that cannot change what is asked (articles, pronouns, *please*, *this monument*; never a noun
+  such as *photo*, *statue*, *place* or *site*, a preposition such as *for*, a season or tense word, or Arabic
+  *day*);
+- interrogatives (*quel*, *cuál*, *ما*): fillers, except in the yes-or-no question *is it open*;
+- words understood only in one question type (`intent_fillers`: tense words for build date and builder, ticket
+  nouns with a price word);
+- words that join two questions or two subjects (*et*, *y*, و), determiners before a common noun (*les*, *un*,
+  *una*: *un sphinx* is not the Great Sphinx) and demonstratives (*ce*, *esta*, هذا: *ce lundi* is one date),
+  written with their accents (Spanish *está* is not *esta*);
+- phrasings outside the closed list made of understood words (`refused`: *d'où*, *por qué*);
+- for Arabic, conjunctions joined to any word (و, ف); the article is never a prefix, so a phrasing with the
+  article lists it (`السعر`);
+- localized landmark names, keyed by registry id.
+
+Every field is read fail-closed: an unknown or retired field (such as the former `plural_determiners`) is an
+error, and the lexicon check reports an English starter that is also a word of the language (a Spanish question
+beginning *Describe* would otherwise be read as English).
+
+A question is answered only when exactly one type matches and every word is understood; it is then answered with
+that type's English question by the unchanged English pipeline (`domain/question_language.py`). The rest is
+refused with a localized explanation (`question.*` keys). Matching folds case, Latin accents, Arabic diacritics,
+tatweel and letter variants, and splits apostrophes and hyphens; the question itself is shown as the visitor
+wrote it, marked with the language it was read in.
+
+To add a phrasing: add it to the type in the lexicon, raise the lexicon's version, run
+`tests/unit/test_question_language.py` (every development case and every example question of the page must still
+be read as expected), and keep the language `draft` until a fluent reviewer has approved it (D-Q40).
+
+### 1.8 Adding a language
 
 Adding a language is a product decision (D-Q38 for Arabic sets the pattern). It touches these places:
 

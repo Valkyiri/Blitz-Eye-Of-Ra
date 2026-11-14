@@ -267,6 +267,8 @@ def test_every_key_the_page_uses_exists_and_every_key_is_used() -> None:
         "claim.kind_",
         "claim.scope_",
         "view.",
+        "question.intent_",
+        "question.dimension_",
     }
     unused = sorted(
         key

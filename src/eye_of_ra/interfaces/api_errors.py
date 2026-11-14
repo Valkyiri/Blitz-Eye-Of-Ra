@@ -76,6 +76,7 @@ MALFORMED_REQUEST_DETAIL: Final = (
     "The request body could not be read as multipart form data, or one of its parts is too large."
 )
 DUPLICATE_PARTS_DETAIL: Final = "Send one image and at most one question in a request."
+LOCALE_DETAIL: Final = "The locale must be one of en, fr, es and ar."
 OVERLOADED_DETAIL: Final = "The service is busy with other photographs. Try again in a few seconds."
 PROCESSING_TIMEOUT_DETAIL: Final = (
     "The photograph could not be processed in the time allowed. Try again in a few seconds."

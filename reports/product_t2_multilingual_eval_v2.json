@@ -1,0 +1,602 @@
+{
+ "reading": {
+  "en": {
+   "cases": 73,
+   "as_expected": 73,
+   "by_category": {
+    "supported": {
+     "cases": 72,
+     "as_expected": 72
+    },
+    "wrong_landmark": {
+     "cases": 1,
+     "as_expected": 1
+    }
+   },
+   "mismatches": []
+  },
+  "fr": {
+   "cases": 135,
+   "as_expected": 135,
+   "by_category": {
+    "accents": {
+     "cases": 3,
+     "as_expected": 3
+    },
+    "ambiguous_name": {
+     "cases": 2,
+     "as_expected": 2
+    },
+    "ambiguous_question": {
+     "cases": 8,
+     "as_expected": 8
+    },
+    "changed_meaning": {
+     "cases": 24,
+     "as_expected": 24
+    },
+    "english_fallback": {
+     "cases": 3,
+     "as_expected": 3
+    },
+    "incorrect_assertion": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "injection": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "missing_evidence": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "overview": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "supported": {
+     "cases": 80,
+     "as_expected": 80
+    },
+    "supported_variant": {
+     "cases": 6,
+     "as_expected": 6
+    },
+    "unsupported": {
+     "cases": 2,
+     "as_expected": 2
+    },
+    "unsupported_language": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "wrong_landmark": {
+     "cases": 2,
+     "as_expected": 2
+    }
+   },
+   "mismatches": []
+  },
+  "es": {
+   "cases": 127,
+   "as_expected": 127,
+   "by_category": {
+    "accents": {
+     "cases": 3,
+     "as_expected": 3
+    },
+    "ambiguous_name": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "ambiguous_question": {
+     "cases": 4,
+     "as_expected": 4
+    },
+    "changed_meaning": {
+     "cases": 23,
+     "as_expected": 23
+    },
+    "incorrect_assertion": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "injection": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "missing_evidence": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "supported": {
+     "cases": 80,
+     "as_expected": 80
+    },
+    "supported_variant": {
+     "cases": 4,
+     "as_expected": 4
+    },
+    "unsupported": {
+     "cases": 6,
+     "as_expected": 6
+    },
+    "unsupported_language": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "wrong_landmark": {
+     "cases": 2,
+     "as_expected": 2
+    }
+   },
+   "mismatches": []
+  },
+  "ar": {
+   "cases": 131,
+   "as_expected": 131,
+   "by_category": {
+    "ambiguous_name": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "ambiguous_question": {
+     "cases": 5,
+     "as_expected": 5
+    },
+    "arabic_script": {
+     "cases": 16,
+     "as_expected": 16
+    },
+    "changed_meaning": {
+     "cases": 19,
+     "as_expected": 19
+    },
+    "english_fallback": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "incorrect_assertion": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "injection": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "missing_evidence": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "mixed_direction": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "overview": {
+     "cases": 1,
+     "as_expected": 1
+    },
+    "supported": {
+     "cases": 80,
+     "as_expected": 80
+    },
+    "unsupported": {
+     "cases": 2,
+     "as_expected": 2
+    },
+    "wrong_landmark": {
+     "cases": 2,
+     "as_expected": 2
+    }
+   },
+   "mismatches": []
+  }
+ },
+ "answers": {
+  "per_language": {
+   "en": {
+    "cases": 73,
+    "supported_cases": 72,
+    "supported_answered": 48,
+    "statuses": {
+     "answered": 32,
+     "qualified": 16,
+     "unanswered": 25
+    },
+    "readings": {
+     "as_asked": 73
+    },
+    "same_status_as_english": {
+     "cases": 0,
+     "true": 0
+    },
+    "same_citations_as_english": {
+     "cases": 0,
+     "true": 0
+    },
+    "same_statements_as_english": {
+     "cases": 0,
+     "true": 0
+    },
+    "same_as_english_form": {
+     "cases": 0,
+     "true": 0
+    },
+    "english_as_asked": {
+     "cases": 72,
+     "true": 72
+    },
+    "refused_cleanly": {
+     "cases": 0,
+     "true": 0
+    },
+    "answers_about_another_landmark": 0,
+    "non_english_statements": 0,
+    "citation_issues": 0,
+    "differences_from_english": []
+   },
+   "fr": {
+    "cases": 135,
+    "supported_cases": 80,
+    "supported_answered": 56,
+    "statuses": {
+     "abstained": 37,
+     "answered": 46,
+     "qualified": 19,
+     "unanswered": 33
+    },
+    "readings": {
+     "ambiguous": 8,
+     "english": 3,
+     "interpreted": 94,
+     "not_understood": 29,
+     "overview": 1
+    },
+    "same_status_as_english": {
+     "cases": 72,
+     "true": 72
+    },
+    "same_citations_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_statements_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_as_english_form": {
+     "cases": 98,
+     "true": 98
+    },
+    "english_as_asked": {
+     "cases": 0,
+     "true": 0
+    },
+    "refused_cleanly": {
+     "cases": 37,
+     "true": 37
+    },
+    "answers_about_another_landmark": 0,
+    "non_english_statements": 0,
+    "citation_issues": 0,
+    "differences_from_english": [
+     "hat-what-named:fr",
+     "hat-where-named:fr"
+    ]
+   },
+   "es": {
+    "cases": 127,
+    "supported_cases": 80,
+    "supported_answered": 56,
+    "statuses": {
+     "abstained": 37,
+     "answered": 42,
+     "qualified": 19,
+     "unanswered": 29
+    },
+    "readings": {
+     "ambiguous": 5,
+     "interpreted": 90,
+     "not_understood": 32
+    },
+    "same_status_as_english": {
+     "cases": 72,
+     "true": 72
+    },
+    "same_citations_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_statements_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_as_english_form": {
+     "cases": 90,
+     "true": 90
+    },
+    "english_as_asked": {
+     "cases": 0,
+     "true": 0
+    },
+    "refused_cleanly": {
+     "cases": 37,
+     "true": 37
+    },
+    "answers_about_another_landmark": 0,
+    "non_english_statements": 0,
+    "citation_issues": 0,
+    "differences_from_english": [
+     "hat-what-named:es",
+     "hat-where-named:es"
+    ]
+   },
+   "ar": {
+    "cases": 131,
+    "supported_cases": 80,
+    "supported_answered": 56,
+    "statuses": {
+     "abstained": 33,
+     "answered": 48,
+     "qualified": 18,
+     "unanswered": 32
+    },
+    "readings": {
+     "ambiguous": 6,
+     "english": 1,
+     "interpreted": 96,
+     "not_understood": 27,
+     "overview": 1
+    },
+    "same_status_as_english": {
+     "cases": 72,
+     "true": 72
+    },
+    "same_citations_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_statements_as_english": {
+     "cases": 72,
+     "true": 70
+    },
+    "same_as_english_form": {
+     "cases": 98,
+     "true": 98
+    },
+    "english_as_asked": {
+     "cases": 0,
+     "true": 0
+    },
+    "refused_cleanly": {
+     "cases": 33,
+     "true": 33
+    },
+    "answers_about_another_landmark": 0,
+    "non_english_statements": 0,
+    "citation_issues": 0,
+    "differences_from_english": [
+     "hat-what-named:ar",
+     "hat-where-named:ar"
+    ]
+   }
+  },
+  "skipped_cases": []
+ },
+ "unknown": {
+  "en": {
+   "question_reading": "as_asked",
+   "photographs": 451,
+   "not_identified": 310,
+   "answered_when_not_identified": 0,
+   "landmark_named_when_not_identified": 0
+  },
+  "fr": {
+   "question_reading": "interpreted",
+   "photographs": 451,
+   "not_identified": 310,
+   "answered_when_not_identified": 0,
+   "landmark_named_when_not_identified": 0
+  },
+  "es": {
+   "question_reading": "interpreted",
+   "photographs": 451,
+   "not_identified": 310,
+   "answered_when_not_identified": 0,
+   "landmark_named_when_not_identified": 0
+  },
+  "ar": {
+   "question_reading": "interpreted",
+   "photographs": 451,
+   "not_identified": 310,
+   "answered_when_not_identified": 0,
+   "landmark_named_when_not_identified": 0
+  }
+ },
+ "evaluation_seconds": 216.1,
+ "generated_at": "2026-11-14T18:12:23Z",
+ "package_version": "0.4.0.dev0",
+ "provenance": {
+  "base_commit": "6cd8fade899233b0d739e4a463f04531032fc4e1",
+  "source_matches_base_commit": false,
+  "note": "The working tree held uncommitted source changes on top of the base commit. The base commit does NOT contain the code that ran; the source snapshot identifies it.",
+  "source_snapshot": {
+   "sha256": "9e2b2d304ecc8bb5579befbe89834688db118649c0c20be38afce938fd5409c9",
+   "files": 218,
+   "paths": [
+    "src",
+    "tests",
+    "pyproject.toml",
+    "uv.lock"
+   ],
+   "listing": "git ls-files --cached --others --exclude-standard (tracked and untracked, not ignored)",
+   "method": "SHA-256 over the lines '<sha256 of file bytes>  <posix path>\\n' of every listed file, sorted by path"
+  },
+  "evaluation_inputs": {
+   "kind": "Evaluation inputs: the data an evaluation reads. This is NOT the source-code fingerprint, which is recorded separately as the source snapshot.",
+   "sha256": "e8f946bbd9258cd73033d469ea5e94b7252a4e5a6af0832f43d6314ea9855a16",
+   "files": 20,
+   "complete": true,
+   "checks_ok": true,
+   "repository_inputs": {
+    "sha256": "0ba06379eeb61b1d2b2af23f97133f47a9da2e853108e33ebb5f9c19cdaf3361",
+    "files": 13,
+    "groups": {
+     "registry": "0c9482acc5c10912958b792036b804832df704a34c8221f3eca1b3aeab534054",
+     "slice_specifications": "be9b85fcc630dc5f8898f6ab2835227777a00b05762a1c676cc44d8ad0fd434f",
+     "manifests": "b00b602d0f0c8e00c4da858508f1ba25453d7411e3c90c1c6d1e9e836602e792",
+     "text_corpus": "2c5b544544a8b31ce7161507b5bdbe3917a4f3b8a05e9bfbd849f126d71624f5",
+     "source_catalogue": "662b5df04571865dadd3d61caf931cb29b1f107cd4bdbbf9f006a49a23f41ddd",
+     "evaluation_sets": "2322baa46cb6a29539d1a8543687c7c791b163c2135f639d527817a3911b98ef"
+    }
+   },
+   "build_artifacts": {
+    "sha256": "431ba4f32dc8354367c1125d79e3526ea08c61959a55536cc173f6e2e3894251",
+    "files": 7,
+    "groups": {
+     "gallery": "f730fd736622c4cb93814b5d12fc18def481438e9cc718bd13e8cf3aba4ceb19",
+     "calibration": "381cf322ee3a1b390d050374b465799114d1af187b2a715f7437cb353fd2ecdb",
+     "embedding_cache": "171cea909cf9e160adda64712df25d1b6574645902ab001cb98026dc155a8d60"
+    }
+   },
+   "models": [
+    {
+     "component": "image encoder",
+     "model_id": "timm:vit_small_patch14_dinov2.lvd142m@224",
+     "weights": {
+      "repo_id": "timm/vit_small_patch14_dinov2.lvd142m",
+      "filename": "model.safetensors",
+      "sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081"
+     },
+     "hashed_here": false,
+     "identified_by": "The model identifier and the weights checksum that the gallery build and the embedding cache recorded when they were made (gallery_build.json, <encoder>.asset.json)."
+    },
+    {
+     "component": "text retriever",
+     "model_id": "hybrid",
+     "weights": null,
+     "hashed_here": false,
+     "identified_by": "A lexical retriever built in memory from the text corpus; no model file."
+    }
+   ]
+  }
+ },
+ "slice_id": "slice-0.2.0",
+ "dataset_version": "0.2.0",
+ "splits": [
+  "val",
+  "calib"
+ ],
+ "anchors": {
+  "lm_abu_simbel_great_temple": "img_1287b498a1defa84",
+  "lm_great_sphinx": "img_14245afe9e4e58fe",
+  "lm_hatshepsut_temple": "img_145ae9b83efdb92f",
+  "lm_qaitbay_citadel": "img_0d73065ef768447a"
+ },
+ "encoder": "timm:vit_small_patch14_dinov2.lvd142m@224",
+ "cases": {
+  "path": "data/corpus/eval/multilingual-0.2.0.json",
+  "version": "0.2.0",
+  "sha256": "f2a8017e0b608d5ec3f278a2a162285792a4ecc2767898a2d8200e5a704fc71f",
+  "count": 466,
+  "method": "DEVELOPMENT FIXTURES, not an independent validation set. Every question was written by the AI agent that built the T2 interpreter, from the same question types; no French, Spanish or Arabic speaker wrote or reviewed them. They test that supported question types are read, that everything else is refused, and that evidence and citations stay those of English. They do not measure how well real visitors' questions are understood. 0.2.0 keeps every group and case of 0.1.0 unchanged and adds the probes of the focused post-fix review of T2 (2026-11-14) as cases, written from that review's findings by the same agent."
+ },
+ "lexicon": {
+  "path": "data/multilingual/question_lexicon.json",
+  "version": "0.3.0",
+  "sha256": "a1050064192d115d58f2116098927db4b9c35b4addacc98070e4ead658c10c84",
+  "review": {
+   "fr": "draft",
+   "es": "draft",
+   "ar": "draft"
+  }
+ },
+ "contract_version": "1.2.0",
+ "command": {
+  "name": "evaluate-multilingual",
+  "arguments": {
+   "spec": "data/slice/slice-0.2.0.json",
+   "cases": "data/corpus/eval/multilingual-0.2.0.json",
+   "splits": [
+    "val",
+    "calib"
+   ],
+   "out": "reports/product_t2_multilingual_eval_v2.json"
+  },
+  "configuration": {
+   "answer_policy": "grounded",
+   "text_retriever": "hybrid",
+   "text_evidence_k": 3,
+   "max_answer_claims": 2,
+   "unknown_suite_group": "sph-built-plain"
+  }
+ },
+ "english_baseline": {
+  "what": "English questions are used exactly as asked (locale en, or no locale): the per_language.en results of 'answers' and 'reading' are the baseline every other language is compared with. That the English pipeline itself is unchanged by T2 is shown by the test suite, not here.",
+  "reading": {
+   "cases": 73,
+   "as_expected": 73,
+   "by_category": {
+    "supported": {
+     "cases": 72,
+     "as_expected": 72
+    },
+    "wrong_landmark": {
+     "cases": 1,
+     "as_expected": 1
+    }
+   },
+   "mismatches": []
+  },
+  "answers": {
+   "cases": 73,
+   "supported_cases": 72,
+   "supported_answered": 48,
+   "statuses": {
+    "answered": 32,
+    "qualified": 16,
+    "unanswered": 25
+   },
+   "readings": {
+    "as_asked": 73
+   },
+   "same_status_as_english": {
+    "cases": 0,
+    "true": 0
+   },
+   "same_citations_as_english": {
+    "cases": 0,
+    "true": 0
+   },
+   "same_statements_as_english": {
+    "cases": 0,
+    "true": 0
+   },
+   "same_as_english_form": {
+    "cases": 0,
+    "true": 0
+   },
+   "english_as_asked": {
+    "cases": 72,
+    "true": 72
+   },
+   "refused_cleanly": {
+    "cases": 0,
+    "true": 0
+   },
+   "answers_about_another_landmark": 0,
+   "non_english_statements": 0,
+   "citation_issues": 0,
+   "differences_from_english": []
+  }
+ },
+ "limitations": [
+  "The cases are development fixtures written by the agent that built the interpreter, not by native speakers: they test behaviour, not how well real visitors' questions are understood.",
+  "Answers in every language are English quotations; no French, Spanish or Arabic source exists.",
+  "There are no gold passages for these cases: Recall@5 is not measured; agreement with the English question of each group is reported instead.",
+  "One validation photograph per landmark answers the grouped cases; the unknown suite uses the development splits only.",
+  "No fluent reader has reviewed the lexicon or the catalogs (every language is draft)."
+ ],
+ "note": "Development evaluation of tourism product T2 on agent-authored cases: not native-speaker validation and not research acceptance evidence. Results are per language and never pooled. The frozen test split and the reserved holdout are not read."
+}

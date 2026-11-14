@@ -586,9 +586,11 @@
     });
     for (const chip of ui.suggestions.querySelectorAll("button")) {
       chip.addEventListener("click", () => {
-        // The question sent is the English one in data-question: questions are understood in English only.
-        ui.questionInput.value = chip.dataset.question || "";
-        ask(ui.questionInput.value);
+        // In English the chip sends its English question (data-question). In another language it sends the
+        // question as the chip shows it, which the service reads in that language; the overview chip sends none.
+        const question = chip.dataset.question ? (i18n.locale === SOURCE_LOCALE ? chip.dataset.question : chip.textContent) : "";
+        ui.questionInput.value = question;
+        ask(question);
       });
     }
     if (ui.language) ui.language.addEventListener("change", () => changeLocale(ui.language.value));
@@ -723,11 +725,14 @@
 
   // ----- identify and ask ------------------------------------------------------------------------------
 
-  function upload(question) {
+  function upload(question, locale) {
     const form = new FormData();
     // The file name stays on this device: the service decides the type from the bytes.
     form.append("image", state.file, "photograph");
     if (question) form.append("question", question);
+    // A question in another language is read by the service with that language's phrasings (tourism product
+    // T2). English sends no locale, as before.
+    if (question && locale && locale !== SOURCE_LOCALE) form.append("locale", locale);
     return form;
   }
 
@@ -796,7 +801,7 @@
     const controller = begin(kind);
     let body;
     try {
-      body = await call(path, { method: "POST", body: upload(question), signal: controller.signal });
+      body = await call(path, { method: "POST", body: upload(question, kind === "ask" ? i18n.locale : null), signal: controller.signal });
     } catch (error) {
       if (error && error.name === "AbortError") return;
       if (finish(controller)) fail(error, kind);
@@ -949,11 +954,16 @@
           ? node("p", { className: "answer-question", text: t("answer.overview") })
           : i18n.locale === SOURCE_LOCALE
             ? node("p", { className: "answer-question", text: t("answer.question", { question }) })
-            : node("p", { className: "answer-question" }, tParts("answer.question", { question: node("bdi", { text: question }) })),
+            : node("p", { className: "answer-question" }, tParts("answer.question", { question: node("bdi", { text: question, attrs: questionLanguage(body.question) }) })),
       ]),
     );
     if (i18n.locale !== SOURCE_LOCALE) parts.push(callout("info", t("answer.english_title"), t("answer.english_text")));
-    if (answer.abstained) {
+    const identified = Boolean(body.decision) && body.decision.status === "identified";
+    const reading = readingCallout(body.question, identified);
+    if (reading) parts.push(reading);
+    const unread = reading && body.question && (body.question.status === "not_understood" || body.question.status === "ambiguous");
+    // The reason of an unknown photograph is always given; a refused question replaces only the generic one.
+    if (answer.abstained && (!unread || !identified)) {
       const unknown = body.decision.status !== "identified";
       const reason = unknown
         ? t("answer.unknown_photo")
@@ -984,6 +994,55 @@
     ui.answerBody.replaceChildren(...parts);
     show(ui.answerPlaceholder, false);
     show(ui.answerBody, true);
+  }
+
+  // ----- how a question in another language was read (tourism product T2) --------------------------------
+
+  const READ_STATUSES = ["interpreted", "english", "not_understood", "ambiguous"];
+
+  // The language the visitor's question is marked with: the language it was read in, when the service says.
+  function questionLanguage(reading) {
+    if (!reading || typeof reading.locale !== "string") return {};
+    if (reading.status === "english") return { lang: "en" };
+    return LOCALES.includes(reading.locale) && reading.locale !== SOURCE_LOCALE ? { lang: reading.locale } : {};
+  }
+
+  function weekdayNames(days) {
+    const names = days
+      .filter((day) => Number.isInteger(day) && day >= 0 && day < 7)
+      .map((day) => new Intl.DateTimeFormat(i18n.intl, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + day))));
+    return names.length ? new Intl.ListFormat(i18n.intl, { style: "long", type: "conjunction" }).format(names) : null;
+  }
+
+  // The name of the language a question was read in, in the page's language (Intl.DisplayNames).
+  function languageName(code) {
+    try {
+      return new Intl.DisplayNames(i18n.intl, { type: "language" }).of(code) || code;
+    } catch {
+      return code;
+    }
+  }
+
+  function questionType(reading) {
+    const key = reading.intent === "dimension" ? `question.dimension_${reading.dimension}` : `question.intent_${reading.intent}`;
+    const type = has(key) ? t(key) : humanise(reading.intent);
+    const days = Array.isArray(reading.weekdays) ? weekdayNames(reading.weekdays) : null;
+    return days ? t("question.days", { type, days }) : type;
+  }
+
+  // What the page says about the reading. Nothing for English or an overview; the question itself is never
+  // translated or rewritten here: the English form the sources were searched with is shown as English.
+  function readingCallout(reading, identified) {
+    if (!reading || !READ_STATUSES.includes(reading.status)) return null;
+    const language = LOCALES.includes(reading.locale) ? languageName(reading.locale) : String(reading.locale || "");
+    if (reading.status === "not_understood") return callout("caution", t("question.not_understood_title"), t("question.not_understood_text", { language }));
+    if (reading.status === "ambiguous") return callout("caution", t("question.ambiguous_title"), t("question.ambiguous_text"));
+    if (reading.status === "english") return callout("info", t("question.understood_title"), t("question.english"));
+    const lines = [...tParts("question.understood", { type: questionType(reading) })];
+    // Nothing is searched for a photograph that was not identified: the English form is not shown then.
+    if (identified && typeof reading.query === "string" && reading.query) lines.push(" ", ...tParts("question.searched", { query: english("bdi", "", reading.query) }));
+    if (reading.review !== "reviewed") lines.push(" ", t("question.draft", { language }));
+    return callout("info", t("question.understood_title"), node("span", {}, lines));
   }
 
   function citedText(sentence, known) {

@@ -469,12 +469,17 @@ def _service_calls(state: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _sent(state: dict[str, Any]) -> list[tuple[Any, ...]]:
-    """What the page sent the service: address, fields, image name and size, and the question."""
+    """What the page sent the service: address, image name and size, and the question. The language of a
+    question (the ``locale`` field, tourism product T2) is checked apart: the only field that differs."""
     return [
-        (r["address"], r.get("fields"), r.get("image_name"), r.get("image_bytes"), r.get("question"))
+        (r["address"], r.get("image_name"), r.get("image_bytes"), r.get("question"))
         for r in _service_calls(state)
         if r["method"] == "POST"
     ]
+
+
+def _fields(state: dict[str, Any]) -> list[list[str]]:
+    return [r.get("fields") or [] for r in _service_calls(state) if r["method"] == "POST"]
 
 
 def _shown_name(reports: dict[str, Any], code: str, identifier: str) -> str:
@@ -566,6 +571,12 @@ def test_the_language_never_changes_the_request_the_landmark_the_score_or_the_ev
         for code in LOCALES:
             state = _at(reports, f"known-{code}", at)
             assert _sent(state) == _sent(reference), (code, at)  # the model's input does not change
+            # a question is sent with its language outside English; a photograph alone never is
+            expected = [
+                [*fields, "locale"] if code != "en" and "question" in fields else fields
+                for fields in _fields(reference)
+            ]
+            assert _fields(state) == expected, (code, at)
             assert [_number(score) for score in state["scores"]] == [
                 _number(score) for score in reference["scores"]
             ], (code, at)
@@ -839,13 +850,16 @@ def test_hostile_text_stays_text_in_arabic(reports: dict[str, Any]) -> None:
     assert any(MARKUP in value for value in state["language"]["isolated"])
 
 
-def test_the_example_questions_are_sent_in_english_from_any_language(
+def test_the_example_questions_are_sent_in_the_language_of_the_page(
     reports: dict[str, Any], catalogs: dict[str, Catalog]
 ) -> None:
+    # tourism product T2: the chip sends the question it shows, with its language, which the service reads
     state = _at(reports, "chips-ar")
-    assert state["requests"][-1]["question"] == QUESTION
-    assert state["language"]["translated"]["ask.chip_built"] == catalogs["ar"].messages["ask.chip_built"]
-    assert QUESTION in state["language"]["isolated"]
+    chip = catalogs["ar"].messages["ask.chip_built"]
+    sent = state["requests"][-1]
+    assert (sent["question"], sent["fields"]) == (chip, ["image", "question", "locale"])
+    assert state["language"]["translated"]["ask.chip_built"] == chip
+    assert chip in state["language"]["isolated"]
 
 
 def test_every_catalog_is_one_of_the_four_locales() -> None:
@@ -904,7 +918,7 @@ def test_a_language_change_during_a_question_does_not_bring_back_the_previous_an
     assert switched["result"]["heading"] == _shown_name(reports, "ar", SPHINX), "the identification stays"
     done = _at(reports, "language-during-a-question")
     assert done["answer"]["body"] is not None and not done["answer"]["loading"]
-    assert _sent(done)[-1][4] == "Who built it?"
+    assert _sent(done)[-1][3] == "Who built it?"
 
 
 def test_only_the_latest_choice_of_language_is_applied(

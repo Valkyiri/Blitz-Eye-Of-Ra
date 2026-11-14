@@ -26,6 +26,7 @@ from eye_of_ra.adapters.image_store import (
     ImageProblem,
     PillowDecoder,
 )
+from eye_of_ra.application.multilingual import answer_interpreted, interpreter_for
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.catalogue import CatalogueEntry, find_entry
@@ -33,7 +34,9 @@ from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.grounding import ClaimVerdict
 from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
+from eye_of_ra.domain.locales import Locale
 from eye_of_ra.domain.queries import sanitize_question
+from eye_of_ra.domain.question_language import QuestionInterpretation, QuestionInterpreter, QuestionLexicon
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
 from eye_of_ra.interfaces.admission import RETRY_AFTER_SECONDS, AdmissionMiddleware, Lease, UploadAdmission
 from eye_of_ra.interfaces.api_errors import (
@@ -48,6 +51,7 @@ from eye_of_ra.interfaces.api_errors import (
     INVALID_QUESTION,
     INVALID_REQUEST,
     LANDMARK_NOT_FOUND,
+    LOCALE_DETAIL,
     MULTIPART_OVERHEAD_BYTES,
     NOT_FOUND,
     PIPELINE_ERROR_RESPONSES,
@@ -68,6 +72,7 @@ from eye_of_ra.interfaces.composition import (
     PipelineUnavailableError,
     UnsupportedConfigurationError,
     check_settings,
+    load_question_lexicon,
     make_store,
     make_upload_decoder,
 )
@@ -77,7 +82,7 @@ from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.1.0"
+API_CONTRACT_VERSION: Final = "1.2.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -428,9 +433,33 @@ class IdentifyResponse(BaseModel):
     coverage_flags: list[str] = Field(default_factory=list)
 
 
+class QuestionOut(BaseModel):
+    """How the question was read (added in contract 1.2.0, tourism product T2). Present only when the request
+    named a ``locale``. A question in French, Spanish or Arabic is matched against a closed list of question
+    types; ``query`` is the English question the sources were searched and answered with. Nothing is
+    translated: the answer quotes the same English sources, with the same citations, as in English."""
+
+    locale: str
+    status: str
+    """``as_asked`` (English), ``overview``, ``interpreted``, ``english`` (written in English on a page in
+    another language), ``not_understood`` or ``ambiguous``. The last two are not answered."""
+    intent: str | None = None
+    dimension: str | None = None
+    weekdays: list[int] = Field(default_factory=list)
+    """Days of the week the question names, 0 = Monday."""
+    mentioned_landmark_ids: list[str] = Field(default_factory=list)
+    query: str | None = None
+    unrecognized_words: int = 0
+    """How many words of the question were not understood (the words themselves are never echoed)."""
+    lexicon_version: str | None = None
+    review: str
+    """``source`` for English; ``draft`` while no fluent reader has reviewed the language's phrasings."""
+
+
 class AskResponse(IdentifyResponse):
     text_evidence: list[TextEvidenceOut]
     answer: AnswerOut
+    question: QuestionOut | None = None
 
 
 __all__ = ["UnsupportedConfigurationError", "check_settings", "create_app"]
@@ -441,10 +470,24 @@ def create_app(
     settings: Settings,
     *,
     allowed_hosts: Collection[str] | None = None,
+    lexicon: QuestionLexicon | None = None,
 ) -> FastAPI:
     """The v1 application. ``allowed_hosts`` (``serve`` passes the loopback names) installs the guard that
-    refuses other ``Host`` headers and cross-site uploads."""
+    refuses other ``Host`` headers and cross-site uploads. ``lexicon`` (by default read from the settings,
+    fail-closed) interprets questions asked in French, Spanish and Arabic."""
     check_settings(settings)
+    question_lexicon = lexicon if lexicon is not None else load_question_lexicon(settings)
+    interpreters: dict[int, tuple[SlicePipeline, QuestionInterpreter]] = {}
+
+    def interpreter(active: SlicePipeline) -> QuestionInterpreter:
+        """One interpreter per pipeline object, built once (its alias table compiles its patterns)."""
+        cached = interpreters.get(id(active))
+        if cached is None or cached[0] is not active:
+            cached = (active, interpreter_for(active, question_lexicon))
+            interpreters.clear()
+            interpreters[id(active)] = cached
+        return cached[1]
+
     # The multipart parser logs malformed bodies with byte values taken from them: not to the console.
     logging.getLogger("python_multipart").setLevel(logging.ERROR)
     app = FastAPI(
@@ -526,6 +569,14 @@ def create_app(
             ImageEvidenceOut(**_image_evidence(item), thumbnail_url=thumbnail_url(item.image_id))
             for item in result.pack.visual
         ]
+
+    def locale_of(raw: str | None) -> Locale | None:
+        if raw is None:
+            return None
+        try:
+            return Locale(raw)
+        except ValueError as exc:
+            raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, INVALID_REQUEST, LOCALE_DETAIL) from exc
 
     def question_of(raw: str | None) -> str | None:
         too_long = ApiError(
@@ -742,10 +793,21 @@ def create_app(
             str | None,
             Form(description="A question about the landmark. Without one the answer is an overview."),
         ] = None,
+        locale: Annotated[
+            str | None,
+            Form(
+                description=(
+                    "The language the question is written in: en, fr, es or ar (added in contract 1.2.0). "
+                    "Without it the question is read as English, as before."
+                )
+            ),
+        ] = None,
     ) -> AskResponse:
         started = time.perf_counter()
         await _require_single_parts(request)
         asked = question_of(question)
+        requested = locale_of(locale)
+        interpretation: QuestionInterpretation | None = None
         async with admission.slot() as lease:
             decoded = await _read_image(
                 image, decoder, settings, request_id_of(request.scope), lease, metrics
@@ -753,11 +815,25 @@ def create_app(
             active = await lease.run(pipeline)
             # The question is within the limit, so an error here is a fault of the service, not of the
             # request: it is answered as an internal error and its text goes nowhere.
-            result = await _measured(metrics, "recognise", lease, active.answer, decoded, asked)
+            if requested is None:
+                result = await _measured(metrics, "recognise", lease, active.answer, decoded, asked)
+            else:
+                interpretation = interpreter(active).interpret(asked, requested)
+                result = await _measured(
+                    metrics, "recognise", lease, _answer_in_locale, active, decoded, interpretation
+                )
             del decoded
         request.state.decision = _decision_label(result.decision)
         elapsed_ms = (time.perf_counter() - started) * 1000
-        return _ask_response(result, active, visual(result), request_id_of(request.scope), elapsed_ms)
+        return _ask_response(
+            result,
+            active,
+            visual(result),
+            request_id_of(request.scope),
+            elapsed_ms,
+            interpretation,
+            question_lexicon,
+        )
 
     return app
 
@@ -765,7 +841,7 @@ def create_app(
 async def _require_single_parts(request: Request) -> None:
     """One image and at most one question: a second part of either name would be dropped silently."""
     form = await request.form()  # the form the framework has already parsed for this request
-    if len(form.getlist("image")) > 1 or len(form.getlist("question")) > 1:
+    if any(len(form.getlist(name)) > 1 for name in ("image", "question", "locale")):
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, INVALID_REQUEST, DUPLICATE_PARTS_DETAIL)
 
 
@@ -1015,15 +1091,50 @@ def _image_evidence(item: Any) -> dict[str, Any]:
     }
 
 
+def _answer_in_locale(
+    pipeline: SlicePipeline, image: DecodedImage, interpretation: QuestionInterpretation
+) -> PipelineResult:
+    return answer_interpreted(lambda query: pipeline.answer(image, query), interpretation)
+
+
+def _question(
+    interpretation: QuestionInterpretation | None, lexicon: QuestionLexicon, identified: bool
+) -> QuestionOut | None:
+    """How the question was read. For a photograph that was not identified no source was searched: the English
+    form and the landmarks the question named are left out, so that no landmark is named beside an unknown."""
+    if interpretation is None:
+        return None
+    language = lexicon.locales.get(interpretation.locale)
+    return QuestionOut(
+        locale=interpretation.locale.value,
+        status=interpretation.status.value,
+        intent=interpretation.intent.value if interpretation.intent else None,
+        dimension=interpretation.dimension,
+        weekdays=list(interpretation.weekdays),
+        mentioned_landmark_ids=list(interpretation.mentioned) if identified else [],
+        query=interpretation.query if identified else None,
+        unrecognized_words=interpretation.unrecognized,
+        lexicon_version=interpretation.lexicon_version,
+        review=language.review if language is not None else "source",
+    )
+
+
 def _ask_response(
     result: PipelineResult,
     active: SlicePipeline,
     visual_evidence: list[ImageEvidenceOut],
     request_id: str,
     elapsed_ms: float,
+    interpretation: QuestionInterpretation | None = None,
+    lexicon: QuestionLexicon | None = None,
 ) -> AskResponse:
     answer = result.answer
     return AskResponse(
+        question=(
+            _question(interpretation, lexicon, isinstance(result.decision, Identified))
+            if lexicon is not None
+            else None
+        ),
         request_id=request_id,
         decision=_decision(result.decision),
         visual_evidence=visual_evidence,

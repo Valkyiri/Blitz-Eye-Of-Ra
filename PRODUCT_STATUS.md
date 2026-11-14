@@ -29,7 +29,7 @@ separate: no product result changes a research status, and no research result pa
 | Milestone | Status | Evidence |
 |---|---|---|
 | T1 Multilingual foundation, four-language interface, Arabic right-to-left | **Engineering closeout authorized by the owner (2026-11-14): committed on `455145d` as `feat: add four-language tourism UI and Arabic RTL foundation` and pushed; independently reviewed (2 High, 5 Medium, 5 Low findings, all fixed with tests). Restricted local development only (D-040); not a production-ready tourism product.** Human review of the French, Spanish and Arabic texts DELEGATED / PENDING (PA-T1.9) | [reports/product_t1_multilingual_foundation.md](reports/product_t1_multilingual_foundation.md) |
-| T2 Localized knowledge and multilingual grounded answers | NOT STARTED (needs D-Q39, D-Q40, D-Q41) | — |
+| T2 Localized knowledge and multilingual grounded answers | **Foundation implemented, tested and reviewed twice (a first review and a focused post-fix review by a fresh reviewer; lexicon 0.3.0); committed on `6cd8fad` in the owner-authorized T2 Git closeout (`feat: add evidence-grounded multilingual question interpretation`). T2 is NOT COMPLETE and its product checkpoint is NOT PASSED:** answers in the visitor's language are blocked (no licensed French, Spanish or Arabic source; D-Q39, D-Q41), the native-speaker question sets and the human answer audit are not done. Built: questions of a closed list of types in French, Spanish and Arabic, answered with the cited English evidence (D-041, accepted by the owner with restrictions: a restricted development architecture for local development, not the final multilingual tourism-answering architecture, not evidence of full natural-language understanding, and no authorization to release unreviewed historical translations; public multilingual release NOT APPROVED) | [reports/product_t2_multilingual_qa.md](reports/product_t2_multilingual_qa.md) |
 | T3 Mobile experience | NOT STARTED | — |
 | T4 Maps and itineraries | NOT STARTED (needs D-Q43) | — |
 | T5 Business accounts and portal | NOT STARTED (needs D-Q42, D-Q34) | — |
@@ -41,7 +41,7 @@ separate: no product result changes a research status, and no research result pa
 
 | Checkpoint | After | Status |
 |---|---|---|
-| P1 | T2 | NOT REACHED |
+| P1 | T2 | NOT PASSED: T2's engineering foundation is committed; its product criteria are open (T2 report §12) |
 | P2 | T4 | NOT REACHED |
 | P3 | T6 | NOT REACHED |
 | P4 (release) | T8 | NOT REACHED |
@@ -62,6 +62,20 @@ The test counts and outputs are in the T1 report. Statuses:
 | PA-T1.8 | Engineering checks | MET on the final working tree (T1 report); the GitHub Actions run of the T1 commit is verified after the push and reported in the closeout, outside this commit |
 | PA-T1.9 | Human review of fr, es and ar texts and names | DELEGATED / PENDING (D-Q38, D-Q39, D-Q40) |
 
+## 4a. T2 acceptance criteria (PRODUCT_SPEC.md §3, T2)
+
+| Criterion | Status |
+|---|---|
+| Answers quote sources in the visitor's language where a licensed source exists | **BLOCKED**: no licensed French, Spanish or Arabic source exists; adding one needs the owner's collection go-ahead (D-018, D-Q21) and D-Q41. Answers are English quotations, marked as English |
+| Questions in French, Spanish and Arabic | **PARTLY MET**: a closed list of question types is understood per language (D-041); every other question is refused with a localized explanation, never answered as a different question |
+| Question sets of at least 60 per language, written or reviewed by a fluent speaker who did not build the system | **NOT MET**: the cases per language are development fixtures written by the agent that built the interpreter (`data/corpus/eval/multilingual-0.2.0.json`; 127 to 135 cases per language, of which the probes of the focused post-fix review are 22 to 31) |
+| Retrieval Recall@5 per language within 0.10 of English on paired questions, with group bootstrap | **NOT MEASURED as specified** (no gold passages for the multilingual cases). Proxy on the development fixtures: retrieval is that of the English form by construction; cited evidence equals the natural English question's in 70 of 72 paired questions per language |
+| 0 unsupported answers; citation validity on 100 % of statements; every statement labelled with its source language | **MET by rule checks on development data**: 0 citation problems, 0 statements that are not English quotations; statements and passages are marked English. No gold comparison exists for the new cases |
+| 0 unknown photographs named in any language | **MET on development photographs**: 310 photographs of `val` and `calib` not identified per language, 0 answered, 0 named |
+| Human audit of at least 50 answers per language | **DELEGATED / PENDING** |
+| Linguistic quality approval of the question phrasings, catalogs and landmark names | **PENDING**: every language is `draft`; no reviewer is appointed (D-Q40) |
+| Public multilingual release | **NOT APPROVED** (D-040, D-041: restricted local development only) |
+
 ## 5. Delegated product validation
 
 | Item | Who | Status |
@@ -70,6 +84,8 @@ The test counts and outputs are in the T1 report. Statuses:
 | Spanish catalog and names (`es.json`, `landmarks.json`) | A fluent Spanish reviewer (D-Q40) | DELEGATED / PENDING |
 | Arabic catalog, terminology and layout (`ar.json`) | A fluent Arabic reviewer, with the glossary of D-Q38 | DELEGATED / PENDING |
 | Screen-reader pass in each language | An accessibility reviewer (planned with T3) | DELEGATED / PENDING |
+| Question phrasings in French, Spanish and Arabic (`data/multilingual/question_lexicon.json`, draft) | A fluent reviewer per language (D-Q38, D-Q40) | DELEGATED / PENDING |
+| Native-speaker question sets of at least 60 questions per language, and an audit of at least 50 answers per language | Fluent speakers who did not build the system (PRODUCT_SPEC.md T2) | DELEGATED / PENDING |
 
 No agent has produced, simulated or prefilled any of these judgements. Every translation stays marked `draft`
 until a named reviewer has approved it.

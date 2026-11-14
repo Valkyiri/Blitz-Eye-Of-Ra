@@ -454,12 +454,13 @@ def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     import uvicorn  # noqa: PLC0415 - server import deferred to use
 
+    from eye_of_ra.application.multilingual import interpreter_for  # noqa: PLC0415
     from eye_of_ra.interfaces.api import (  # noqa: PLC0415
         UnsupportedConfigurationError,
         check_settings,
         create_app,
     )
-    from eye_of_ra.interfaces.composition import cached_pipeline  # noqa: PLC0415
+    from eye_of_ra.interfaces.composition import cached_pipeline, load_question_lexicon  # noqa: PLC0415
     from eye_of_ra.interfaces.http_protocol import HeaderDeadlineH11Protocol  # noqa: PLC0415
     from eye_of_ra.interfaces.service_logging import (  # noqa: PLC0415
         capture_warnings,
@@ -484,7 +485,9 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     # must not start as if it could, and the first request must not wait for the model.
     try:
         pipeline = cached_pipeline(settings)
-        app = create_app(lambda: pipeline, settings, allowed_hosts=LOOPBACK_HOSTS)
+        lexicon = load_question_lexicon(settings)
+        interpreter_for(pipeline, lexicon)  # fails closed on names the registry does not hold
+        app = create_app(lambda: pipeline, settings, allowed_hosts=LOOPBACK_HOSTS, lexicon=lexicon)
     except Exception as exc:
         # Nothing can be served: reported in a sentence, not a traceback. No client exists yet, so the message
         # is the operator's (a missing file, a malformed policy), with local paths shortened.
