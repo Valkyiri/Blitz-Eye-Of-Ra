@@ -345,3 +345,49 @@ def test_names_files_are_read_fail_closed(tmp_path: Path) -> None:
         (tmp_path / "landmarks.json").write_text(json.dumps(content), encoding="utf-8")
         with pytest.raises(LocaleFileError, match=expected):
             read_landmark_names(tmp_path / "landmarks.json")
+
+
+# ----- the check CI runs by name (tourism product T3) ------------------------------------------------------
+
+
+def test_check_locales_passes_the_shipped_files_and_names_each_defect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``eye-of-ra check-locales`` over the shipped catalogs, names file and lexicon, then over a copy with a
+    French key removed and a name for an id the registry does not have (SYNTHETIC defects)."""
+    from eye_of_ra.interfaces.cli import main  # noqa: PLC0415 - the command under test
+
+    assert main(["check-locales"]) == 0
+    shipped = capsys.readouterr().out
+    assert "RESULT: OK" in shipped and "catalog ar 1.2.0" in shipped and "question lexicon 0.3.0" in shipped
+
+    broken = tmp_path / "locales"
+    broken.mkdir()
+    for name in web_ui.LOCALE_FILES:
+        (broken / name).write_bytes((web_ui.LOCALES_DIR / name).read_bytes())
+    french = json.loads((broken / "fr.json").read_text(encoding="utf-8"))
+    del french["messages"]["request.retry"]
+    (broken / "fr.json").write_text(json.dumps(french, ensure_ascii=False), encoding="utf-8")
+    names = json.loads((broken / "landmarks.json").read_text(encoding="utf-8"))
+    names["names"]["lm_not_in_the_registry"] = {"fr": "Inconnu", "es": "Desconocido"}
+    (broken / "landmarks.json").write_text(json.dumps(names, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(web_ui, "LOCALES_DIR", broken)
+    assert main(["check-locales"]) == 1
+    found = capsys.readouterr().out
+    assert "fr request.retry: missing" in found
+    assert "names lm_not_in_the_registry: not an id of the registry" in found
+    assert "RESULT: 2 issue(s)" in found
+
+    (broken / "ar.json").write_text("{", encoding="utf-8")
+    assert main(["check-locales"]) == 1
+    assert "not readable JSON" in capsys.readouterr().err
+
+
+def test_no_arabic_separator_can_be_read_as_the_digit_zero() -> None:
+    """Review of T3 (L8): a middle dot beside an Arabic-Indic digit reads as the zero U+0660; beside a
+    number the Arabic catalog uses a full stop or the Arabic comma."""
+    number = r"(?:[\u0660-\u0669]|\{(?:count|size|images|sources|score|value|number|limit|lead|threshold)\})"
+    beside = re.compile(rf"\u00b7\s*{number}|{number}\s*\u00b7")
+    for key, message in CATALOGS[Locale.AR].messages.items():
+        for text in [message] if isinstance(message, str) else list(message.values()):
+            assert not beside.search(str(text)), key

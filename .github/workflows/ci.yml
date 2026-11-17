@@ -55,3 +55,15 @@ jobs:
 
       - name: Landmark registry validation
         run: uv run eye-of-ra validate-registry
+
+      # Tourism product T3: checks the test suite also covers, run by name so that a run shows each of them.
+      # The committed dataset manifest and text corpus (research data, read only), and the files that carry the
+      # other languages: interface catalogs, localized landmark names and the question lexicon.
+      - name: Dataset manifest validation
+        run: uv run eye-of-ra validate-manifest data/manifests/slice-0.2.0/manifest.jsonl
+
+      - name: Text corpus validation
+        run: uv run eye-of-ra check-corpus --questions data/corpus/eval/questions-0.1.0.json
+
+      - name: Translation catalogs, landmark names and question lexicon
+        run: uv run eye-of-ra check-locales

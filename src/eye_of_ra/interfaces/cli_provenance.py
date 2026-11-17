@@ -7,7 +7,9 @@
 
 Each command records a manifest with per-file hashes (``--out``) or compares the current state with a
 recorded one (``--check``). ``evaluation-inputs --evaluation`` also states how the inputs relate to an
-evaluation report that was written earlier, using the identifiers that report recorded itself.
+evaluation report that was written earlier, using the identifiers that report recorded itself. A research
+evaluation (Milestones 8 and 9) and a tourism product evaluation (T2, ``evaluate-multilingual``) record
+different identifiers, so each kind is related to the inputs by its own (tourism product T3).
 """
 
 from __future__ import annotations
@@ -56,6 +58,11 @@ VOLATILE_REPORT_FIELDS: Final = (
     "reproduces",
 )
 """Top-level fields of an evaluation report that differ between two runs on the same code and inputs."""
+PRODUCT_REPORT_FIELDS: Final = ("cases", "lexicon")
+"""A tourism product evaluation records its question cases and its lexicon, each with its path and SHA-256,
+and the fingerprint of its inputs in its provenance. A research evaluation records an answer set and the
+policy metadata of each variant instead, and neither of these two fields."""
+PRODUCT_KIND: Final = "tourism product evaluation"
 
 
 def register(commands: Any, settings: Settings) -> None:
@@ -234,24 +241,37 @@ def evaluation_provenance(settings: Settings, spec: SliceSpec, cases: Path) -> d
     }
 
 
+def is_product_report(report: Mapping[str, Any]) -> bool:
+    """Whether an evaluation report is a tourism product evaluation (see ``PRODUCT_REPORT_FIELDS``)."""
+    return all(
+        isinstance(report.get(field), Mapping) and isinstance(report[field].get("sha256"), str)
+        for field in PRODUCT_REPORT_FIELDS
+    )
+
+
 def relation_to_evaluation(
     manifest: Mapping[str, Any], report_path: Path, settings: Settings, spec: SliceSpec
 ) -> dict[str, Any]:
     """How the inputs fingerprinted now relate to an evaluation written earlier. The evaluation recorded a
     few identifiers of its inputs itself (answer set hash, manifest hash, calibration time, encoder, slice);
     each is compared with the current inputs, and build artifacts modified after the evaluation are listed.
-    Agreement shows consistency; it is not a fingerprint taken while the evaluation ran."""
+    Agreement shows consistency; it is not a fingerprint taken while the evaluation ran. A tourism product
+    evaluation is related by the identifiers it recorded instead (``product_rows``)."""
     root = Path()
     report = _read_json(report_path) or {}
+    encoder = next((model.get("model_id") for model in manifest["models"]), None)
+    if is_product_report(report):
+        return _relation(
+            manifest, report_path, report, product_rows(manifest, report, spec, encoder), PRODUCT_KIND
+        )
     paths = slice_paths(settings, spec)
     files = file_hashes(manifest)
     calibration = _read_json(paths.calibration) or {}
-    policies: Mapping[str, Mapping[str, Any]] = report.get("policy") or {}
-    answer_set = report.get("answer_set") or {}
-    answers_name = Path(str(answer_set.get("path", "")).replace("\\\\", "/").replace("\\", "/")).as_posix()
-    recorded_manifests = sorted({str(p.get("dataset_manifest_sha256")) for p in policies.values()})
-    recorded_times = sorted({str(p.get("calibrated_at")) for p in policies.values()})
-    encoder = next((model.get("model_id") for model in manifest["models"]), None)
+    policies = _mapping(report.get("policy"))
+    answer_set = _mapping(report.get("answer_set"))
+    answers_name = _recorded_path(str(answer_set.get("path", "")))
+    recorded_manifests = sorted({str(_mapping(p).get("dataset_manifest_sha256")) for p in policies.values()})
+    recorded_times = sorted({str(_mapping(p).get("calibrated_at")) for p in policies.values()})
     rows = [
         _row("answer set SHA-256", answer_set.get("sha256"), files.get(answers_name)),
         _row(
@@ -263,6 +283,39 @@ def relation_to_evaluation(
         _row("encoder", report.get("encoder"), encoder),
         _row("slice", report.get("slice_id"), spec.slice_id),
     ]
+    return _relation(manifest, report_path, report, rows, None)
+
+
+def product_rows(
+    manifest: Mapping[str, Any], report: Mapping[str, Any], spec: SliceSpec, encoder: str | None
+) -> list[dict[str, Any]]:
+    """The identifiers a tourism product evaluation recorded, each against the current inputs: the
+    fingerprint of all its inputs (taken with ``--cases`` set to its question cases), the files of its
+    question cases and of its lexicon by hash, the encoder and the slice. It records no policy metadata or
+    calibration time, so none is compared."""
+    inputs = _mapping(_mapping(report.get("provenance")).get("evaluation_inputs"))
+    cases, lexicon = report["cases"], report["lexicon"]
+    return [
+        _row(
+            "evaluation-input fingerprint recorded in the provenance",
+            inputs.get("sha256"),
+            manifest["sha256"],
+        ),
+        _row("question cases SHA-256", cases.get("sha256"), _hash_if_file(str(cases.get("path", "")))),
+        _row("question lexicon SHA-256", lexicon.get("sha256"), _hash_if_file(str(lexicon.get("path", "")))),
+        _row("encoder", report.get("encoder"), encoder),
+        _row("slice", report.get("slice_id"), spec.slice_id),
+    ]
+
+
+def _relation(
+    manifest: Mapping[str, Any],
+    report_path: Path,
+    report: Mapping[str, Any],
+    rows: list[dict[str, Any]],
+    kind: str | None,
+) -> dict[str, Any]:
+    root = Path()
     written = _parse_time(str(report.get("generated_at", "")))
     later = [
         name
@@ -270,25 +323,57 @@ def relation_to_evaluation(
         for name in group["files"]
         if written is not None and _modified(root / name) > written
     ]
-    recorded_source = ((report.get("provenance") or {}).get("source_snapshot") or {}).get("sha256")
+    recorded_source = _mapping(_mapping(report.get("provenance")).get("source_snapshot")).get("sha256")
     current_source = take_snapshot(root).sha256
-    return {
-        "path": report_path.as_posix(),
-        "sha256": file_sha256(report_path),
-        "generated_at": report.get("generated_at"),
-        "identifiers_recorded_in_the_evaluation": rows,
-        "build_artifacts_modified_after_the_evaluation": later,
-        "consistent": all(row["match"] for row in rows) and not later and written is not None,
-        "source_snapshot_recorded_in_the_evaluation": recorded_source,
-        "source_snapshot_now": current_source,
-        "source_now_is_the_evaluated_source": recorded_source == current_source,
-        "statement": (
-            "These inputs were fingerprinted after the evaluation was written, not while it ran. Every "
-            "identifier the evaluation recorded of its inputs is compared above, and build artifacts "
-            "modified after it are listed. Agreement shows that the current inputs are consistent with "
-            "the evaluation; a reproduction run is the stronger check."
-        ),
-    }
+    relation: dict[str, Any] = {"path": report_path.as_posix()}
+    if kind is not None:
+        relation["kind"] = kind
+    relation.update(
+        {
+            "sha256": file_sha256(report_path),
+            "generated_at": report.get("generated_at"),
+            "identifiers_recorded_in_the_evaluation": rows,
+            "build_artifacts_modified_after_the_evaluation": later,
+            "consistent": all(row["match"] for row in rows) and not later and written is not None,
+            "source_snapshot_recorded_in_the_evaluation": recorded_source,
+            "source_snapshot_now": current_source,
+            "source_now_is_the_evaluated_source": recorded_source == current_source,
+            "statement": (
+                "These inputs were fingerprinted after the evaluation was written, not while it ran. Every "
+                "identifier the evaluation recorded of its inputs is compared above, and build artifacts "
+                "modified after it are listed. Agreement shows that the current inputs are consistent with "
+                "the evaluation; a reproduction run is the stronger check."
+            ),
+        }
+    )
+    return relation
+
+
+def _recorded_path(text: str) -> str:
+    """A path as a report recorded it (Windows separators included), in the form the manifests use."""
+    return Path(text.replace("\\\\", "/").replace("\\", "/")).as_posix()
+
+
+def _hash_if_file(text: str) -> str | None:
+    """The SHA-256 of a file a report names, read only inside the repository: None for an absolute path, a
+    path that leaves the repository, or a file that does not exist or cannot be read."""
+    if not text:
+        return None
+    path = Path(_recorded_path(text))
+    try:
+        # resolved: an absolute path, a path through ".." and a link inside the repository that leads out of
+        # it all end outside, and none of them is read
+        if not path.resolve().is_relative_to(Path().resolve()):
+            return None
+        return file_sha256(path) if path.is_file() else None
+    except (OSError, ValueError):
+        return None
+
+
+def _mapping(value: Any) -> Mapping[str, Any]:
+    """A report's field when it is a mapping, else an empty one: a malformed report is compared, never
+    trusted."""
+    return value if isinstance(value, Mapping) else {}
 
 
 def differences_between_reports(first: Mapping[str, Any], second: Mapping[str, Any]) -> list[str]:

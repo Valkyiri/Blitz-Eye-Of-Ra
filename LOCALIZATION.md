@@ -30,8 +30,9 @@ identity, a score or a model input.
 
 **Keys** are dotted lower-case words, grouped by part of the page:
 
-- page and service: `page.*`, `language.*`, `service.*`, `notice.*`;
-- the three steps: `upload.*`, `result.*`, `unknown.*`, `score.*`, `ask.*`, `answer.*`;
+- page and service: `page.*`, `language.*`, `service.*`, `notice.*`, `network.*` (offline note, T3);
+- the three steps and their navigation: `journey.*` (T3), `upload.*`, `result.*`, `unknown.*`, `score.*`,
+  `ask.*`, `answer.*`, `request.*` (cancel, try again, time-out, stopped; T3);
 - statements and their checks: `claim.*`, `check.*`;
 - evidence: `evidence.*`, `card.*`, `view.*`;
 - the disclosure section and footer: `about.*`, `versions.*`, `footer.*`;
@@ -169,6 +170,23 @@ Adding a language is a product decision (D-Q38 for Arabic sets the pattern). It 
 5. **Tests:** `check_catalogs` must return no issue, and the scenarios of `tests/integration/test_page_locales.py`
    must run in the new language.
 
+### 1.9 The phone page (tourism product T3, D-042)
+
+T3 added 24 keys to every catalog (version 1.2.0); the French, Spanish and Arabic ones are drafts like the rest.
+
+- **What they name:** the camera button and its note (`upload.camera`, `upload.camera_note`), the drop zone on a
+  touch screen (`upload.choose_device`), the step links (`journey.*`, with their numbers written in each
+  language's digits), Cancel, Try again, the time-out and the stopped states (`request.*`), the offline note
+  (`network.offline`), the answer's heading (`answer.title`), and the landmark profile: its actions, its facts
+  and its technical details (`result.read_sources`, `result.ask_question`, `result.start_over`,
+  `result.profile_*`, `result.match_title`, `result.technical*`).
+- **No history in a catalog.** The profile's facts are counts and states from the service's catalogue
+  (reference photographs, text sources, whether the labels were audited), never a historical statement.
+- **States are drawn again in the new language.** A stopped request, a time-out, the offline note and the
+  profile are kept as keys and redrawn when the language changes, like every other text; no request is sent.
+- **Numbers and identifiers.** Counts use the language's digits; a landmark or site identifier is shown in its
+  Latin form, isolated (`<bdi lang="en">`) in another language.
+
 ## 2. Language catalog
 
 | | English | French | Spanish | Arabic |
@@ -176,7 +194,7 @@ Adding a language is a product decision (D-Q38 for Arabic sets the pattern). It 
 | Tag · native name | `en` · English | `fr` · Français | `es` · Español | `ar` · العربية |
 | Direction | ltr | ltr | ltr | **rtl** |
 | `intl_locale` (numbers, dates, plurals) | `en` | `fr` | `es` | `ar-EG` (Arabic-Indic digits) |
-| Catalog version · keys | 1.0.0 · 221 | 1.0.0 · 221 | 1.0.0 · 221 | 1.0.0 · 221 |
+| Catalog version · keys | 1.2.0 · 269 | 1.2.0 · 269 | 1.2.0 · 269 | 1.2.0 · 269 |
 | Review state | `source` | `draft`: made with an AI assistant, not reviewed | `draft`: as French | `draft`: as French |
 | Landmark names | registry (`name_en`) | `landmarks.json` 1.0.0, draft | `landmarks.json` 1.0.0, draft | registry (`name_ar`) |
 | Conventions | the page's own words | vous; no-break space before `: ; ? !` and inside « »; typographic apostrophe | tú; opening ¿ before a question; « » around a quoted question; accents kept | Modern Standard Arabic (provisional, D-Q38); Arabic comma ، and question mark ؟; « » quotation marks |
@@ -229,7 +247,11 @@ PENDING, and the process is open (D-Q39, D-Q40). An agent never sets `reviewed`.
 **Run all of them:**
 
 ```bash
-uv run pytest tests/unit/test_locales.py tests/integration/test_page_locales.py tests/integration/test_demo_ui.py tests/integration/test_demo_page_script.py
+uv run pytest tests/unit/test_locales.py tests/integration/test_page_locales.py tests/integration/test_demo_ui.py tests/integration/test_demo_page_script.py tests/integration/test_page_mobile.py
+```
+
+```bash
+uv run eye-of-ra check-locales
 ```
 
 **What each covers:**
@@ -253,6 +275,12 @@ uv run pytest tests/unit/test_locales.py tests/integration/test_page_locales.py 
   - the locale routes, packaging and the language selector;
   - catalogs without addresses or markup;
   - the stylesheet's logical-direction rule.
+- **`tests/integration/test_page_mobile.py`** (T3): camera input, cancel, try again and time-out, offline,
+  focus, the landmark profile in four languages (Arabic included), and the stylesheet's touch-target rules.
+- **`eye-of-ra check-locales`** (T3, also a CI step): the four catalogs, the localized landmark names and the
+  question lexicon, fail-closed.
+- **`tests/js/layout_probe.js`** (T3, in a browser, not in the suite): horizontal overflow, clipped controls,
+  touch targets and text contrast at the width, language and state the page is in.
 
 ### 3.3 Manual browser check (for each release of the page)
 
@@ -278,5 +306,8 @@ uv run pytest tests/unit/test_locales.py tests/integration/test_page_locales.py 
 6. **Use the keyboard only.** Tab through the selector, the file input, the buttons, the citations and the
    evidence links. The focus ring must stay visible in both directions.
 7. **Try an unknown photograph.** "غير معروف" is shown, with no name outside the collapsed candidate list.
+8. **At 320, 375 and 430 CSS pixels** (T3), in each language, run `layoutProbe()` from `tests/js/layout_probe.js`
+   at the opening, after an identification and an answer, and for an unknown photograph: `overflow` 0 and empty
+   `small`, `clipped` and `lowContrast`.
 
 The T1 report records the results of this check: reports/product_t1_multilingual_foundation.md.

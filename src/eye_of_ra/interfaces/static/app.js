@@ -10,6 +10,12 @@
 // as English text. Changing the language re-renders what is shown from what the service returned; the
 // landmark, the scores, the decision and the citations do not change. The chosen language lives in the
 // address (?lang=); nothing is stored on the device.
+//
+// Phones (tourism product T3): a photograph is taken through the file input (its capture hint hands over to
+// the device's own camera application; the page never opens a camera itself), a request can be cancelled, a
+// failed request can be tried again with the same photograph and question, a stalled connection ends after
+// CLIENT_TIMEOUT_MS, the page says when the device is offline, and the focus never stays on a control that
+// has just been disabled or hidden.
 "use strict";
 
 (() => {
@@ -22,6 +28,15 @@
     metaDescription: byId("meta-description"),
     dropzone: byId("dropzone"),
     fileInput: byId("file-input"),
+    cameraInput: byId("camera-input"),
+    offlineNote: byId("offline-note"),
+    journey: ["journey-photo", "journey-result", "journey-ask"].map(byId),
+    resultTitle: byId("result-title"),
+    resultCancel: byId("result-cancel"),
+    resultRetry: byId("result-retry"),
+    answerTitle: byId("answer-title"),
+    answerCancel: byId("answer-cancel"),
+    answerRetry: byId("answer-retry"),
     uploadHint: byId("upload-hint"),
     preview: byId("preview"),
     previewImage: byId("preview-image"),
@@ -78,6 +93,14 @@
     uploadProblem: null,
     shown: { decision: null, answer: null, evidence: null },
     failure: { result: null, answer: null },
+    // T3: what the request in flight is drawing (the result panel, the answer, or both), the request whose
+    // failure each panel shows (to try it again), a request the visitor stopped, the stall timer and whether
+    // the device is offline.
+    pending: { result: false, answer: false },
+    failed: { result: null, answer: null },
+    stopped: { result: false, answer: false },
+    timer: null,
+    offline: false,
   };
 
   // ----- languages -------------------------------------------------------------------------------------
@@ -306,6 +329,7 @@
     if (state.shown.evidence) renderEvidence(...state.shown.evidence);
     if (state.failure.result) ui.resultError.textContent = errorText(state.failure.result);
     if (state.failure.answer) ui.answerError.textContent = errorText(state.failure.answer);
+    refreshControls();
   }
 
   const DEFAULT_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -314,6 +338,13 @@
   const LABEL = /^[VT][0-9]{1,3}$/;
   const CHECKS = ["citation_validity", "verbatim_integrity", "entity_scope", "question_relevance", "temporal_support", "factual_support"];
   const ANSWER_PILL = { answered: "pill-identified", qualified: "pill-caution", unanswered: "pill-neutral", abstained: "pill-neutral" };
+  // A request that has not been answered after this long is stopped and offered again (a stalled mobile
+  // connection). It is beyond what the service's own default bounds add up to (a 30-second wait for a slot, 30
+  // seconds for the upload, 60 seconds of processing); a service configured with longer bounds needs it longer.
+  const CLIENT_TIMEOUT_MS = 150000;
+  // Failures that the same photograph and question may not meet a second time: the connection, a busy or slow
+  // service. A refused file or question fails again, so it is not offered again.
+  const RETRYABLE = ["network", "timeout", "unreadable", "overloaded", "processing_timeout", "request_timeout", "internal_error", "http_error"];
 
   class ServiceError extends Error {
     constructor(code, detail, status) {
@@ -330,9 +361,14 @@
     if (!(error instanceof ServiceError) || error.code === "page") return t("page.error");
     if (error.code === "network") return t("error.network");
     if (error.code === "unreadable") return t("error.unreadable");
+    if (error.code === "timeout") return t("request.timeout");
     if (i18n.locale === SOURCE_LOCALE) return error.detail || t("error.status", { status: error.status });
     if (has(`error.${error.code}`)) return t(`error.${error.code}`);
     return t("error.unknown", { code: error.code });
+  }
+
+  function retryable(error) {
+    return error instanceof ServiceError && RETRYABLE.includes(error.code);
   }
 
   // ----- small helpers ---------------------------------------------------------------------------------
@@ -482,6 +518,7 @@
     ui.service.textContent = ui.textsMissing.textContent;
     show(ui.textsMissing, true);
     ui.fileInput.disabled = true;
+    ui.cameraInput.disabled = true;
     if (ui.language) ui.language.disabled = true;
   }
 
@@ -510,6 +547,7 @@
     }
     ui.uploadHint.textContent = t("upload.hint_limit", { types: typeNames(limits.allowed_image_types), size: formatBytes(limits.max_image_bytes) });
     ui.fileInput.setAttribute("accept", limits.allowed_image_types.join(","));
+    ui.cameraInput.setAttribute("accept", limits.allowed_image_types.join(","));
     ui.questionInput.setAttribute("maxlength", String(limits.max_question_chars));
     ui.questionHint.textContent = t("ask.hint_limit", { count: limits.max_question_chars });
     ui.privacyNote.textContent = t(limits.images_persisted ? "upload.privacy_kept" : "upload.privacy");
@@ -569,8 +607,9 @@
   }
 
   function renderPlaceholders() {
-    ui.resultPlaceholder.textContent = state.available || !state.unavailable ? t("result.placeholder") : `${unavailableText()} ${t("result.setup_steps")}`;
-    ui.answerPlaceholder.textContent = t("answer.placeholder");
+    if (state.stopped.result) ui.resultPlaceholder.textContent = t("request.stopped_result");
+    else ui.resultPlaceholder.textContent = state.available || !state.unavailable ? t("result.placeholder") : `${unavailableText()} ${t("result.setup_steps")}`;
+    ui.answerPlaceholder.textContent = state.stopped.answer ? t("request.stopped_answer") : t("answer.placeholder");
     if (!state.shown.evidence) ui.evidencePlaceholder.textContent = t("evidence.placeholder");
   }
 
@@ -578,8 +617,15 @@
 
   function wire() {
     ui.fileInput.addEventListener("change", () => selectFile(ui.fileInput.files && ui.fileInput.files[0]));
+    ui.cameraInput.addEventListener("change", () => selectFile(ui.cameraInput.files && ui.cameraInput.files[0]));
     ui.identifyButton.addEventListener("click", () => identify());
     ui.resetButton.addEventListener("click", () => reset());
+    for (const button of [ui.resultCancel, ui.answerCancel]) button.addEventListener("click", () => stopRequest());
+    ui.resultRetry.addEventListener("click", () => retry("result"));
+    ui.answerRetry.addEventListener("click", () => retry("answer"));
+    window.addEventListener("offline", () => setOffline(true));
+    window.addEventListener("online", () => setOffline(false));
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) setOffline(true);
     ui.askForm.addEventListener("submit", (event) => {
       event.preventDefault();
       ask(ui.questionInput.value);
@@ -653,6 +699,7 @@
       state.file = null;
       state.uploadProblem = problem;
       ui.fileInput.value = "";
+      ui.cameraInput.value = "";
       renderUploadProblem();
       show(ui.uploadError, true);
       show(ui.preview, false);
@@ -662,6 +709,9 @@
     state.uploadProblem = null;
     show(ui.uploadError, false);
     state.file = file;
+    // The file is held; both inputs are emptied, so that the next choice in either is always seen.
+    ui.fileInput.value = "";
+    ui.cameraInput.value = "";
     state.previewUrl = URL.createObjectURL(file);
     show(ui.previewImage, true);
     ui.previewImage.src = state.previewUrl;
@@ -684,6 +734,7 @@
     state.file = null;
     state.uploadProblem = null;
     ui.fileInput.value = "";
+    ui.cameraInput.value = "";
     ui.questionInput.value = "";
     show(ui.preview, false);
     show(ui.uploadError, false);
@@ -691,10 +742,15 @@
     ui.fileInput.focus();
   }
 
+  // Stops the request in flight, if any, without drawing anything: the caller says what the page shows next.
   function cancel() {
     if (state.controller) state.controller.abort();
+    if (state.timer !== null) clearTimeout(state.timer);
+    state.timer = null;
     state.controller = null;
     state.busy = false;
+    state.pending = { result: false, answer: false };
+    settle();
   }
 
   function refreshControls() {
@@ -703,7 +759,25 @@
     ui.askButton.disabled = !usable;
     ui.questionInput.disabled = !(Boolean(state.file) && state.available);
     for (const chip of ui.suggestions.querySelectorAll("button")) chip.disabled = !usable;
+    for (const button of ui.resultBody.querySelectorAll(".needs-photo")) button.disabled = !usable;
     show(ui.resetButton, Boolean(state.file));
+    show(ui.resultCancel, state.busy && state.pending.result);
+    show(ui.answerCancel, state.busy && state.pending.answer);
+    show(ui.resultRetry, !state.busy && retryable(state.failure.result) && state.failed.result !== null);
+    show(ui.answerRetry, !state.busy && retryable(state.failure.answer) && state.failed.answer !== null);
+    show(ui.answerTitle, !ui.answerBody.hidden || !ui.answerError.hidden);
+    // The step the visitor is at: the answer, else the result, else the photograph.
+    const step = !ui.answerTitle.hidden ? 2 : !ui.resultBody.hidden || !ui.resultError.hidden ? 1 : 0;
+    ui.journey.forEach((link, index) => {
+      if (!link) return;
+      if (index === step) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function setOffline(offline) {
+    state.offline = offline;
+    show(ui.offlineNote, offline);
   }
 
   function clearResults() {
@@ -716,6 +790,8 @@
     }
     state.shown = { decision: null, answer: null, evidence: null };
     state.failure = { result: null, answer: null };
+    state.failed = { result: null, answer: null };
+    state.stopped = { result: false, answer: false };
     state.highlighted = null;
     ui.evidencePlaceholder.textContent = t("evidence.placeholder");
     if (state.available) ui.resultPlaceholder.textContent = t("result.placeholder");
@@ -736,7 +812,39 @@
     return form;
   }
 
+  // The controls that start a request are disabled while it runs, and what the request replaces is hidden or
+  // emptied when it starts. A visitor whose focus is on one of them is taken to the Cancel button of the
+  // request, so that the focus is never left on a disabled, hidden or removed element.
+  function focusWillBeLost(kind) {
+    const active = document.activeElement;
+    if (!active || !active.classList) return false;
+    if ([ui.identifyButton, ui.askButton, ui.resultRetry, ui.answerRetry].includes(active)) return true;
+    if (active.classList.contains("chip") || active.classList.contains("needs-photo")) return true;
+    const emptied = [];
+    if (kind === "ask") emptied.push(ui.answerTitle, ui.answerBody, ui.textList, ui.visualList);
+    if (kind === "identify") emptied.push(ui.answerTitle, ui.answerBody);
+    if (kind === "identify" || ui.resultBody.hidden) emptied.push(ui.resultBody);
+    return emptied.some((element) => element === active || element.contains(active));
+  }
+
+  // Whether the focus is on nothing, on a Cancel button about to be hidden, or on an element the answer has
+  // just replaced or hidden (a browser moves such a focus to the page itself).
+  function lostFocus() {
+    const active = document.activeElement;
+    if (!active || active === document.body || active === ui.resultCancel || active === ui.answerCancel) return true;
+    return active.isConnected === false || (typeof active.closest === "function" && active.closest("[hidden]") !== null);
+  }
+
+  // After a request, a focus that was lost goes to what the request produced (or to "Try again"); a focus the
+  // visitor moved elsewhere in the meantime (the language, the question) stays where it is.
+  function settleFocus(kind, lost) {
+    if (!lost) return;
+    if (kind === "identify") (ui.resultRetry.hidden ? ui.resultTitle : ui.resultRetry).focus();
+    else (ui.answerRetry.hidden ? ui.answerTitle : ui.answerRetry).focus();
+  }
+
   function begin(kind) {
+    const fromTrigger = focusWillBeLost(kind);
     cancel();
     state.busy = true;
     state.highlighted = null;
@@ -744,41 +852,76 @@
     // A question about a photograph that is already identified leaves that result where it is. What is hidden
     // here is forgotten, so that a change of language during the request does not show it again.
     if (kind === "identify" || ui.resultBody.hidden) {
+      state.pending.result = true;
+      state.stopped.result = false;
       state.shown.decision = null;
       show(ui.resultPlaceholder, false);
       show(ui.resultError, false);
       show(ui.resultBody, false);
       show(ui.resultLoading, true);
       state.failure.result = null;
+      state.failed.result = null;
       ui.result.setAttribute("aria-busy", "true");
     }
+    // Identifying again starts the result over: the answer to the previous result goes with it, since its
+    // citation buttons would point at evidence that is no longer shown.
+    if (kind === "identify") {
+      state.shown.answer = null;
+      state.failure.answer = null;
+      state.failed.answer = null;
+      state.stopped.answer = false;
+      show(ui.answerBody, false);
+      show(ui.answerError, false);
+      show(ui.answerPlaceholder, true);
+    }
     if (kind === "ask") {
+      state.pending.answer = true;
+      state.stopped.answer = false;
       state.shown.answer = null;
       show(ui.answerPlaceholder, false);
       show(ui.answerError, false);
       show(ui.answerBody, false);
       show(ui.answerLoading, true);
       state.failure.answer = null;
+      state.failed.answer = null;
       ui.answer.setAttribute("aria-busy", "true");
+      // The passages and citation labels of the previous answer go: a stopped, failed or timed-out question
+      // must not leave cards that cite an answer no longer shown.
+      if (state.shown.evidence) {
+        const [visual, , , identified] = state.shown.evidence;
+        renderEvidence(visual, [], new Map(), identified);
+      }
     }
+    // A placeholder shown again later (after a failure) says what is true now, not "Stopped".
+    renderPlaceholders();
     refreshControls();
+    if (fromTrigger) (kind === "ask" ? ui.answerCancel : ui.resultCancel).focus();
     return state.controller;
   }
 
-  function finish(controller) {
-    if (state.controller !== controller) return false;
-    state.busy = false;
-    state.controller = null;
+  // The loading state of the request that just ended goes away.
+  function settle() {
     show(ui.resultLoading, false);
     show(ui.answerLoading, false);
     ui.result.setAttribute("aria-busy", "false");
     ui.answer.setAttribute("aria-busy", "false");
+  }
+
+  function finish(controller) {
+    if (state.controller !== controller) return false;
+    if (state.timer !== null) clearTimeout(state.timer);
+    state.timer = null;
+    state.busy = false;
+    state.controller = null;
+    state.pending = { result: false, answer: false };
+    settle();
     refreshControls();
     return true;
   }
 
-  function fail(error, kind) {
+  function fail(error, kind, sent) {
     if (kind === "ask") {
+      state.failed.answer = sent || null;
       // The message belongs to the question. What was identified before stays; if nothing was, the result
       // panel goes back to its opening sentence.
       state.failure.answer = error;
@@ -790,21 +933,69 @@
       return;
     }
     state.failure.result = error;
+    state.failed.result = sent || null;
     state.shown.decision = null;
     ui.resultError.textContent = errorText(error);
     show(ui.resultBody, false);
     show(ui.resultError, true);
   }
 
-  async function request(kind, path, question) {
+  // The visitor stopped the request: nothing it would have shown appears, the photograph stays chosen, and the
+  // focus goes back to the control that starts it again. The service may still finish the work it had begun;
+  // it keeps nothing of it.
+  function stopRequest() {
+    if (!state.busy) return;
+    const { result, answer } = state.pending;
+    cancel();
+    settle();
+    if (result) {
+      state.stopped.result = true;
+      show(ui.resultPlaceholder, true);
+    }
+    if (answer) {
+      state.stopped.answer = true;
+      show(ui.answerPlaceholder, true);
+    }
+    renderPlaceholders();
+    refreshControls();
+    (answer ? ui.questionInput : ui.identifyButton).focus();
+  }
+
+  // A connection that stalls is not waited on for ever: the request ends as a time-out that can be tried again.
+  function armTimer(controller, kind, sent) {
+    state.timer = setTimeout(() => {
+      if (state.controller !== controller) return;
+      cancel();
+      fail(new ServiceError("timeout"), kind, sent);
+      refreshControls();
+      settleFocus(kind, lostFocus());
+    }, CLIENT_TIMEOUT_MS);
+  }
+
+  // "Try again" sends the request whose failure the panel shows once more: the same photograph, question and
+  // language, whatever was asked since.
+  function retry(panel) {
+    const sent = state.failed[panel];
+    const failure = panel === "result" ? state.failure.result : state.failure.answer;
+    if (!sent || !retryable(failure)) return;
+    request(sent.kind, sent.kind === "ask" ? "/v1/ask" : "/v1/identify", sent.question, sent.locale);
+  }
+
+  async function request(kind, path, question, locale) {
     if (!state.file || state.busy || !state.available) return;
+    const sent = { kind, question, locale };
     const controller = begin(kind);
+    armTimer(controller, kind, sent);
     let body;
     try {
-      body = await call(path, { method: "POST", body: upload(question, kind === "ask" ? i18n.locale : null), signal: controller.signal });
+      body = await call(path, { method: "POST", body: upload(question, kind === "ask" ? locale : null), signal: controller.signal });
     } catch (error) {
       if (error && error.name === "AbortError") return;
-      if (finish(controller)) fail(error, kind);
+      if (finish(controller)) {
+        fail(error, kind, sent);
+        refreshControls();
+        settleFocus(kind, lostFocus());
+      }
       return;
     }
     if (!finish(controller)) return;
@@ -820,18 +1011,27 @@
         renderEvidence(body.visual_evidence || [], [], new Map(), identified);
       }
     } catch {
-      // An answer this page cannot display is shown as that, never as a half-filled or empty panel.
-      state.shown = { decision: null, answer: null, evidence: null };
-      fail(new ServiceError("page"), kind);
+      // An answer this page cannot display is shown as that, never as a half-filled or empty panel. A
+      // recognition result already drawn for a question stays, and stays in the page's state, so that a change
+      // of language redraws it; the evidence of the answer that could not be shown goes.
+      const kept = kind === "ask" && !ui.resultBody.hidden ? state.shown.decision : null;
+      state.shown = { decision: kept, answer: null, evidence: null };
+      show(ui.answerBody, false);
+      show(ui.evidenceBody, false);
+      show(ui.evidencePlaceholder, true);
+      fail(new ServiceError("page"), kind, sent);
     }
+    refreshControls();
+    // Measured after drawing: a focus on an element the answer replaced counts as lost.
+    settleFocus(kind, lostFocus());
   }
 
   function identify() {
-    return request("identify", "/v1/identify", null);
+    return request("identify", "/v1/identify", null, null);
   }
 
   function ask(rawQuestion) {
-    return request("ask", "/v1/ask", String(rawQuestion || "").trim());
+    return request("ask", "/v1/ask", String(rawQuestion || "").trim(), i18n.locale);
   }
 
   // ----- recognition result ----------------------------------------------------------------------------
@@ -862,23 +1062,30 @@
       }
       if (siteLevel) parts.push(callout("info", t("result.site_title"), t("result.site_text")));
       if (weak) parts.push(callout("caution", t("result.weak_title"), t("result.weak_text")));
+      parts.push(resultActions(true));
+      if (landmark && !siteLevel) parts.push(profileFacts(landmark));
+      parts.push(node("h4", { className: "result-subtitle", text: t("result.match_title") }));
       parts.push(scoreBlock(decision, body.versions, false));
       parts.push(callout("info", t("result.coverage_title"), t("result.coverage_text", { count: supported })));
+      parts.push(technicalDetails(top, siteLevel));
     } else {
       parts.push(node("span", { className: "pill pill-unknown", text: t("result.not_identified") }));
       parts.push(node("h3", { className: "result-name", text: t("result.unknown") }));
       const reason = `unknown.${decision.reason}`;
       parts.push(node("p", { className: "result-where", text: has(reason) ? t(reason) : t("unknown.default") }));
-      if (body.site_hint) {
-        const names = body.site_hint.candidate_landmark_ids.map(landmarkName).join(t("format.list_separator"));
-        parts.push(callout("info", t("result.possible_site_title"), node("span", {}, tParts("result.possible_site_text", { names }))));
-      }
+      // A possible site names landmarks: like the candidates, it is listed only inside the collapsed block, so
+      // that an unknown photograph is never given a name outside it (PA-T1.5).
+      const names = body.site_hint ? body.site_hint.candidate_landmark_ids.map(landmarkName).join(t("format.list_separator")) : null;
+      const hint = names === null ? null : callout("info", t("result.possible_site_title"), node("span", {}, tParts("result.possible_site_text", { names })));
       parts.push(callout("info", t("result.meaning_title"), t("result.meaning_text", { count: supported })));
-      if (decision.hypotheses.length) {
+      parts.push(resultActions(false));
+      if (decision.hypotheses.length || hint) {
         const details = node("details", { className: "details" }, [
-          node("summary", { text: t("result.candidates") }),
-          scoreBlock(decision, body.versions, true),
-          node(
+          node("summary", { text: decision.hypotheses.length ? t("result.candidates") : t("result.possible_site_title") }),
+          hint,
+          decision.hypotheses.length ? scoreBlock(decision, body.versions, true) : null,
+          decision.hypotheses.length
+            ? node(
             "ul",
             { className: "candidate-list" },
             decision.hypotheses.slice(0, 4).map((hypothesis) =>
@@ -887,7 +1094,8 @@
                 node("span", { text: t("result.candidate_score", { score: fixed(hypothesis.score) }) }),
               ]),
             ),
-          ),
+          )
+            : null,
         ]);
         parts.push(details);
       }
@@ -896,6 +1104,54 @@
     ui.resultBody.replaceChildren(...parts.filter(Boolean));
     show(ui.resultPlaceholder, false);
     show(ui.resultBody, true);
+  }
+
+  // What a tourist does next. An identified photograph offers what the sources say about it and a question; an
+  // unknown one offers only another photograph (nothing is known to read about).
+  function resultActions(identified) {
+    const buttons = [];
+    if (identified) {
+      buttons.push(actionButton("result.read_sources", "button-primary needs-photo", () => ask("")));
+      buttons.push(actionButton("result.ask_question", "button-quiet", () => ui.questionInput.focus()));
+    }
+    buttons.push(actionButton("result.start_over", "button-quiet", () => reset()));
+    refreshActions(buttons);
+    return node("div", { className: "actions result-actions" }, buttons);
+  }
+
+  function actionButton(key, kinds, handler) {
+    const button = node("button", { className: `button ${kinds} action-button`, text: t(key), attrs: { type: "button" } });
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function refreshActions(buttons) {
+    const usable = Boolean(state.file) && state.available && !state.busy;
+    for (const button of buttons) if (button.classList.contains("needs-photo")) button.disabled = !usable;
+  }
+
+  // What the catalogue of this service holds about the landmark: counts and the state of its labels. Nothing
+  // historical: that comes only from the cited sources.
+  function profileFacts(landmark) {
+    const items = [
+      node("li", { text: t("result.profile_images", { count: landmark.reference_images }) }),
+      node("li", { text: t("result.profile_sources", { count: landmark.text_sources }) }),
+    ];
+    if (landmark.validation_status !== "validated") items.push(node("li", { text: t("result.profile_unaudited") }));
+    return node("ul", { className: "facts" }, items);
+  }
+
+  // The stable identifiers behind the name, for a visitor who wants to report or compare a result.
+  function technicalDetails(top, siteLevel) {
+    const rows = siteLevel ? [["result.technical_site", top.site_id]] : [["result.technical_landmark", top.landmark_id]];
+    return node("details", { className: "details" }, [
+      node("summary", { text: t("result.technical") }),
+      node(
+        "dl",
+        { className: "versions" },
+        rows.flatMap(([key, value]) => [node("dt", { text: t(key) }), node("dd", {}, [isolate(String(value), "en")])]),
+      ),
+    ]);
   }
 
   function scoreBlock(decision, versions, below) {

@@ -1,5 +1,10 @@
 /* Blitz: Eye of Ra demonstration page. Dark navy ground, sandstone text, gold structure, turquoise for
-   anything a person can act on. No external fonts or images: the page is self-contained. */
+   anything a person can act on. No external fonts or images: the page is self-contained.
+
+   Phone first (tourism product T3): one column from 320 CSS pixels up, every control a touch target of at
+   least 44 × 44 CSS pixels (--tap), text at 16 px or more in fields (no zoom on focus), layout by logical
+   direction so that Arabic mirrors, no animation for a visitor who asks for reduced motion, and wider
+   screens only add columns. */
 
 :root {
   --navy-950: #070f1c;
@@ -23,6 +28,10 @@
   --control-line: rgba(217, 181, 106, 0.72);
   --radius: 14px;
   --radius-small: 9px;
+  /* the smallest touch target: 44 CSS pixels */
+  --tap: 2.75rem;
+  /* the side gutter, and the notch of a phone held sideways (the same on both sides, so either direction) */
+  --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --arabic: "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
@@ -37,10 +46,12 @@
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  min-width: 0;
   background:
     radial-gradient(1200px 520px at 85% -120px, rgba(82, 199, 186, 0.1), transparent 70%),
     radial-gradient(900px 480px at 0% -80px, rgba(217, 181, 106, 0.1), transparent 70%),
@@ -49,6 +60,9 @@ body {
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.6;
+  /* a long address, name or word never pushes the page wider than the screen */
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: rgba(82, 199, 186, 0.2);
 }
 
 h1,
@@ -63,14 +77,19 @@ h4 {
 }
 
 h2 {
-  font-size: 1.55rem;
-  margin-bottom: 1.1rem;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
 }
 
 h3 {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   margin-bottom: 0.6rem;
   color: var(--gold-300);
+}
+
+/* a heading the page moves the focus to after a request: it stays clear of the top edge */
+[tabindex="-1"] {
+  scroll-margin-block-start: 1rem;
 }
 
 p {
@@ -91,7 +110,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--turquoise-400);
+  outline: 3px solid var(--turquoise-400);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -113,6 +132,9 @@ a:hover {
   inset-inline-start: 1rem;
   top: -4rem;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   padding: 0.6rem 1rem;
   background: var(--gold-400);
   color: var(--navy-950);
@@ -151,10 +173,10 @@ a:hover {
 .masthead-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 1.6rem 1.25rem 1.5rem;
+  padding: 1.1rem var(--gutter) 1.1rem;
   display: grid;
-  gap: 0.9rem 2rem;
-  grid-template-columns: 1fr;
+  gap: 0.75rem 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "brand" "tagline" "language" "status";
   align-items: center;
 }
@@ -163,12 +185,13 @@ a:hover {
   grid-area: brand;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
 .brand-mark {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 2.75rem;
+  height: 2.75rem;
   flex: none;
   fill: none;
   stroke: var(--gold-400);
@@ -191,7 +214,7 @@ a:hover {
 }
 
 .brand-name {
-  font-size: 2.1rem;
+  font-size: 1.75rem;
   letter-spacing: 0.03em;
 }
 
@@ -200,7 +223,7 @@ a:hover {
   margin: 0;
   color: var(--sand-200);
   font-family: var(--serif);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   max-width: 34rem;
 }
 
@@ -214,15 +237,17 @@ a:hover {
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-200);
   background: rgba(16, 31, 54, 0.7);
+  max-width: 100%;
 }
 
 .service-status::before {
   content: "";
   width: 0.6rem;
   height: 0.6rem;
+  flex: none;
   border-radius: 50%;
   background: var(--sand-400);
 }
@@ -236,14 +261,14 @@ a:hover {
 }
 
 .research-notice {
-  margin: 1.6rem auto 0;
-  padding: 0.85rem 1.1rem;
+  margin: 1.25rem auto 0;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--line-strong);
   border-inline-start: 4px solid var(--gold-400);
   border-radius: var(--radius-small);
   background: rgba(217, 181, 106, 0.08);
   color: var(--sand-50);
-  width: calc(min(1180px, 100%) - 2.5rem);
+  width: calc(min(1180px, 100%) - 2 * var(--gutter));
 }
 
 /* In another language the notice is shown in English, word for word, and its draft translation below it. */
@@ -258,14 +283,60 @@ a:hover {
   letter-spacing: 0.02em;
 }
 
+/* Network: the live region is always there; the note inside it appears when the device goes offline. */
+
+.network-status {
+  width: calc(min(1180px, 100%) - 2 * var(--gutter));
+  margin: 0 auto;
+}
+
+/* Steps of the visit: three anchors, the current one marked (aria-current), not by colour alone. */
+
+.journey {
+  width: calc(min(1180px, 100%) - 2 * var(--gutter));
+  margin: 1rem auto 0;
+}
+
+.journey-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.journey-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: rgba(16, 31, 54, 0.6);
+  color: var(--sand-200);
+  font-size: 0.88rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.journey-link[aria-current="step"] {
+  border-color: var(--gold-400);
+  border-block-end-width: 3px;
+  color: var(--sand-50);
+  font-weight: 700;
+}
+
 /* Layout */
 
 .layout {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  padding: 1rem var(--gutter) 2.5rem;
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -273,14 +344,15 @@ a:hover {
   background: linear-gradient(180deg, rgba(23, 43, 73, 0.55), rgba(16, 31, 54, 0.85));
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 1.5rem 1.35rem 1.6rem;
+  padding: 1.15rem 1rem 1.25rem;
   box-shadow: 0 18px 40px rgba(3, 8, 16, 0.35);
   min-width: 0;
+  scroll-margin-block-start: 1rem;
 }
 
 .step {
   margin: 0 0 0.35rem;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--gold-400);
@@ -292,18 +364,24 @@ a:hover {
 }
 
 .fine-print {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
   margin: 0.8rem 0 0;
 }
 
-/* Upload */
+/* Upload: a camera button (phones open their camera application), and a drop zone that is also the file
+   chooser. On a touch screen the drop zone says "choose", since nothing can be dropped there. */
+
+.capture {
+  display: grid;
+  gap: 0.75rem;
+}
 
 .dropzone {
   display: grid;
   justify-items: center;
   gap: 0.25rem;
-  padding: 2rem 1rem;
+  padding: 1.25rem 1rem;
   border: 2px dashed var(--control-line);
   border-radius: var(--radius);
   background: rgba(7, 15, 28, 0.35);
@@ -319,25 +397,30 @@ a:hover {
   background: rgba(82, 199, 186, 0.08);
 }
 
-.dropzone:focus-within {
-  outline: 2px solid var(--turquoise-400);
+.dropzone:focus-within,
+.button-camera:focus-within {
+  outline: 3px solid var(--turquoise-400);
   outline-offset: 3px;
 }
 
 .dropzone-icon {
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
   fill: none;
   stroke: var(--gold-400);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
 }
 
 .dropzone-title {
   font-family: var(--serif);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+}
+
+.dropzone-touch {
+  display: none;
 }
 
 .dropzone-or,
@@ -353,13 +436,13 @@ a:hover {
 }
 
 .preview {
-  margin: 1.1rem 0 0;
+  margin: 1rem 0 0;
 }
 
 .preview img {
   display: block;
   width: 100%;
-  max-height: 22rem;
+  max-height: min(22rem, 55vh);
   object-fit: contain;
   border-radius: var(--radius-small);
   border: 1px solid var(--line);
@@ -368,7 +451,7 @@ a:hover {
 
 .preview figcaption {
   margin-top: 0.45rem;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
   overflow-wrap: anywhere;
 }
@@ -377,18 +460,30 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
+}
+
+.actions .button {
+  flex: 1 1 auto;
 }
 
 .button {
   font: inherit;
   font-weight: 600;
-  padding: 0.7rem 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
   border-radius: 999px;
   border: 1px solid transparent;
   cursor: pointer;
-  min-height: 2.75rem;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  line-height: 1.3;
+  text-align: center;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
 }
 
 .button-primary {
@@ -411,9 +506,27 @@ a:hover {
   color: var(--turquoise-300);
 }
 
+.button-camera {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+}
+
+.button-icon {
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
 .button:disabled,
 .chip:disabled,
-.text-input:disabled {
+.text-input:disabled,
+.button-camera:has(input:disabled),
+.dropzone:has(input:disabled) {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -431,8 +544,19 @@ a:hover {
   color: #fbd3ca;
 }
 
+.message-warning {
+  border-color: rgba(242, 200, 116, 0.6);
+  border-inline-start-width: 4px;
+  background: rgba(242, 200, 116, 0.09);
+  color: var(--amber-300);
+}
+
+.message + .button {
+  margin-top: 0.75rem;
+}
+
 .texts-missing {
-  width: calc(min(1180px, 100%) - 2.5rem);
+  width: calc(min(1180px, 100%) - 2 * var(--gutter));
   margin: 1rem auto 0;
 }
 
@@ -441,7 +565,14 @@ a:hover {
   margin: 1rem auto;
 }
 
-/* Loading */
+/* Loading: the spinner and its sentence, with Cancel beside them */
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
 
 .loading {
   display: flex;
@@ -466,13 +597,13 @@ a:hover {
   }
 }
 
-/* Recognition result */
+/* Recognition result: the landmark, what to do next, what the service holds about it, then the match */
 
 .pill {
   display: inline-block;
   padding: 0.18rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -493,13 +624,14 @@ a:hover {
 }
 
 .result-name {
-  font-size: 2rem;
+  font-size: 1.65rem;
   margin: 0.7rem 0 0.15rem;
+  overflow-wrap: anywhere;
 }
 
 .result-name-ar {
   font-family: var(--arabic);
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   color: var(--gold-300);
   margin: 0 0 0.4rem;
   /* the paragraph is right-to-left; it lines up with the page, whatever the page's direction */
@@ -507,7 +639,7 @@ a:hover {
 }
 
 .result-name-alt {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   color: var(--gold-300);
   margin: 0 0 0.4rem;
   text-align: match-parent;
@@ -516,6 +648,33 @@ a:hover {
 .result-where {
   color: var(--sand-200);
   margin: 0 0 1rem;
+}
+
+.result-actions {
+  margin: 1rem 0 0.25rem;
+}
+
+.result-subtitle {
+  margin: 1.25rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.facts {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: rgba(7, 15, 28, 0.35);
+  display: grid;
+  gap: 0.3rem;
+  color: var(--sand-200);
+  font-size: 0.94rem;
 }
 
 .callout {
@@ -551,14 +710,15 @@ a:hover {
 }
 
 .score {
-  margin-top: 1.1rem;
+  margin-top: 0.6rem;
 }
 
 .score-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.92rem;
+  gap: 0.25rem 1rem;
+  font-size: 0.94rem;
   color: var(--sand-200);
 }
 
@@ -602,7 +762,7 @@ a:hover {
 }
 
 .score-legend {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
   margin: 0;
 }
@@ -610,13 +770,16 @@ a:hover {
 .details {
   margin-top: 1rem;
   border-top: 1px solid var(--line);
-  padding-top: 0.7rem;
+  padding-top: 0.25rem;
 }
 
 .details > summary {
   cursor: pointer;
   color: var(--turquoise-300);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  /* a touch target of at least 44 pixels that keeps the disclosure triangle (display: list-item) */
+  padding-block: 0.7rem;
+  min-height: var(--tap);
 }
 
 .details > summary:hover {
@@ -636,11 +799,12 @@ a:hover {
 .candidate-list li,
 .check-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.15rem 1rem;
   padding: 0.3rem 0;
   border-bottom: 1px dashed var(--line);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
 }
 
 .candidate-list li span:last-child,
@@ -654,7 +818,7 @@ a:hover {
 
 .field-label {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   color: var(--sand-200);
   margin-bottom: 0.4rem;
 }
@@ -665,16 +829,22 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.ask-row .button {
+  flex: 1 0 auto;
+}
+
 .text-input {
-  flex: 1 1 16rem;
+  flex: 1 1 14rem;
   min-width: 0;
   font: inherit;
+  /* 16 pixels: a phone does not zoom into the field on focus */
+  font-size: 1rem;
   color: var(--sand-50);
   background: var(--navy-950);
   border: 1px solid var(--control-line);
   border-radius: 999px;
-  padding: 0.7rem 1.1rem;
-  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  min-height: var(--tap);
 }
 
 .text-input::placeholder {
@@ -690,19 +860,25 @@ a:hover {
 
 .chip {
   font: inherit;
-  font-size: 0.9rem;
-  padding: 0.4rem 0.9rem;
+  font-size: 0.94rem;
+  line-height: 1.3;
+  padding: 0.45rem 0.95rem;
   border-radius: 999px;
   border: 1px solid var(--control-line);
   background: transparent;
   color: var(--sand-50);
   cursor: pointer;
-  min-height: 2.25rem;
+  min-height: var(--tap);
+  touch-action: manipulation;
 }
 
 .chip:hover:not(:disabled) {
   border-color: var(--turquoise-400);
   color: var(--turquoise-300);
+}
+
+.answer-title {
+  margin-bottom: 0.75rem;
 }
 
 .answer-head {
@@ -715,7 +891,7 @@ a:hover {
 
 .answer-question {
   font-family: var(--serif);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: var(--sand-200);
   margin: 0;
   overflow-wrap: anywhere;
@@ -730,15 +906,17 @@ a:hover {
 }
 
 .claim {
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
   background: rgba(7, 15, 28, 0.4);
+  min-width: 0;
 }
 
 .claim-text {
   margin: 0;
   font-size: 1.05rem;
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
@@ -747,7 +925,7 @@ a:hover {
   flex-wrap: wrap;
   gap: 0.4rem 0.6rem;
   margin-top: 0.55rem;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   color: var(--sand-400);
 }
 
@@ -763,19 +941,26 @@ a:hover {
   color: var(--amber-300);
 }
 
+/* A citation is a button inside a quoted sentence: still a full touch target */
 .cite {
   font: inherit;
-  font-size: 0.82em;
+  font-size: 0.86em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  margin: 0 0.12em;
-  padding: 0.05em 0.45em;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin: 0.1em 0.15em;
+  padding: 0 0.45em;
+  border-radius: 8px;
   border: 1px solid var(--turquoise-400);
   background: rgba(82, 199, 186, 0.12);
   color: var(--turquoise-300);
   cursor: pointer;
-  vertical-align: baseline;
+  vertical-align: middle;
+  touch-action: manipulation;
 }
 
 .cite:hover {
@@ -789,7 +974,7 @@ a:hover {
 
 .answer-footnote {
   margin-top: 1rem;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
 }
 
@@ -809,7 +994,7 @@ a:hover {
 }
 
 .card-grid {
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
 }
 
 .card {
@@ -818,7 +1003,7 @@ a:hover {
   background: rgba(7, 15, 28, 0.45);
   overflow: hidden;
   min-width: 0;
-  scroll-margin-top: 1.5rem;
+  scroll-margin-block: 1.5rem;
 }
 
 .card.is-highlighted {
@@ -840,21 +1025,22 @@ a:hover {
   aspect-ratio: 4 / 3;
   padding: 1rem;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
   background: var(--navy-950);
 }
 
 .card-body {
-  padding: 0.8rem 0.95rem 0.95rem;
-  font-size: 0.9rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+  font-size: 0.94rem;
 }
 
 .card-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.2rem 0.6rem;
   margin-bottom: 0.4rem;
 }
 
@@ -888,10 +1074,18 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+/* a link on a line of its own, and the address in the "This server" note, are touch targets */
+.card-credit a,
+.inline-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
 .card-passage {
   margin: 0.2rem 0 0.5rem;
   color: var(--sand-50);
-  font-size: 0.98rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -905,7 +1099,10 @@ a:hover {
 
 .text-button {
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.94rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   padding: 0;
   border: 0;
   background: none;
@@ -913,6 +1110,7 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* Disclosure */
@@ -923,7 +1121,7 @@ a:hover {
 
 .disclosure-lead {
   font-family: var(--serif);
-  font-size: 1.2rem;
+  font-size: 1.12rem;
   color: var(--sand-50);
   max-width: 52rem;
 }
@@ -937,16 +1135,17 @@ a:hover {
 
 .status-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0.1rem 1rem;
   padding: 0.4rem 0;
   border-bottom: 1px dashed var(--line);
 }
 
 .status-value {
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -997,7 +1196,7 @@ html[dir="rtl"] .coverage-name-alt {
 
 .coverage-meta {
   display: block;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   color: var(--sand-400);
 }
 
@@ -1022,13 +1221,14 @@ html[dir="rtl"] .coverage-name-alt {
 .versions {
   margin: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   gap: 0.25rem 1rem;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .versions dt {
   color: var(--sand-400);
+  overflow-wrap: anywhere;
 }
 
 .versions dd {
@@ -1038,12 +1238,16 @@ html[dir="rtl"] .coverage-name-alt {
   font-variant-numeric: tabular-nums;
 }
 
+.details .versions {
+  margin-top: 0.4rem;
+}
+
 .footer {
   border-top: 1px solid var(--line);
-  padding: 1.4rem 1.25rem 2.2rem;
+  padding: 1.4rem var(--gutter) max(2.2rem, env(safe-area-inset-bottom));
   text-align: center;
   color: var(--sand-400);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
 }
 
 .footer p {
@@ -1056,36 +1260,42 @@ html[dir="rtl"] .coverage-name-alt {
 .language {
   grid-area: language;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   justify-self: start;
+  max-width: 100%;
 }
 
 .language-label {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--sand-200);
 }
 
 .language-select {
   font: inherit;
-  font-size: 0.9rem;
+  /* 16 pixels: a phone does not zoom into the list on focus */
+  font-size: 1rem;
   color: var(--sand-50);
   background: var(--navy-950);
   border: 1px solid var(--control-line);
   border-radius: var(--radius-small);
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.6rem;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  max-width: 100%;
 }
 
 .language-select:focus-visible {
-  outline: 2px solid var(--gold-400);
+  outline: 3px solid var(--gold-400);
   outline-offset: 2px;
 }
 
 .language-draft {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 1.25rem 1rem;
-  font-size: 0.86rem;
+  padding: 0 var(--gutter) 1rem;
+  font-size: 0.88rem;
   color: var(--amber-300);
 }
 
@@ -1105,13 +1315,55 @@ html[dir="rtl"] .meter-fill {
   background: linear-gradient(to left, var(--gold-600), var(--gold-300));
 }
 
-/* Wider screens */
+/* Touch screens: nothing can be dropped, so the drop zone invites a choice instead. */
+
+@media (hover: none) and (pointer: coarse) {
+  .dropzone-title:not(.dropzone-touch),
+  .dropzone-or {
+    display: none;
+  }
+
+  .dropzone-touch {
+    display: block;
+  }
+}
+
+/* Wider screens add room and columns; nothing appears or disappears */
+
+@media (min-width: 480px) {
+  .masthead-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand language" "tagline tagline" "status status";
+  }
+
+  .button-camera {
+    width: auto;
+    justify-self: start;
+  }
+
+  .actions .button {
+    flex: 0 1 auto;
+  }
+}
 
 @media (min-width: 720px) {
   .masthead-inner {
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas: "brand language status" "tagline tagline tagline";
-    padding: 2rem 1.75rem 1.9rem;
+    padding-block: 1.6rem 1.5rem;
+  }
+
+  .brand-mark {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .brand-name {
+    font-size: 2.1rem;
+  }
+
+  .tagline {
+    font-size: 1.15rem;
   }
 
   .service-status {
@@ -1119,15 +1371,23 @@ html[dir="rtl"] .meter-fill {
   }
 
   .layout {
-    padding: 1.75rem 1.75rem 3.5rem;
-  }
-
-  .research-notice {
-    width: calc(min(1180px, 100%) - 3.5rem);
+    padding-block: 1.5rem 3.5rem;
   }
 
   .panel {
-    padding: 1.9rem 1.9rem 2rem;
+    padding: 1.75rem 1.75rem 1.9rem;
+  }
+
+  h2 {
+    font-size: 1.55rem;
+  }
+
+  .result-name {
+    font-size: 2rem;
+  }
+
+  .dropzone {
+    padding: 2rem 1rem;
   }
 
   .disclosure-grid {

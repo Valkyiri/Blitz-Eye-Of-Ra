@@ -2,8 +2,9 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1626">
   <meta id="meta-description" name="description" content="Research demonstration: identify a supported Egyptian landmark in a photograph and read what the cited sources say about it.">
   <title>Eye of Ra · landmark recognition demonstration</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b1626'/%3E%3Cpath d='M6 24C15 12 33 12 42 24C33 35 15 35 6 24Z' fill='none' stroke='%23d9b56a' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%2352c7ba'/%3E%3C/svg%3E">
@@ -48,24 +49,48 @@
 
   <p class="message message-error texts-missing" id="page-texts-missing" role="alert" data-i18n="page.texts_missing" hidden>The texts of this page could not be loaded, so it cannot be used. Reload the page to try again.</p>
 
+  <div class="network-status" id="network-status" role="status">
+    <p class="message message-warning" id="offline-note" data-i18n="network.offline" hidden>You are offline. A photograph can be identified again once the connection is back.</p>
+  </div>
+
+  <nav class="journey" id="journey" aria-label="Steps" data-i18n-attr="aria-label=journey.label">
+    <ol class="journey-list">
+      <li><a class="journey-link" id="journey-photo" href="#upload" data-i18n="journey.photo">1 · Photograph</a></li>
+      <li><a class="journey-link" id="journey-result" href="#result" data-i18n="journey.result">2 · Result</a></li>
+      <li><a class="journey-link" id="journey-ask" href="#ask" data-i18n="journey.ask">3 · Questions</a></li>
+    </ol>
+  </nav>
+
   <main id="main" class="layout">
 
     <section class="panel" id="upload" aria-labelledby="upload-title">
       <p class="step" data-i18n="upload.step">Step 1</p>
       <h2 id="upload-title" data-i18n="upload.title">Your photograph</h2>
-      <label class="dropzone" id="dropzone" for="file-input">
-        <svg class="dropzone-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <path d="M8 34V14a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" />
-          <path d="M8 31l9-9 8 8 5-5 10 10" />
-          <circle cx="31" cy="18" r="3" />
-        </svg>
-        <span class="dropzone-title" data-i18n="upload.drop">Drop a photograph here</span>
-        <span class="dropzone-or"><span data-i18n="upload.or">or</span> <span class="link-like" data-i18n="upload.choose">choose a file</span></span>
-        <span class="dropzone-hint" id="upload-hint">JPEG, PNG or WebP</span>
-        <input class="visually-hidden" type="file" id="file-input" accept="image/jpeg,image/png,image/webp">
-      </label>
+      <div class="capture">
+        <label class="button button-primary button-camera" id="camera-button" for="camera-input">
+          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 8h3l1.6-2.4A1.5 1.5 0 0 1 9.9 5h4.2a1.5 1.5 0 0 1 1.3.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+            <circle cx="12" cy="13" r="3.6" />
+          </svg>
+          <span data-i18n="upload.camera">Take a photograph</span>
+          <input class="visually-hidden" type="file" id="camera-input" accept="image/jpeg,image/png,image/webp" capture="environment">
+        </label>
+        <label class="dropzone" id="dropzone" for="file-input">
+          <svg class="dropzone-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path d="M8 34V14a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" />
+            <path d="M8 31l9-9 8 8 5-5 10 10" />
+            <circle cx="31" cy="18" r="3" />
+          </svg>
+          <span class="dropzone-title" data-i18n="upload.drop">Drop a photograph here</span>
+          <span class="dropzone-title dropzone-touch" data-i18n="upload.choose_device">Choose a photograph from your device</span>
+          <span class="dropzone-or"><span data-i18n="upload.or">or</span> <span class="link-like" data-i18n="upload.choose">choose a file</span></span>
+          <span class="dropzone-hint" id="upload-hint">JPEG, PNG or WebP</span>
+          <input class="visually-hidden" type="file" id="file-input" accept="image/jpeg,image/png,image/webp">
+        </label>
+      </div>
+      <p class="fine-print" id="camera-note" data-i18n="upload.camera_note">On a phone, “Take a photograph” opens the camera. Some browsers open your files instead. The page itself never turns the camera on.</p>
       <figure class="preview" id="preview" hidden>
-        <img id="preview-image" alt="The photograph you selected" data-i18n-attr="alt=upload.preview_alt">
+        <img id="preview-image" alt="The photograph you selected" data-i18n-attr="alt=upload.preview_alt" decoding="async">
         <figcaption id="preview-caption"></figcaption>
       </figure>
       <p class="message message-error" id="upload-error" role="alert" hidden></p>
@@ -78,13 +103,17 @@
 
     <section class="panel" id="result" aria-labelledby="result-title" aria-busy="false">
       <p class="step" data-i18n="result.step">Step 2</p>
-      <h2 id="result-title" data-i18n="result.title">Recognition result</h2>
+      <h2 id="result-title" tabindex="-1" data-i18n="result.title">Recognition result</h2>
       <p class="placeholder" id="result-placeholder">The result appears here once you identify a photograph.</p>
-      <div class="loading" id="result-loading" role="status" hidden>
-        <span class="spinner" aria-hidden="true"></span>
-        <span id="result-loading-text" data-i18n="result.loading">Looking at your photograph…</span>
+      <div class="progress">
+        <div class="loading" id="result-loading" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="result-loading-text" data-i18n="result.loading">Looking at your photograph…</span>
+        </div>
+        <button class="button button-quiet" id="result-cancel" type="button" data-i18n="request.cancel" hidden>Cancel</button>
       </div>
       <p class="message message-error" id="result-error" role="alert" hidden></p>
+      <button class="button button-quiet" id="result-retry" type="button" data-i18n="request.retry" hidden>Try again</button>
       <div id="result-body" aria-live="polite" hidden></div>
     </section>
 
@@ -94,7 +123,7 @@
       <form id="ask-form" novalidate>
         <label class="field-label" for="question-input" data-i18n="ask.label">Your question about the landmark</label>
         <div class="ask-row">
-          <input class="text-input" type="text" id="question-input" name="question" autocomplete="off" placeholder="For example: When was it built?" data-i18n-attr="placeholder=ask.placeholder" maxlength="500" dir="auto" disabled>
+          <input class="text-input" type="text" id="question-input" name="question" autocomplete="off" enterkeyhint="send" placeholder="For example: When was it built?" data-i18n-attr="placeholder=ask.placeholder" maxlength="500" dir="auto" disabled>
           <button class="button button-primary" id="ask-button" type="submit" data-i18n="ask.button" disabled>Ask</button>
         </div>
         <p class="fine-print" id="question-hint">Leave the question empty for a short overview.</p>
@@ -107,12 +136,17 @@
         </div>
       </form>
       <div id="answer" aria-busy="false">
+        <h3 class="answer-title" id="answer-title" tabindex="-1" data-i18n="answer.title" hidden>The answer</h3>
         <p class="placeholder" id="answer-placeholder">Choose a photograph, then ask. Answers quote the listed sources and say so when the sources do not answer.</p>
-        <div class="loading" id="answer-loading" role="status" hidden>
-          <span class="spinner" aria-hidden="true"></span>
-          <span data-i18n="answer.loading">Reading the sources…</span>
+        <div class="progress">
+          <div class="loading" id="answer-loading" role="status" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span data-i18n="answer.loading">Reading the sources…</span>
+          </div>
+          <button class="button button-quiet" id="answer-cancel" type="button" data-i18n="request.cancel" hidden>Cancel</button>
         </div>
         <p class="message message-error" id="answer-error" role="alert" hidden></p>
+        <button class="button button-quiet" id="answer-retry" type="button" data-i18n="request.retry" hidden>Try again</button>
         <div id="answer-body" aria-live="polite" hidden></div>
       </div>
     </section>
@@ -171,7 +205,7 @@
         <div>
           <h3 data-i18n="about.server_title">This server</h3>
           <dl class="versions" id="versions"></dl>
-          <p class="fine-print"><span data-i18n="about.server_note">Photographs are analysed in memory and are not stored. There are no accounts. The interface contract is published at</span> <a href="/v1/openapi.json" dir="ltr">/v1/openapi.json</a>.</p>
+          <p class="fine-print"><span data-i18n="about.server_note">Photographs are analysed in memory and are not stored. There are no accounts. The interface contract is published at</span> <a class="inline-target" href="/v1/openapi.json" dir="ltr">/v1/openapi.json</a>.</p>
         </div>
       </div>
     </section>

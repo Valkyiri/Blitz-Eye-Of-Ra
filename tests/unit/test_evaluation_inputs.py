@@ -357,6 +357,155 @@ def test_inputs_are_related_to_an_earlier_evaluation_by_what_it_recorded(
     )
 
 
+def _product_report(manifest: dict[str, Any], spec: SliceSpec, cases: Path, lexicon: Path) -> dict[str, Any]:
+    """A tourism product evaluation as ``evaluate-multilingual`` writes it (T2), reduced to what the relation
+    reads (SYNTHETIC): question cases and lexicon with their hashes, and the inputs' fingerprint."""
+    return {
+        "generated_at": "2099-01-01T00:00:00Z",
+        "slice_id": spec.slice_id,
+        "encoder": ENCODER,
+        "cases": {"path": cases.as_posix(), "version": "0.0.1", "sha256": file_sha256(cases)},
+        # recorded with Windows separators, as a report written on Windows has it
+        "lexicon": {
+            "path": str(lexicon).replace("/", "\\"),
+            "version": "0.0.1",
+            "sha256": file_sha256(lexicon),
+        },
+        "provenance": {
+            "source_snapshot": {"sha256": "f" * 64},
+            "evaluation_inputs": {"sha256": manifest["sha256"]},
+        },
+    }
+
+
+def test_a_product_evaluation_is_related_by_what_a_product_evaluation_records(
+    world: tuple[Settings, SliceSpec, Path],
+) -> None:
+    """Tourism product T3: a product evaluation records no answer set, policy metadata or calibration time,
+    so it was never consistent under the research rows. It is related by its own identifiers instead, and a
+    research evaluation is related exactly as before (no kind, the same five rows)."""
+    settings, spec, _answers = world
+    cases = _write(Path("data") / "corpus" / "eval" / "multilingual-0.0.1.json", '{"cases": []}\n')
+    lexicon = _write(Path("data") / "multilingual" / "question_lexicon.json", '{"version": "0.0.1"}\n')
+    manifest = collect_evaluation_inputs(settings, spec, cases)
+    report = _product_report(manifest, spec, cases, lexicon)
+    path = _write(Path("reports") / "product.json", json.dumps(report))
+    relation = relation_to_evaluation(manifest, path, settings, spec)
+    rows = {row["what"]: row["match"] for row in relation["identifiers_recorded_in_the_evaluation"]}
+    assert relation["kind"] == "tourism product evaluation" and relation["consistent"]
+    assert rows == {
+        "evaluation-input fingerprint recorded in the provenance": True,
+        "question cases SHA-256": True,
+        "question lexicon SHA-256": True,
+        "encoder": True,
+        "slice": True,
+    }
+
+    # inputs fingerprinted with another case file are not the evaluation's inputs
+    other_inputs = collect_evaluation_inputs(settings, spec, Path("data/corpus/eval/answers-0.1.0.json"))
+    elsewhere = relation_to_evaluation(other_inputs, path, settings, spec)
+    first = elsewhere["identifiers_recorded_in_the_evaluation"][0]
+    assert not elsewhere["consistent"] and first["match"] is False
+
+    # a lexicon edited after the evaluation is a mismatch, and so is a missing one
+    _write(lexicon, '{"version": "0.0.2"}\n')
+    edited = relation_to_evaluation(manifest, path, settings, spec)
+    rows = {row["what"]: row for row in edited["identifiers_recorded_in_the_evaluation"]}
+    assert not edited["consistent"] and rows["question lexicon SHA-256"]["match"] is False
+    lexicon.unlink()
+    missing = relation_to_evaluation(manifest, path, settings, spec)
+    rows = {row["what"]: row for row in missing["identifiers_recorded_in_the_evaluation"]}
+    assert rows["question lexicon SHA-256"]["current"] is None and not missing["consistent"]
+
+    # a research evaluation keeps its rows and gains no kind
+    research = _write(Path("reports") / "research.json", json.dumps(_report(other_inputs, spec)))
+    kept = relation_to_evaluation(other_inputs, research, settings, spec)
+    assert "kind" not in kept and kept["consistent"]
+    assert [row["what"] for row in kept["identifiers_recorded_in_the_evaluation"]] == [
+        "answer set SHA-256",
+        "manifest SHA-256 in the policy metadata of every variant",
+        "calibration time",
+        "encoder",
+        "slice",
+    ]
+
+
+def test_a_malformed_product_report_is_compared_never_trusted(
+    world: tuple[Settings, SliceSpec, Path], tmp_path: Path
+) -> None:
+    """Review of T3 (L9): a product report whose provenance is not a mapping, or that names a file outside the
+    repository or an absolute path, gives an inconsistent relation; nothing outside the repository is read."""
+    settings, spec, _answers = world
+    cases = _write(Path("data") / "corpus" / "eval" / "multilingual-0.0.1.json", '{"cases": []}\n')
+    lexicon = _write(Path("data") / "multilingual" / "question_lexicon.json", '{"version": "0.0.1"}\n')
+    manifest = collect_evaluation_inputs(settings, spec, cases)
+    outside = tmp_path.parent / "outside-the-repository.json"
+    outside.write_text("{}", encoding="utf-8")
+    variants = []
+    for provenance in ("not a mapping", {"evaluation_inputs": ["not", "a", "mapping"]}, None):
+        report = _product_report(manifest, spec, cases, lexicon)
+        report["provenance"] = provenance
+        variants.append(report)
+    absolute = _product_report(manifest, spec, cases, lexicon)
+    absolute["lexicon"]["path"] = str(outside.resolve())
+    absolute["lexicon"]["sha256"] = file_sha256(outside)
+    escaping = _product_report(manifest, spec, cases, lexicon)
+    escaping["cases"]["path"] = "../outside-the-repository.json"
+    variants += [absolute, escaping]
+    for index, report in enumerate(variants):
+        path = _write(Path("reports") / f"malformed-{index}.json", json.dumps(report))
+        relation = relation_to_evaluation(manifest, path, settings, spec)
+        assert relation["kind"] == "tourism product evaluation" and not relation["consistent"], index
+    rows = {row["what"]: row for row in relation["identifiers_recorded_in_the_evaluation"]}
+    assert rows["question cases SHA-256"]["current"] is None, "a path that leaves the repository is not read"
+
+    # a malformed research report is compared the same way (post-fix review 5)
+    research_inputs = collect_evaluation_inputs(settings, spec, Path("data/corpus/eval/answers-0.1.0.json"))
+    malformed: list[dict[str, Any]] = [
+        {"answer_set": "x"},
+        {"policy": {"a": "x"}},
+        {"policy": ["x"]},
+        {"provenance": "x"},
+        {"policy": None},
+    ]
+    for index, changes in enumerate(malformed):
+        report = _report(research_inputs, spec)
+        report.update(changes)
+        path = _write(Path("reports") / f"research-malformed-{index}.json", json.dumps(report))
+        relation = relation_to_evaluation(research_inputs, path, settings, spec)
+        rows = {row["what"]: row for row in relation["identifiers_recorded_in_the_evaluation"]}
+        assert "kind" not in relation and len(rows) == 5, changes
+        if "policy" in changes:
+            assert not relation["consistent"], "a policy without its metadata matches nothing"
+
+
+def test_a_link_that_leads_out_of_the_repository_is_not_followed(
+    world: tuple[Settings, SliceSpec, Path], tmp_path: Path
+) -> None:
+    """Review of T3: a product report may name a path inside the repository that is a symbolic link to a file
+    outside it; the relation does not read that file (SYNTHETIC files). Skipped where the file system or the
+    account cannot create symbolic links (Windows without the privilege); CI on Linux runs it."""
+    settings, spec, _answers = world
+    cases = _write(Path("data") / "corpus" / "eval" / "multilingual-0.0.1.json", '{"cases": []}\n')
+    lexicon = _write(Path("data") / "multilingual" / "question_lexicon.json", '{"version": "0.0.1"}\n')
+    outside = tmp_path.parent / "outside-the-repository-cases.json"
+    outside.write_text('{"cases": ["outside"]}\n', encoding="utf-8")
+    link = Path("data") / "corpus" / "eval" / "linked-cases.json"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("this file system or account cannot create symbolic links")
+    manifest = collect_evaluation_inputs(settings, spec, cases)
+    report = _product_report(manifest, spec, cases, lexicon)
+    report["cases"] = {"path": link.as_posix(), "version": "0.0.1", "sha256": file_sha256(outside)}
+    relation = relation_to_evaluation(
+        manifest, _write(Path("reports") / "linked.json", json.dumps(report)), settings, spec
+    )
+    rows = {row["what"]: row for row in relation["identifiers_recorded_in_the_evaluation"]}
+    assert rows["question cases SHA-256"]["current"] is None, "the link out of the repository was followed"
+    assert not relation["consistent"]
+
+
 def test_the_command_records_checks_and_binds(
     world: tuple[Settings, SliceSpec, Path],
     capsys: pytest.CaptureFixture[str],

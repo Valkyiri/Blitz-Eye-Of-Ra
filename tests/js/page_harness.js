@@ -12,6 +12,14 @@
 // files at /static/locales/<name>, as the page's own server serves them (tourism product T1), unless the
 // scenario says "no_locales". A scenario may give the address ("search": "?lang=ar") and the browser's
 // languages ("languages": ["fr-FR"]).
+//
+// Tourism product T3 adds what a phone needs: timers are recorded and only fire on an "elapse" step (no real
+// time passes), the window's online and offline events fire on "offline" and "online" steps (a scenario may
+// also open offline), document.activeElement is the element last focused, and steps take a photograph through
+// the camera input, cancel or retry a request, press an action of the result, and move the focus ("focus").
+// As in a browser, a request's abort signal rejects its fetch, a click on a disabled or hidden control does
+// nothing (it is recorded under "blocked"), and a focused element that is removed or hidden leaves
+// document.activeElement on the body (the snapshot's "active"; "focused" is the element last focused).
 "use strict";
 
 const fs = require("fs");
@@ -40,6 +48,9 @@ function makeWorld(scenario = {}) {
   const forbidden = [];
   const requests = [];
   const history = [];
+  const timers = [];
+  const windowListeners = {};
+  let timerIds = 0;
 
   class FakeNode {
     constructor(tag) {
@@ -100,6 +111,13 @@ function makeWorld(scenario = {}) {
       for (const handler of this.listeners[name] || []) handler({ preventDefault() {}, ...event });
     }
     focus() { world.focused = this; }
+    contains(other) {
+      if (other === this) return true;
+      let found = false;
+      walk(this, (node) => { if (node === other) found = true; });
+      return found;
+    }
+    get isConnected() { return connected(this); }
     scrollIntoView() {}
     querySelectorAll(selector) { return select(this, selector); }
   }
@@ -157,16 +175,48 @@ function makeWorld(scenario = {}) {
     for (const root of [...roots(), ...keyed]) walk(root, (node) => found.add(node));
     return [...found];
   }
+  // The parent of every element written into the page (the elements of index.html are roots of their own).
+  function parents() {
+    const map = new Map();
+    const visit = (node) => {
+      for (const child of node.children) {
+        if (typeof child === "string") continue;
+        const shown = child.replacedBy || child;
+        map.set(shown, node);
+        visit(shown);
+      }
+    };
+    for (const root of [...roots(), ...keyed]) visit(root);
+    return map;
+  }
+  function connected(node) {
+    return roots().includes(node) || keyed.includes(node) || parents().has(node);
+  }
+  function hiddenChain(node) {
+    const map = parents();
+    for (let current = node; current; current = map.get(current)) if (current.hidden) return true;
+    return false;
+  }
+  function clickable(node) {
+    return Boolean(node) && !node.disabled && connected(node) && !hiddenChain(node);
+  }
   function dynamicId(id) {
     let found = null;
     for (const root of roots()) walk(root, (node) => { if (!found && node.attrs.id === id) found = node; });
     return found;
   }
 
-  const world = { byId, keyed, documentElement, forbidden, requests, history, held: {}, focused: null, routes: {}, FakeNode };
+  const world = { byId, keyed, documentElement, forbidden, requests, history, held: {}, focused: null, routes: {}, FakeNode, timers, windowListeners, blocked: [], clickable };
   const document = {
     title: (/<title>([^<]*)<\/title>/.exec(HTML) || [null, ""])[1],
     documentElement,
+    body: new FakeNode("body"),
+    get activeElement() {
+      const focused = world.focused;
+      // "no_focus_fixup": a browser that keeps the focus on an element that was removed or hidden
+      if (scenario.no_focus_fixup) return focused || document.body;
+      return focused && connected(focused) && !hiddenChain(focused) ? focused : document.body;
+    },
     getElementById: (id) => byId[id] || dynamicId(id),
     createElement: (tag) => new FakeNode(tag),
     createDocumentFragment: () => new FakeFragment(),
@@ -180,10 +230,16 @@ function makeWorld(scenario = {}) {
   world.context = {
     console, URL, URLSearchParams, FormData, AbortController, Map, Set, Number, String, Boolean, Object, Math, Promise, Error,
     document,
-    navigator: { languages: scenario.languages || ["en-GB", "en"], language: (scenario.languages || ["en-GB"])[0] },
+    navigator: { languages: scenario.languages || ["en-GB", "en"], language: (scenario.languages || ["en-GB"])[0], onLine: !scenario.offline },
     location: { search: scenario.search || "", pathname: "/", hash: "" },
     history: { replaceState: (_state, _title, url) => history.push(String(url)) },
-    window: { addEventListener() {}, matchMedia: () => ({ matches: true }) },
+    window: {
+      addEventListener(name, handler) { (windowListeners[name] = windowListeners[name] || []).push(handler); },
+      matchMedia: () => ({ matches: true }),
+    },
+    // Recorded, never run by the clock: an "elapse" step runs every timer still set.
+    setTimeout: (handler, delay) => { timerIds += 1; timers.push({ id: timerIds, handler, delay }); return timerIds; },
+    clearTimeout: (id) => { const index = timers.findIndex((timer) => timer.id === id); if (index !== -1) timers.splice(index, 1); },
     fetch: async (address, options = {}) => {
       const sent = { address, method: options.method || "GET" };
       if (options.body && typeof options.body.get === "function") {
@@ -191,12 +247,23 @@ function makeWorld(scenario = {}) {
         sent.image_name = image && image.name;
         sent.image_bytes = image && image.size;
         sent.question = options.body.get("question");
+        sent.locale = options.body.get("locale");
         sent.fields = [...options.body.keys()];
       }
       requests.push(sent);
       const route = world.routes[address];
-      // A held route answers only when a "release" step names it (or never): a request still in flight.
-      if (route && route.hold) await new Promise((resolve) => { world.held[route.hold] = resolve; });
+      const signal = options.signal;
+      const aborted = () => new DOMException("The operation was aborted.", "AbortError");
+      if (signal && signal.aborted) throw aborted();
+      // A held route answers only when a "release" step names it (or never): a request still in flight. Its
+      // abort signal rejects it at once, as a browser does.
+      if (route && route.hold) {
+        await new Promise((resolve, reject) => {
+          world.held[route.hold] = resolve;
+          if (signal) signal.addEventListener("abort", () => reject(aborted()));
+        });
+      }
+      if (signal && signal.aborted) throw aborted();
       if (!route || route.unreachable) throw new TypeError("fetch failed");
       return {
         ok: route.status >= 200 && route.status < 300,
@@ -346,6 +413,28 @@ function snapshot(world) {
     highlighted: all(has("is-highlighted")).map((node) => node.attrs.id),
     scores: all(has("score-value")).map(seen),
     focused: world.focused ? world.focused.attrs.id || world.focused.tagName : null,
+    active: (() => {
+      const active = world.document.activeElement;
+      return active ? active.attrs.id || active.className || active.tagName : null;
+    })(),
+    blocked: world.blocked.slice(),
+    mobile: {
+      offline: byId["offline-note"] ? !byId["offline-note"].hidden : null,
+      offline_text: byId["offline-note"] ? byId["offline-note"].textContent : null,
+      result_cancel: !byId["result-cancel"].hidden,
+      answer_cancel: !byId["answer-cancel"].hidden,
+      result_retry: !byId["result-retry"].hidden,
+      answer_retry: !byId["answer-retry"].hidden,
+      answer_title: !byId["answer-title"].hidden,
+      journey: ["journey-photo", "journey-result", "journey-ask"].findIndex((id) => byId[id].getAttribute("aria-current") === "step"),
+      actions: find(byId["result-body"], has("action-button")).map((node) => ({ text: seen(node), disabled: node.disabled })),
+      timers: world.timers.map((timer) => timer.delay),
+      accept: { file: byId["file-input"].getAttribute("accept"), camera: byId["camera-input"].getAttribute("accept") },
+      capture: byId["camera-input"].getAttribute("capture"),
+      camera_disabled: byId["camera-input"].disabled,
+      input_values: [byId["file-input"].value, byId["camera-input"].value],
+      busy: [byId.result.getAttribute("aria-busy"), byId.answer.getAttribute("aria-busy")],
+    },
     styles: all((node) => Object.keys(node.style).length > 0).map((node) => node.style),
     forbidden: world.forbidden.slice(),
     requests: world.requests.slice(),
@@ -354,6 +443,16 @@ function snapshot(world) {
 
 async function run(scenario) {
   const world = makeWorld(scenario);
+  // A click lands only on an enabled, shown control; with ``focus``, it also focuses it, as a click does in a
+  // browser (Safari on a phone does not, which the steps without it stand for).
+  const click = (node, focus = false) => {
+    if (!world.clickable(node)) {
+      world.blocked.push(node ? node.attrs.id || node.className || node.tagName : null);
+      return;
+    }
+    if (focus) world.focused = node;
+    node.fire("click");
+  };
   world.routes = { ...(scenario.no_locales ? {} : LOCALE_ROUTES), ...scenario.routes };
   const { byId } = world;
   const report = { name: scenario.name, snapshots: {}, error: null };
@@ -364,19 +463,40 @@ async function run(scenario) {
       if (action === "choose") {
         const file = new File([new Uint8Array(argument.size)], argument.name, { type: argument.type });
         byId["file-input"].files = [file];
+        // as in a browser, a chosen file gives the input a value
+        byId["file-input"].value = `C:\\fakepath\\${argument.name}`;
         byId["file-input"].fire("change");
+      } else if (action === "camera") {
+        const file = new File([new Uint8Array(argument.size)], argument.name, { type: argument.type });
+        byId["camera-input"].files = [file];
+        byId["camera-input"].value = `C:\\fakepath\\${argument.name}`;
+        byId["camera-input"].fire("change");
+      } else if (action === "cancel" || action === "retry") {
+        // a click focuses the button it lands on, as in a browser
+        click(byId[`${argument}-${action}`], true);
+      } else if (action === "action") {
+        click(find(byId["result-body"], has("action-button"))[argument], true);
+      } else if (action === "summary") {
+        // the focus moves to a collapsible section's toggle in the result (a visitor tabbing there)
+        world.focused = find(byId["result-body"], (node) => node.tagName === "summary")[argument];
+      } else if (action === "focus") {
+        world.focused = byId[argument];
+      } else if (action === "elapse") {
+        for (const timer of world.timers.splice(0)) timer.handler();
+      } else if (action === "offline" || action === "online") {
+        for (const handler of world.windowListeners[action] || []) handler({});
       } else if (action === "drop") {
         const file = new File([new Uint8Array(argument.size)], argument.name, { type: argument.type });
         byId.dropzone.fire("drop", { dataTransfer: { files: [file] } });
       } else if (action === "identify") {
-        byId["identify-button"].fire("click");
+        click(byId["identify-button"]);
       } else if (action === "ask") {
         byId["question-input"].value = argument;
         byId["ask-form"].fire("submit");
       } else if (action === "chip") {
-        byId.suggestions.children[argument].fire("click");
+        click(byId.suggestions.children[argument]);
       } else if (action === "reset") {
-        byId["reset-button"].fire("click");
+        click(byId["reset-button"]);
       } else if (action === "cite") {
         const button = find(byId["answer-body"], has("cite")).find((node) => seen(node) === argument);
         if (button) button.fire("click");

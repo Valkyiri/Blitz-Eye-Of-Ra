@@ -720,7 +720,9 @@ def test_switching_language_keeps_an_unknown_photograph_unnamed_and_the_focus_in
     for name in _every_name(reports):
         assert name not in arabic["result"]["body"]
     assert back["result"] == english["result"] and back["evidence"] == english["evidence"]
-    assert english["focused"] == arabic["focused"] == back["focused"] == "identify-button"
+    # Tourism product T3: the Identify button is disabled while the photograph is looked at, so the focus goes
+    # to Cancel and then to the result's heading, a static element that a change of language does not replace.
+    assert english["focused"] == arabic["focused"] == back["focused"] == "result-title"
 
 
 # ----- errors ---------------------------------------------------------------------------------------------

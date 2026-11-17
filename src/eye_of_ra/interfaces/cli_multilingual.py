@@ -17,8 +17,10 @@ from typing import Any
 from eye_of_ra import __version__
 from eye_of_ra.adapters.embeddings_io import load_embeddings
 from eye_of_ra.adapters.evaluation_inputs import file_sha256
+from eye_of_ra.adapters.locale_files import LocaleFileError, read_catalogs, read_landmark_names
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.question_lexicon import LexiconFileError, read_question_cases
+from eye_of_ra.adapters.registry_loader import load_registry
 from eye_of_ra.adapters.slice_loader import load_slice_spec
 from eye_of_ra.application.answer_eval import anchor_examples
 from eye_of_ra.application.fusion_eval import FusionExample, examples_from_records
@@ -32,6 +34,7 @@ from eye_of_ra.application.multilingual_eval import (
 )
 from eye_of_ra.application.pipeline import SlicePipeline
 from eye_of_ra.config.settings import Settings
+from eye_of_ra.domain.locales import check_catalogs
 from eye_of_ra.domain.question_language import check_lexicon
 from eye_of_ra.domain.records import Split
 from eye_of_ra.interfaces.api import API_CONTRACT_VERSION
@@ -44,6 +47,7 @@ from eye_of_ra.interfaces.composition import (
 )
 
 EXIT_OK = 0
+EXIT_ISSUES = 1
 EXIT_USAGE = 2
 DEFAULT_CASES = Path("data/corpus/eval/multilingual-0.2.0.json")
 UNKNOWN_GROUP = "sph-built-plain"
@@ -78,6 +82,58 @@ def register(commands: Any, settings: Settings) -> None:
     evaluate.add_argument("--splits", default="val,calib", help="development splits of the unknown suite")
     evaluate.add_argument("--out", type=Path, required=True, help="report path (a new file)")
     evaluate.set_defaults(handler=cmd_evaluate_multilingual)
+    check = commands.add_parser(
+        "check-locales",
+        help="check the four interface catalogs, the localized landmark names and the question lexicon",
+    )
+    check.add_argument("--spec", type=Path, default=settings.slice_spec_path, help="slice specification")
+    check.set_defaults(handler=cmd_check_locales)
+
+
+def cmd_check_locales(args: argparse.Namespace, settings: Settings) -> int:
+    """The files that carry the other languages, read fail-closed without a model or the network (tourism
+    product T3, so that CI checks them by name): the four interface catalogs (``check_catalogs``), the
+    French and Spanish landmark names (every served landmark, its site and its region named; no id the
+    registry lacks) and the question lexicon (``check_lexicon``). Exit 1 on any issue."""
+    from eye_of_ra.interfaces.web_ui import LOCALES_DIR  # noqa: PLC0415 - the page's own folder
+
+    spec = load_slice_spec(args.spec)
+    try:
+        catalogs = read_catalogs(LOCALES_DIR)
+        names = read_landmark_names(LOCALES_DIR / "landmarks.json")
+        lexicon = load_question_lexicon(settings)
+        registry = load_registry(settings.registry_path)
+    except (LocaleFileError, LexiconFileError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ISSUES
+    problems = [issue.render() for issue in check_catalogs(catalogs)]
+    landmarks = {landmark.id: landmark for landmark in registry.landmarks}
+    served = {identifier for identifier in spec.landmark_ids if identifier in landmarks}
+    problems += [
+        f"slice {identifier}: not a landmark of the registry"
+        for identifier in sorted(set(spec.landmark_ids) - served)
+    ]
+    needed = served | {landmarks[i].site_id for i in served} | {landmarks[i].region_id for i in served}
+    known = set(landmarks) | {site.id for site in registry.sites} | {region.id for region in registry.regions}
+    problems += [
+        f"names {identifier}: no French and Spanish name" for identifier in sorted(needed - set(names.names))
+    ]
+    problems += [
+        f"names {identifier}: not an id of the registry" for identifier in sorted(set(names.names) - known)
+    ]
+    problems += [issue.render() for issue in check_lexicon(lexicon, spec.landmark_ids)]
+    for locale, catalog in sorted(catalogs.items(), key=lambda item: item[0].value):
+        print(f"catalog {locale.value} {catalog.version}: {len(catalog.messages)} messages, {catalog.review}")
+    print(f"landmark names {names.version}: {len(names.names)} ids, {dict(sorted(names.review.items()))}")
+    reviews = {
+        locale.value: entry.review
+        for locale, entry in sorted(lexicon.locales.items(), key=lambda item: item[0].value)
+    }
+    print(f"question lexicon {lexicon.version}: {reviews}")
+    for problem in problems:
+        print(f"  {problem}")
+    print("RESULT: OK" if not problems else f"RESULT: {len(problems)} issue(s)")
+    return EXIT_OK if not problems else EXIT_ISSUES
 
 
 def _runner(pipeline: SlicePipeline, example: FusionExample) -> Runner:
