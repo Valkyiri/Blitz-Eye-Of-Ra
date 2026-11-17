@@ -319,10 +319,13 @@ def test_every_address_the_script_calls_is_in_the_contract(world: ApiWorld) -> N
         "/v1/identify",
         "/v1/ask",
         "/v1/evidence/images/",
+        "/v1/landmarks/",
     }
-    for path in called - {"/v1/evidence/images/"}:
+    for path in called - {"/v1/evidence/images/", "/v1/landmarks/"}:
         assert path in documented
     assert "/v1/evidence/images/{image_id}" in documented
+    # T4: a landmark's sources, asked for by an id the catalogue listed (checked before the call)
+    assert "/v1/landmarks/{landmark_id}" in documented
     # every code the service can send has a readable detail, which is what the page shows
     assert "body.detail" in script and "body.code" in script
 

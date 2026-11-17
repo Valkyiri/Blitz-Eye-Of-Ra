@@ -58,6 +58,7 @@
       <li><a class="journey-link" id="journey-photo" href="#upload" data-i18n="journey.photo">1 · Photograph</a></li>
       <li><a class="journey-link" id="journey-result" href="#result" data-i18n="journey.result">2 · Result</a></li>
       <li><a class="journey-link" id="journey-ask" href="#ask" data-i18n="journey.ask">3 · Questions</a></li>
+      <li><a class="journey-link" id="journey-explore" href="#discover" data-i18n="journey.explore">Explore and plan</a></li>
     </ol>
   </nav>
 
@@ -166,6 +167,45 @@
           <p class="fine-print" data-i18n="evidence.text_note">Passages retrieved for the question. A statement in the answer quotes one of them word for word.</p>
           <ul class="card-list" id="text-list"></ul>
         </div>
+      </div>
+    </section>
+
+    <section class="panel panel-wide" id="discover" aria-labelledby="discover-title">
+      <p class="step" data-i18n="discover.step">Explore</p>
+      <h2 id="discover-title" data-i18n="discover.title">Explore the landmarks</h2>
+      <p class="fine-print" data-i18n="discover.intro">The landmarks this service can recognise, by region from north to south, with where one cited source places them. Add the ones you want to visit to your itinerary.</p>
+      <form class="discover-controls" id="discover-form" role="search" novalidate>
+        <div class="field">
+          <label class="field-label" for="discover-query" data-i18n="discover.search_label">Search by name or place</label>
+          <input class="text-input" type="search" id="discover-query" name="q" autocomplete="off" enterkeyhint="search" maxlength="80" dir="auto" placeholder="For example: Sphinx, Luxor" data-i18n-attr="placeholder=discover.search_placeholder">
+        </div>
+        <div class="field">
+          <label class="field-label" for="discover-region" data-i18n="discover.region_label">Region</label>
+          <select class="select-input" id="discover-region" name="region"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="discover-kind" data-i18n="discover.kind_label">Kind of monument</label>
+          <select class="select-input" id="discover-kind" name="kind"></select>
+        </div>
+      </form>
+      <p class="discover-count" id="discover-count"></p>
+      <p class="visually-hidden" id="discover-status" role="status"></p>
+      <p class="placeholder" id="discover-empty" hidden></p>
+      <p class="message message-warning" id="discover-full" hidden></p>
+      <div class="discover-results" id="discover-results"></div>
+      <p class="fine-print" id="discover-map-note" data-i18n="discover.map_note">No map is shown. No map provider has been approved, and each location comes from one source that has not been checked against a second. Places are listed by region from north to south by their recorded latitude; no distance or route is computed.</p>
+    </section>
+
+    <section class="panel panel-wide" id="itinerary" aria-labelledby="itinerary-title">
+      <p class="step" data-i18n="itinerary.step">Plan</p>
+      <h2 id="itinerary-title" tabindex="-1" data-i18n="itinerary.title">Your itinerary</h2>
+      <p class="fine-print" data-i18n="itinerary.note">A planned sequence of visits in the order you choose. It is not a route: no directions, distances, travel times or opening hours are computed, and nothing is kept when you leave the page.</p>
+      <p class="placeholder" id="itinerary-empty" data-i18n="itinerary.empty">No stops yet. Add landmarks from the list above.</p>
+      <ol class="itinerary-list" id="itinerary-list"></ol>
+      <p class="visually-hidden" id="itinerary-status" role="status"></p>
+      <div class="actions">
+        <button class="button button-quiet" id="itinerary-clear" type="button" data-i18n="itinerary.clear" hidden>Clear the itinerary</button>
+        <button class="button button-quiet" id="itinerary-undo" type="button" data-i18n="itinerary.undo" hidden>Bring the stops back</button>
       </div>
     </section>
 

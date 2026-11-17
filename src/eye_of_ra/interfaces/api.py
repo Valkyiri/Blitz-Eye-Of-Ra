@@ -35,6 +35,7 @@ from eye_of_ra.domain.grounding import ClaimVerdict
 from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.locales import Locale
+from eye_of_ra.domain.locations import LandmarkLocation
 from eye_of_ra.domain.queries import sanitize_question
 from eye_of_ra.domain.question_language import QuestionInterpretation, QuestionInterpreter, QuestionLexicon
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
@@ -82,7 +83,7 @@ from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.2.0"
+API_CONTRACT_VERSION: Final = "1.3.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -236,6 +237,44 @@ class SourceOut(BaseModel):
     retrieved_at: str | None = None
 
 
+class LocationOut(BaseModel):
+    """Where one cited source places a landmark (added in contract 1.3.0, tourism product T4). The values
+    are those of the source's statement as the corpus writes it (five decimal places, whatever the source's
+    precision, which is not recorded), so a client shows them as approximate. Not a route, a distance or a
+    map."""
+
+    latitude: float
+    longitude: float
+    scope: str = Field(
+        description="`landmark` when the cited item is the monument itself, `site` when it is the site that "
+        "holds it: the position is then the site's, not the monument's."
+    )
+    item: str = Field(description="The cited item (a Wikidata Q-identifier).")
+    format_decimals: int = Field(
+        description="Decimal places the corpus builder writes for every coordinate: a format, not a "
+        "precision."
+    )
+    source_precision: float | None = Field(
+        default=None,
+        description="The precision the source states for the values, in degrees; `null` when the corpus "
+        "does not record it (every location of contract 1.3.0), so the values are approximate.",
+    )
+    source_document: str = Field(
+        description="The corpus document the statement is quoted from, with the source's revision."
+    )
+    source_title: str
+    source_publisher: str
+    source_url: str = Field(description="The source at the revision the corpus quotes.")
+    source_license: str
+    retrieved_at: str | None = Field(default=None, description="When the corpus retrieved the source.")
+    independent_sources: int = Field(
+        description="Independent sources that agree within 100 m. One means not cross-checked."
+    )
+    validation: str = Field(
+        description="`single_source` (not cross-checked against a second source) or `cross_checked`."
+    )
+
+
 class LandmarkOut(BaseModel):
     """A landmark this service can recognise: it has reference photographs in the gallery."""
 
@@ -251,6 +290,10 @@ class LandmarkOut(BaseModel):
     text_sources: int = Field(description="Documents of the text corpus that can be quoted about it.")
     validation_status: str = Field(
         description="The registry's status of the identity; `unvalidated` until its labels are audited."
+    )
+    location: LocationOut | None = Field(
+        default=None,
+        description="Where one cited source places it; `null` when no cited source does. Added in 1.3.0.",
     )
 
 
@@ -980,7 +1023,29 @@ def _landmark(entry: CatalogueEntry) -> dict[str, Any]:
         "reference_images": entry.reference_images,
         "text_sources": len(entry.sources),
         "validation_status": landmark.validation_status.value,
+        "location": _location(entry.location),
     }
+
+
+def _location(location: LandmarkLocation | None) -> LocationOut | None:
+    if location is None:
+        return None
+    source = location.source
+    return LocationOut(
+        latitude=location.latitude,
+        longitude=location.longitude,
+        scope=location.scope,
+        item=location.item,
+        format_decimals=location.format_decimals,
+        source_document=source.doc_id,
+        source_title=source.title,
+        source_publisher=source.publisher,
+        source_url=source.url,
+        source_license=source.license,
+        retrieved_at=source.retrieved_at or None,
+        independent_sources=location.independent_sources,
+        validation=location.validation,
+    )
 
 
 def _versions(active: SlicePipeline) -> VersionsOut:

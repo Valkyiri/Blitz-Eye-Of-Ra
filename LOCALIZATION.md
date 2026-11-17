@@ -35,6 +35,8 @@ identity, a score or a model input.
   `ask.*`, `answer.*`, `request.*` (cancel, try again, time-out, stopped; T3);
 - statements and their checks: `claim.*`, `check.*`;
 - evidence: `evidence.*`, `card.*`, `view.*`;
+- discovery and the itinerary (T4): `discover.*`, `itinerary.*`, `kind.*` (the kinds of monument the service
+  can recognise, keyed by the registry's kind with `_` for spaces and hyphens);
 - the disclosure section and footer: `about.*`, `versions.*`, `footer.*`;
 - formats and errors: `format.*`, `error.<API code>`.
 
@@ -187,6 +189,28 @@ T3 added 24 keys to every catalog (version 1.2.0); the French, Spanish and Arabi
 - **Numbers and identifiers.** Counts use the language's digits; a landmark or site identifier is shown in its
   Latin form, isolated (`<bdi lang="en">`) in another language.
 
+### 1.10 Discovery and the itinerary (tourism product T4, D-043)
+
+T4 added 66 keys to every catalog (version 1.3.0; 58, then 8 more with the review fixes); the French, Spanish and Arabic ones are drafts like the rest.
+
+- **What they name:** the search field and the two filters, the count of landmarks shown and the message when a
+  query matches several landmarks or none (`discover.*`), the location lines and their source, the note that
+  replaces a map, the itinerary and its controls and announcements (`itinerary.*`), and the four kinds of
+  monument of the served landmarks (`kind.*`; a kind without a text stays the registry's English, isolated).
+- **Nothing overstated.** Every language says "approximate", says the location comes from one source not
+  checked against a second, says the itinerary is a planned sequence and not a route, and says opening hours,
+  prices and access are not verified. No text names a distance, a direction, a travel time, an hour or a price.
+- **Values stay values.** Coordinates use the language's digits with two decimal places and the hemisphere
+  in words (°N and °E in Latin languages, شمالًا and شرقًا in Arabic); the source's publisher stays as
+  written, isolated in another language. A query the visitor typed is isolated (`<bdi>`) inside a sentence.
+- **Announcements belong to their language.** An itinerary announcement is cleared when the language changes;
+  the lists, the query, the filters and the stops are kept and redrawn.
+- **A control's name starts with its visible label** ("Move up: Great Sphinx of Giza"), so that speech input
+  finds it (WCAG 2.5.3); French and Spanish put their no-break space or nothing before the colon as usual.
+- **Words chosen not to suggest navigation.** French says "programme de visites" (not "itinéraire", which
+  map applications use for directions) and "aucun guidage"; Spanish "indicaciones"; Arabic says الإحداثيات for
+  coordinates and الخدمة for the service, never الموقع alone, which also means "the website".
+
 ## 2. Language catalog
 
 | | English | French | Spanish | Arabic |
@@ -194,7 +218,7 @@ T3 added 24 keys to every catalog (version 1.2.0); the French, Spanish and Arabi
 | Tag · native name | `en` · English | `fr` · Français | `es` · Español | `ar` · العربية |
 | Direction | ltr | ltr | ltr | **rtl** |
 | `intl_locale` (numbers, dates, plurals) | `en` | `fr` | `es` | `ar-EG` (Arabic-Indic digits) |
-| Catalog version · keys | 1.2.0 · 269 | 1.2.0 · 269 | 1.2.0 · 269 | 1.2.0 · 269 |
+| Catalog version · keys | 1.3.0 · 335 | 1.3.0 · 335 | 1.3.0 · 335 | 1.3.0 · 335 |
 | Review state | `source` | `draft`: made with an AI assistant, not reviewed | `draft`: as French | `draft`: as French |
 | Landmark names | registry (`name_en`) | `landmarks.json` 1.0.0, draft | `landmarks.json` 1.0.0, draft | registry (`name_ar`) |
 | Conventions | the page's own words | vous; no-break space before `: ; ? !` and inside « »; typographic apostrophe | tú; opening ¿ before a question; « » around a quoted question; accents kept | Modern Standard Arabic (provisional, D-Q38); Arabic comma ، and question mark ؟; « » quotation marks |
@@ -277,6 +301,9 @@ uv run eye-of-ra check-locales
   - the stylesheet's logical-direction rule.
 - **`tests/integration/test_page_mobile.py`** (T3): camera input, cancel, try again and time-out, offline,
   focus, the landmark profile in four languages (Arabic included), and the stylesheet's touch-target rules.
+- **`tests/integration/test_page_discovery.py`** (T4): search with folding and ambiguity, filters, the
+  itinerary (add, move, remove, clear, at most 20 stops, each landmark once) with its focus and announcements,
+  language switching during editing (Arabic included), offline sources, hostile text and unsafe addresses.
 - **`eye-of-ra check-locales`** (T3, also a CI step): the four catalogs, the localized landmark names and the
   question lexicon, fail-closed.
 - **`tests/js/layout_probe.js`** (T3, in a browser, not in the suite): horizontal overflow, clipped controls,
@@ -309,5 +336,9 @@ uv run eye-of-ra check-locales
 8. **At 320, 375 and 430 CSS pixels** (T3), in each language, run `layoutProbe()` from `tests/js/layout_probe.js`
    at the opening, after an identification and an answer, and for an unknown photograph: `overflow` 0 and empty
    `small`, `clipped` and `lowContrast`.
+9. **Explore and plan** (T4), in each language: add every landmark to the itinerary, show every landmark's
+   sources, reorder with the keyboard (Enter on "Move up" or "Move down": the focus stays on the moved stop's
+   button and the change is announced), switch language while stops are listed (they stay, in order), and
+   run `layoutProbe()` at 320, 375, 430, 768 and 1280 CSS pixels.
 
 The T1 report records the results of this check: reports/product_t1_multilingual_foundation.md.

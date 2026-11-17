@@ -9,12 +9,13 @@ gallery identity the registry cannot describe is an error, not an omission (fail
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
 from eye_of_ra.domain.corpus import SourceScope
 from eye_of_ra.domain.errors import DomainError
+from eye_of_ra.domain.locations import LandmarkLocation
 from eye_of_ra.domain.taxonomy import Landmark, LandmarkRegistry, Region, Site
 
 _SCOPE_ORDER: Final = {scope.value: scope.rank for scope in SourceScope}
@@ -46,12 +47,15 @@ class CatalogueEntry:
     region: Region
     reference_images: int
     sources: tuple[CatalogueSource, ...] = ()
+    location: LandmarkLocation | None = None
+    """Where one cited source places it (tourism product T4); ``None`` when no cited source does."""
 
 
 def build_catalogue(
     registry: LandmarkRegistry,
     gallery_landmark_ids: Sequence[str],
     documents: Sequence[CatalogueSource] = (),
+    locations: Mapping[str, LandmarkLocation] | None = None,
 ) -> tuple[CatalogueEntry, ...]:
     """The identities present in the gallery, in registry order. Raises ``DomainError`` when the gallery
     holds an identity the registry does not describe or one whose site or region is missing."""
@@ -70,7 +74,8 @@ def build_catalogue(
         if site is None or region is None:
             raise DomainError(f"registry has no site or region for {landmark.id}")
         sources = tuple(sorted(by_landmark.get(landmark.id, ()), key=_source_order))
-        entries.append(CatalogueEntry(landmark, site, region, counts[landmark.id], sources))
+        location = (locations or {}).get(landmark.id)
+        entries.append(CatalogueEntry(landmark, site, region, counts[landmark.id], sources, location))
     return tuple(entries)
 
 

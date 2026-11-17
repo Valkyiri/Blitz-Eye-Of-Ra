@@ -5,7 +5,7 @@ no network. ``ApiWorld`` keeps the parts a test wants to look at next to the cli
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -71,11 +71,15 @@ def build_world(
     registry: LandmarkRegistry,
     *,
     chunks: Sequence[CorpusChunk] | None = None,
+    fact_chunks: Mapping[str, Sequence[CorpusChunk]] | None = None,
+    sources: Sequence[CatalogueSource] | None = None,
     raise_server_exceptions: bool = True,
     **settings_overrides: object,
 ) -> ApiWorld:
     """A client over a synthetic pipeline. ``chunks`` replaces the corpus (an empty one gives a service that
-    has no text evidence); ``settings_overrides`` are passed to ``Settings``."""
+    has no text evidence); ``fact_chunks`` are the structured statements per landmark (none by default) and
+    ``sources`` replaces the source catalogue (tourism product T4 reads a landmark's location from both);
+    ``settings_overrides`` are passed to ``Settings``."""
     store = ImageStore(tmp_path / "store")
     encoder = fakes.ColourEncoder()
     vectors, ids, landmarks = [], [], []
@@ -104,7 +108,8 @@ def build_world(
         fakes.FakeRetriever(corpus),
         AbstentionPolicy(0.5, 0.05),
         provenance,
-        source_documents=synthetic_sources(),
+        source_documents=synthetic_sources() if sources is None else list(sources),
+        fact_chunks=fact_chunks,
     )
     options: dict[str, object] = {"max_image_bytes": 400_000, "image_store_dir": store.root}
     options.update(settings_overrides)

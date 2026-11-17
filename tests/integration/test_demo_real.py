@@ -112,6 +112,30 @@ def test_the_catalogue_is_the_four_landmarks_of_the_slice(service: dict[str, Any
     assert client.get("/v1/landmarks/lm_karnak_temple").status_code == 404  # a place outside the slice
 
 
+def test_t4_each_landmark_has_the_location_its_cited_wikidata_item_records(service: dict[str, Any]) -> None:
+    """Tourism product T4 on the composed service: the corpus's own coordinate statements, one source each,
+    not cross-checked; for Abu Simbel the cited item is the site."""
+    body = service["client"].get("/v1/landmarks").json()
+    found = {item["id"]: item["location"] for item in body["landmarks"]}
+    recorded = {
+        "lm_great_sphinx": ("Q130958", 29.97527, 31.13768, "landmark"),
+        "lm_hatshepsut_temple": ("Q660692", 25.73806, 32.60694, "landmark"),
+        "lm_abu_simbel_great_temple": ("Q134140", 22.33694, 31.62556, "site"),
+        "lm_qaitbay_citadel": ("Q1938065", 31.213, 29.8852, "landmark"),
+    }
+    for landmark_id, (item, latitude, longitude, scope) in recorded.items():
+        location = found[landmark_id]
+        assert (location["item"], location["latitude"], location["longitude"], location["scope"]) == (
+            item,
+            latitude,
+            longitude,
+            scope,
+        )
+        assert location["validation"] == "single_source" and location["independent_sources"] == 1
+        assert location["source_license"] == "CC0-1.0" and location["source_precision"] is None
+        assert location["source_url"].startswith(f"https://www.wikidata.org/w/index.php?title={item}&oldid=")
+
+
 def test_known_photographs_are_identified_and_answered_from_cited_sources(service: dict[str, Any]) -> None:
     client = service["client"]
     for image_id, landmark_id in ACCEPTED_KNOWN.items():
@@ -121,7 +145,7 @@ def test_known_photographs_are_identified_and_answered_from_cited_sources(servic
         result = identify.json()
         assert result["decision"]["status"] == "identified", (image_id, result["decision"])
         assert result["decision"]["hypotheses"][0]["landmark_id"] == landmark_id
-        assert result["versions"]["dataset_version"] == "0.2.0" and result["versions"]["contract"] == "1.2.0"
+        assert result["versions"]["dataset_version"] == "0.2.0" and result["versions"]["contract"] == "1.3.0"
         assert result["visual_evidence"]
         for item in result["visual_evidence"]:
             assert item["landmark_id"] == landmark_id and item["license"]

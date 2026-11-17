@@ -98,7 +98,7 @@ def test_the_document_does_not_depend_on_local_settings(committed: dict[str, Any
 
 def test_the_document_is_versioned_and_states_what_the_service_is(committed: dict[str, Any]) -> None:
     info = committed["info"]
-    assert info["version"] == API_CONTRACT_VERSION == "1.2.0" and committed["openapi"].startswith("3.1")
+    assert info["version"] == API_CONTRACT_VERSION == "1.3.0" and committed["openapi"].startswith("3.1")
     assert RESEARCH_NOTICE in info["description"]
     assert RESEARCH_NOTICE == (
         "This is a research demonstration. Recognition is limited to supported landmarks, and "

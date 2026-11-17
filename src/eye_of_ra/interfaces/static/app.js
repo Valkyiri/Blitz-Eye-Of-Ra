@@ -16,6 +16,14 @@
 // failed request can be tried again with the same photograph and question, a stalled connection ends after
 // CLIENT_TIMEOUT_MS, the page says when the device is offline, and the focus never stays on a control that
 // has just been disabled or hidden.
+//
+// Discovery and itinerary (tourism product T4): the supported landmarks are searched and filtered in the
+// page, grouped by region from north to south by the latitude one cited source records, and a visitor may
+// keep an ordered list of the ones to visit. No map is drawn (no provider is approved, and no location is
+// cross-checked), no distance, route or travel time is computed, nothing is stored on the device and the
+// device's location is never asked for. A landmark's sources are fetched only when the visitor asks. The
+// catalogue is read into plain, typed entries once, so that a malformed field cannot stop the page; the focus
+// survives every redraw of the lists; and a screen reader hears what changed once, in the page's language.
 "use strict";
 
 (() => {
@@ -37,6 +45,21 @@
     answerTitle: byId("answer-title"),
     answerCancel: byId("answer-cancel"),
     answerRetry: byId("answer-retry"),
+    discoverForm: byId("discover-form"),
+    discoverQuery: byId("discover-query"),
+    discoverRegion: byId("discover-region"),
+    discoverKind: byId("discover-kind"),
+    discoverCount: byId("discover-count"),
+    discoverStatus: byId("discover-status"),
+    discoverEmpty: byId("discover-empty"),
+    discoverFull: byId("discover-full"),
+    discoverResults: byId("discover-results"),
+    itineraryTitle: byId("itinerary-title"),
+    itineraryList: byId("itinerary-list"),
+    itineraryEmpty: byId("itinerary-empty"),
+    itineraryStatus: byId("itinerary-status"),
+    itineraryClear: byId("itinerary-clear"),
+    itineraryUndo: byId("itinerary-undo"),
     uploadHint: byId("upload-hint"),
     preview: byId("preview"),
     previewImage: byId("preview-image"),
@@ -101,6 +124,20 @@
     stopped: { result: false, answer: false },
     timer: null,
     offline: false,
+    // T4: the search and filters, the landmarks whose sources the visitor opened (and what was loaded), and
+    // the itinerary: landmark ids in the visitor's order, in memory only.
+    discover: { query: "", region: "", kind: "" },
+    sourcesShown: new Set(),
+    details: new Map(),
+    itinerary: [],
+    // the stops just cleared, until the visitor brings them back or changes the itinerary again
+    undo: null,
+    // the landmarks the page may list, worked out once per catalogue; the last count spoken, and its timer
+    discoverCache: { from: null, list: [] },
+    // the catalogue and language the filter lists were last filled for (refilling closes an open list)
+    filledFor: { catalogue: undefined, locale: undefined },
+    announced: "",
+    countTimer: null,
   };
 
   // ----- languages -------------------------------------------------------------------------------------
@@ -195,7 +232,7 @@
 
   function formatDate(value) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
-    if (!match || i18n.locale === SOURCE_LOCALE) return String(value);
+    if (!match || i18n.locale === SOURCE_LOCALE || !realDay(value)) return String(value);
     const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
     return new Intl.DateTimeFormat(i18n.intl, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
   }
@@ -317,6 +354,12 @@
 
   function rerender() {
     applyStatic();
+    // An announcement belongs to the language it was made in; the lists themselves are redrawn (last).
+    ui.itineraryStatus.textContent = "";
+    ui.discoverStatus.textContent = "";
+    clearTimeout(state.countTimer);
+    state.countTimer = null;
+    state.announced = "";
     renderService();
     applyLimits();
     renderCoverage();
@@ -330,6 +373,7 @@
     if (state.failure.result) ui.resultError.textContent = errorText(state.failure.result);
     if (state.failure.answer) ui.answerError.textContent = errorText(state.failure.answer);
     refreshControls();
+    drawPlanning();
   }
 
   const DEFAULT_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -485,6 +529,7 @@
     applyLimits();
     renderCoverage();
     renderPlaceholders();
+    drawPlanning();
     try {
       state.limits = await call("/v1/limits");
       applyLimits();
@@ -492,7 +537,8 @@
       state.limits = null;
     }
     try {
-      const [versions, catalogue] = await Promise.all([call("/v1/version"), call("/v1/landmarks")]);
+      const [versions, body] = await Promise.all([call("/v1/version"), call("/v1/landmarks")]);
+      const catalogue = readCatalogue(body);
       state.versions = versions;
       state.available = true;
       state.catalogue = catalogue;
@@ -503,11 +549,58 @@
     } catch (error) {
       state.available = false;
       state.unavailable = error;
+      state.catalogue = null;
+      state.landmarks = new Map();
       setService("unavailable", error && error.code === "pipeline_unavailable" ? "service.not_set_up" : "service.unavailable");
       renderCoverage();
       renderPlaceholders();
     }
     refreshControls();
+    drawPlanning();
+  }
+
+  const textOf = (value) => (typeof value === "string" ? value : "");
+  const countOf = (value) => (typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null);
+
+  function placeOf(value) {
+    if (!value || typeof value !== "object" || typeof value.id !== "string" || typeof value.name_en !== "string") return null;
+    return { id: value.id, name_en: value.name_en, name_ar: textOf(value.name_ar) };
+  }
+
+  // One catalogue entry as the page uses it: the fields it reads, each of the type it expects. An entry
+  // without an id, an English name, a site, a region or its counts is dropped; a text field of another type
+  // becomes empty; the location is kept as sent and checked where it is shown (locationOf).
+  function entryOfCatalogue(entry) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
+    if (typeof entry.id !== "string" || typeof entry.name_en !== "string") return null;
+    const site = placeOf(entry.site);
+    const region = placeOf(entry.region);
+    const images = countOf(entry.reference_images);
+    const sources = countOf(entry.text_sources);
+    if (!site || !region || images === null || sources === null) return null;
+    const location = entry.location && typeof entry.location === "object" && !Array.isArray(entry.location) ? entry.location : null;
+    return {
+      id: entry.id,
+      name_en: entry.name_en,
+      name_ar: textOf(entry.name_ar),
+      aliases_en: Array.isArray(entry.aliases_en) ? entry.aliases_en.filter((alias) => typeof alias === "string") : [],
+      kind: textOf(entry.kind),
+      site,
+      region,
+      reference_images: images,
+      text_sources: sources,
+      validation_status: textOf(entry.validation_status),
+      location,
+    };
+  }
+
+  // The catalogue as the page uses it (each entry read by entryOfCatalogue), so that one malformed entry or
+  // field cannot stop the page; a body without a list of landmarks is unreadable. The count is the service's.
+  function readCatalogue(body) {
+    if (!body || typeof body !== "object" || !Array.isArray(body.landmarks)) throw new ServiceError("unreadable");
+    const landmarks = body.landmarks.map(entryOfCatalogue).filter(Boolean);
+    const count = countOf(body.count);
+    return { dataset_version: textOf(body.dataset_version) || null, count: count === null ? landmarks.length : count, landmarks };
   }
 
   // No catalog could be loaded, not even the English one: the page cannot word a result, so it says so in
@@ -623,6 +716,21 @@
     for (const button of [ui.resultCancel, ui.answerCancel]) button.addEventListener("click", () => stopRequest());
     ui.resultRetry.addEventListener("click", () => retry("result"));
     ui.answerRetry.addEventListener("click", () => retry("answer"));
+    ui.discoverForm.addEventListener("submit", (event) => event.preventDefault());
+    ui.discoverQuery.addEventListener("input", () => {
+      state.discover.query = String(ui.discoverQuery.value || "").slice(0, MAX_QUERY_CHARS);
+      renderDiscover("query");
+    });
+    ui.discoverRegion.addEventListener("change", () => {
+      state.discover.region = String(ui.discoverRegion.value || "");
+      renderDiscover("filter");
+    });
+    ui.discoverKind.addEventListener("change", () => {
+      state.discover.kind = String(ui.discoverKind.value || "");
+      renderDiscover("filter");
+    });
+    ui.itineraryClear.addEventListener("click", () => clearItinerary());
+    ui.itineraryUndo.addEventListener("click", () => undoClear());
     window.addEventListener("offline", () => setOffline(true));
     window.addEventListener("online", () => setOffline(false));
     if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) setOffline(true);
@@ -1490,6 +1598,534 @@
     if (link) body.append(node("p", { className: "card-credit" }, [link]));
     card.append(body);
     return card;
+  }
+
+  // ----- discovery (tourism product T4) ----------------------------------------------------------------
+
+  const MAX_QUERY_CHARS = 80;
+  const MAX_STOPS = 20;
+  const MAX_LANDMARKS = 500;
+  const MAX_SOURCES = 50;
+  const LANDMARK_ID = /^lm_[a-z0-9_]{1,80}$/;
+  const ITEM = /^Q[0-9]{1,12}$/;
+  const LANDMARK_PATH = "/v1/landmarks/";
+  // A landmark's sources that have not arrived after this long are given up, and can be asked for again.
+  const SOURCES_TIMEOUT_MS = 20000;
+  // The count is spoken once typing pauses this long, and only when it changed.
+  const ANNOUNCE_DELAY_MS = 500;
+
+  // Discovery and the itinerary, drawn after the rest of the page and apart from it: nothing in them can mark
+  // the service unavailable or leave the page half drawn; a focus inside the itinerary returns to the control
+  // that took its place (a focus inside the discovery list is kept by renderDiscover).
+  function drawPlanning() {
+    const keep = focusPath(ui.itineraryList);
+    try {
+      renderDiscover();
+      renderItinerary();
+      refocus(keep);
+    } catch {
+      ui.discoverCount.textContent = t("discover.unavailable");
+    }
+  }
+
+  // A day the page shows: YYYY-MM-DD at the start of the text, and a real day of the calendar (a month 13 or
+  // a 30 February is not rolled over into another date).
+  function realDay(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof value === "string" ? value : "");
+    if (!match) return false;
+    const [year, month, day] = match.slice(1).map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  }
+
+  // The landmarks the page may list: distinct landmark ids, whatever the service sent, at most MAX_LANDMARKS;
+  // worked out once per catalogue (every entry already has a site, a region and typed fields).
+  function discoverable() {
+    const catalogue = state.catalogue;
+    if (state.discoverCache.from === catalogue) return state.discoverCache.list;
+    const seen = new Set();
+    const found = [];
+    for (const entry of catalogue ? catalogue.landmarks : []) {
+      if (found.length >= MAX_LANDMARKS) break;
+      if (!LANDMARK_ID.test(entry.id) || seen.has(entry.id)) continue;
+      seen.add(entry.id);
+      found.push(entry);
+    }
+    state.discoverCache = { from: catalogue, list: found };
+    return found;
+  }
+
+  // A location the page shows: finite, north and east (Egypt), of the monument or of its site, recorded by a
+  // named source with an http(s) address, a cited item and a retrieval date, and in the one validation state
+  // the page can word (one source, not cross-checked). Anything else is shown as not available.
+  function locationOf(entry) {
+    const location = entry && entry.location;
+    if (!location) return null;
+    const { latitude, longitude } = location;
+    if (typeof latitude !== "number" || typeof longitude !== "number" || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+    if (latitude < 0 || latitude > 90 || longitude < 0 || longitude > 180) return null;
+    if (location.scope !== "landmark" && location.scope !== "site") return null;
+    if (location.validation !== "single_source" || typeof location.item !== "string" || !ITEM.test(location.item)) return null;
+    if (typeof location.source_publisher !== "string" || !location.source_publisher.trim() || !hostOf(location.source_url)) return null;
+    if (!realDay(location.retrieved_at)) return null;
+    return location;
+  }
+
+  // Text for matching: no case, accents, Arabic short vowels or tatweel, one form of alef, ya and ta marbuta,
+  // no punctuation.
+  function fold(text) {
+    return String(text || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+      .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064a")
+      .replace(/\u0629/g, "\u0647")
+      .toLocaleLowerCase("en")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  }
+
+  function draftNames(entity) {
+    const names = i18n.names && entity && own(i18n.names.names, entity.id) ? i18n.names.names[entity.id] : null;
+    return names && typeof names === "object" ? Object.values(names).filter((name) => typeof name === "string") : [];
+  }
+
+  // The landmark's own names: English, Arabic, its aliases and the draft French and Spanish names.
+  function nameText(entry) {
+    return ` ${[entry.name_en, entry.name_ar, ...entry.aliases_en, ...draftNames(entry)].map(fold).join(" ")} `;
+  }
+
+  // Everything a visitor may search a landmark by: its names, and those of its site and region.
+  function searchText(entry) {
+    const places = [entry.site, entry.region].flatMap((place) => [place.name_en, place.name_ar, ...draftNames(place)]);
+    return `${nameText(entry)}${places.map(fold).join(" ")} `;
+  }
+
+  function kindKey(kind) {
+    return `kind.${String(kind || "").toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
+  }
+
+  // The kind of monument in the page's language; a kind the catalogs do not name stays the registry's English.
+  function kindText(kind) {
+    return has(kindKey(kind)) ? t(kindKey(kind)) : humanise(kind);
+  }
+
+  function kindName(kind) {
+    return has(kindKey(kind)) ? kindText(kind) : isolate(kindText(kind), "en");
+  }
+
+  function queryWords() {
+    return fold(state.discover.query).split(" ").filter(Boolean);
+  }
+
+  function matching() {
+    const words = queryWords();
+    return discoverable().filter((entry) => {
+      if (state.discover.region && entry.region.id !== state.discover.region) return false;
+      if (state.discover.kind && entry.kind !== state.discover.kind) return false;
+      if (!words.length) return true;
+      const text = searchText(entry);
+      return words.every((word) => text.includes(word));
+    });
+  }
+
+  // The landmarks whose own names the query matches: when there are several, the query names more than one
+  // landmark and the visitor is asked which one is meant (a match on a region or site name is not a name).
+  function namedBy(found) {
+    const words = queryWords();
+    if (!words.length) return [];
+    return found.filter((entry) => words.every((word) => nameText(entry).includes(word)));
+  }
+
+  // The name a control and an announcement give a landmark: its name, and its site when another listed
+  // landmark has the same name in this language.
+  function labelName(entry) {
+    const name = placeName(entry).text;
+    const shared = discoverable().some((other) => other !== entry && placeName(other).text === name);
+    return shared ? `${name}, ${placeName(entry.site).text}` : name;
+  }
+
+  // Regions from north to south by the northernmost recorded latitude of their landmarks, and the landmarks
+  // of a region likewise; a landmark without a location comes after those with one, in catalogue order.
+  function byRegion(entries) {
+    const groups = new Map();
+    for (const entry of entries) {
+      if (!groups.has(entry.region.id)) groups.set(entry.region.id, { region: entry.region, entries: [], north: -Infinity });
+      groups.get(entry.region.id).entries.push(entry);
+    }
+    const north = (entry) => {
+      const location = locationOf(entry);
+      return location ? location.latitude : -Infinity;
+    };
+    const ordered = [...groups.values()];
+    for (const group of ordered) {
+      group.entries.sort((a, b) => north(b) - north(a));
+      group.north = group.entries.reduce((highest, entry) => Math.max(highest, north(entry)), -Infinity);
+    }
+    ordered.sort((a, b) => b.north - a.north);
+    return ordered;
+  }
+
+  function fillSelect(select, allKey, options, chosen) {
+    const all = node("option", { text: t(allKey), attrs: { value: "" } });
+    select.replaceChildren(all, ...options.map(([value, label]) => node("option", { text: label, attrs: { value } })));
+    select.value = options.some(([value]) => value === chosen) ? chosen : "";
+  }
+
+  // The ids of the focused element and of its ancestors inside a list about to be redrawn, nearest first: the
+  // first of them that exists after the redraw takes the focus back (a button, else its block, else its card).
+  function focusPath(container) {
+    const active = document.activeElement;
+    if (!active || active === container || !container.contains(active)) return [];
+    const ids = [];
+    for (let element = active; element && element !== container; element = element.parentElement) {
+      if (element.id) ids.push(element.id);
+    }
+    return ids;
+  }
+
+  function refocus(ids) {
+    for (const id of ids) {
+      const target = byId(id);
+      if (target && !target.disabled) {
+        if (document.activeElement !== target) target.focus();
+        return;
+      }
+    }
+  }
+
+  // ``reason`` is what the visitor changed ("query" or "filter"): only then is the new count spoken, after
+  // typing pauses and only when it differs from the last one. Any other redraw says nothing.
+  function renderDiscover(reason) {
+    const keep = focusPath(ui.discoverResults);
+    const entries = discoverable();
+    const regions = [];
+    const kinds = [];
+    for (const entry of entries) {
+      // An option holds text only.
+      if (!regions.some(([id]) => id === entry.region.id)) regions.push([entry.region.id, placeName(entry.region).text]);
+      if (entry.kind && !kinds.some(([kind]) => kind === entry.kind)) kinds.push([entry.kind, kindText(entry.kind)]);
+    }
+    if (state.filledFor.catalogue !== state.catalogue || state.filledFor.locale !== i18n.locale) {
+      fillSelect(ui.discoverRegion, "discover.region_all", regions, state.discover.region);
+      fillSelect(ui.discoverKind, "discover.kind_all", kinds, state.discover.kind);
+      state.filledFor = { catalogue: state.catalogue, locale: i18n.locale };
+    }
+    show(ui.discoverFull, state.itinerary.length >= MAX_STOPS);
+    ui.discoverFull.textContent = t("itinerary.full", { count: MAX_STOPS });
+    if (!state.catalogue) {
+      ui.discoverCount.textContent = state.unavailable ? t("discover.unavailable") : t("about.coverage_loading");
+      ui.discoverResults.replaceChildren();
+      show(ui.discoverEmpty, false);
+      return;
+    }
+    const found = matching();
+    const query = state.discover.query.trim();
+    const named = namedBy(found);
+    const counted = [t("discover.count", { count: found.length })];
+    const ambiguous = named.length > 1 ? tParts("discover.ambiguous", { count: named.length, query: node("bdi", { text: query }) }) : null;
+    // the ambiguity says the count itself when every landmark shown is one of those it names
+    if (!ambiguous) ui.discoverCount.replaceChildren(...counted);
+    else if (named.length === found.length) ui.discoverCount.replaceChildren(...ambiguous);
+    else ui.discoverCount.replaceChildren(...counted, " ", ...ambiguous);
+    show(ui.discoverEmpty, found.length === 0);
+    if (!found.length) {
+      ui.discoverEmpty.replaceChildren(...(query ? tParts("discover.none", { query: node("bdi", { text: query }) }) : [t("discover.none_filtered")]));
+    }
+    ui.discoverResults.replaceChildren(
+      ...byRegion(found).map((group) =>
+        node("div", { className: "region-group" }, [
+          nameNode("h3", "region-name", group.region),
+          node("ul", { className: "place-list" }, group.entries.map(placeCard)),
+        ]),
+      ),
+    );
+    refocus(keep);
+    if (reason) speakCount(found.length ? ui.discoverCount.textContent : ui.discoverEmpty.textContent, reason === "query");
+  }
+
+  function speakCount(text, later) {
+    clearTimeout(state.countTimer);
+    state.countTimer = null;
+    const say = () => {
+      state.countTimer = null;
+      if (text === state.announced) return;
+      state.announced = text;
+      ui.discoverStatus.textContent = text;
+    };
+    if (later) state.countTimer = setTimeout(say, ANNOUNCE_DELAY_MS);
+    else say();
+  }
+
+  // Something about the list that a screen reader should hear now (sources loaded or not).
+  function speak(text) {
+    state.announced = text;
+    ui.discoverStatus.textContent = text;
+  }
+
+  function coordinates(location) {
+    return t("discover.coordinates", { lat: formatNumber(location.latitude, 2), lon: formatNumber(location.longitude, 2) });
+  }
+
+  // Where the landmark is: approximate, as one cited source records it (of the monument or of its site), or
+  // said to be unavailable. The date is the day the source was retrieved.
+  function locationLines(entry) {
+    const location = locationOf(entry);
+    if (!location) return [node("p", { className: "place-location is-missing", text: t("discover.location_none") })];
+    const where = location.scope === "site"
+      ? tParts("discover.location_site", { site: placeName(entry.site).text, coordinates: coordinates(location) })
+      : tParts("discover.location", { coordinates: coordinates(location) });
+    const lines = [
+      node("p", { className: "place-location" }, where),
+      node("p", { className: "fine-print place-source" }, tParts("discover.location_source", { source: isolate(location.source_publisher, "en"), date: formatDate(location.retrieved_at.slice(0, 10)) })),
+    ];
+    const link = sourceLink(location.source_url, "card.read_source");
+    link.setAttribute("id", `location-link-${entry.id}`);
+    lines.push(node("p", { className: "fine-print place-source" }, [link]));
+    return lines;
+  }
+
+  function placeCard(entry) {
+    const inItinerary = state.itinerary.includes(entry.id);
+    const name = labelName(entry);
+    // the card itself can hold the focus when the control that had it is gone after a redraw
+    const card = node("li", { className: "place", attrs: { id: `place-${entry.id}`, tabindex: "-1" } });
+    card.append(nameNode("h4", "place-name", entry));
+    for (const [className, text, lang, dir] of otherNames(entry)) card.append(node("p", { className: `place-alt ${className}`, text, attrs: { lang, dir } }));
+    card.append(node("p", { className: "place-meta" }, tParts("discover.meta", { site: placeName(entry.site).text, kind: kindName(entry.kind) })));
+    card.append(...locationLines(entry));
+    card.append(sourcesBlock(entry));
+    // never disabled: with a full itinerary, pressing it says why nothing was added
+    const add = node("button", {
+      className: `button ${inItinerary ? "button-quiet" : "button-primary"} add-stop`,
+      text: t(inItinerary ? "discover.remove" : "discover.add"),
+      attrs: { type: "button", id: `add-${entry.id}`, "aria-label": t(inItinerary ? "discover.remove_label" : "discover.add_label", { name }) },
+    });
+    add.addEventListener("click", () => (state.itinerary.includes(entry.id) ? removeStop(entry.id, `add-${entry.id}`) : addStop(entry.id)));
+    card.append(node("div", { className: "actions" }, [add]));
+    return card;
+  }
+
+  // The landmark's sources, from GET /v1/landmarks/{id}, only once the visitor asks for them.
+  function sourcesBlock(entry) {
+    const name = labelName(entry);
+    const box = node("div", { className: "place-sources", attrs: { id: `sources-${entry.id}`, tabindex: "-1", role: "group", "aria-label": t("discover.sources_box_label", { name }) } });
+    const loaded = state.details.get(entry.id);
+    if (!state.sourcesShown.has(entry.id) || !loaded) {
+      const button = node("button", {
+        className: "text-button",
+        text: t("discover.sources_show"),
+        attrs: { type: "button", id: `show-sources-${entry.id}`, "aria-label": t("discover.sources_show_label", { name }) },
+      });
+      button.addEventListener("click", () => loadSources(entry.id));
+      box.append(button);
+      return box;
+    }
+    if (loaded.status === "loading") {
+      box.append(node("p", { className: "fine-print", text: t("discover.sources_loading") }));
+      return box;
+    }
+    if (loaded.status === "failed") {
+      const retry = node("button", {
+        className: "text-button",
+        text: t("request.retry"),
+        attrs: { type: "button", id: `retry-sources-${entry.id}`, "aria-label": t("discover.sources_retry_label", { name }) },
+      });
+      retry.addEventListener("click", () => loadSources(entry.id));
+      box.append(node("p", { className: "message message-error", text: t("discover.sources_failed") }), retry);
+      return box;
+    }
+    box.append(node("h5", { className: "place-sources-title", text: t("discover.sources_title") }));
+    if (!loaded.sources.length) {
+      box.append(node("p", { className: "fine-print", text: t("discover.sources_none") }));
+      return box;
+    }
+    box.append(
+      node(
+        "ul",
+        { className: "source-list" },
+        loaded.sources.map((source, index) => {
+          const parts = [english("span", "source-title", source.title)];
+          if (source.publisher) parts.push(" · ", isolate(source.publisher, "en"));
+          const item = node("li", {}, [node("p", { className: "source-name" }, parts)]);
+          if (source.license) item.append(node("p", { className: "fine-print" }, tParts("card.license", { license: source.license })));
+          if (realDay(source.retrieved_at)) item.append(node("p", { className: "fine-print", text: t("discover.retrieved", { date: formatDate(source.retrieved_at.slice(0, 10)) }) }));
+          const link = sourceLink(source.url, "card.read_source");
+          if (link) {
+            link.setAttribute("id", `source-link-${entry.id}-${index}`);
+            item.append(node("p", { className: "fine-print" }, [link]));
+          }
+          return item;
+        }),
+      ),
+    );
+    return box;
+  }
+
+  // A landmark's sources as the page shows them: the detail must be about the landmark asked for; each
+  // source is an object with a title, and the fields shown are text (anything else is left out).
+  function readSources(body, landmarkId) {
+    if (!body || typeof body !== "object" || body.id !== landmarkId || !Array.isArray(body.sources)) return { status: "failed" };
+    const sources = body.sources
+      .filter((source) => source !== null && typeof source === "object" && !Array.isArray(source))
+      .slice(0, MAX_SOURCES)
+      .map((source) => ({
+        title: textOf(source.title),
+        publisher: textOf(source.publisher),
+        license: textOf(source.license),
+        url: textOf(source.url),
+        retrieved_at: textOf(source.retrieved_at),
+      }))
+      .filter((source) => source.title);
+    return { status: "ready", sources };
+  }
+
+  async function loadSources(landmarkId) {
+    const entry = entryOf(landmarkId);
+    if (!entry) return;
+    state.sourcesShown.add(landmarkId);
+    const known = state.details.get(landmarkId);
+    if (known && known.status !== "failed") return;
+    state.details.set(landmarkId, { status: "loading" });
+    // the button pressed is replaced by the box that is loading, which keeps the focus (renderDiscover)
+    renderDiscover();
+    speak(t("discover.sources_loading_named", { name: labelName(entry) }));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SOURCES_TIMEOUT_MS);
+    let loaded;
+    try {
+      loaded = readSources(await call(`${LANDMARK_PATH}${landmarkId}`, { signal: controller.signal }), landmarkId);
+    } catch {
+      loaded = { status: "failed" };
+    } finally {
+      clearTimeout(timer);
+    }
+    state.details.set(landmarkId, loaded);
+    renderDiscover();
+    const name = labelName(entry);
+    speak(t(loaded.status === "ready" ? "discover.sources_ready" : "discover.sources_failed_named", { name }));
+  }
+
+  // ----- itinerary (tourism product T4) ----------------------------------------------------------------
+
+  function announce(text) {
+    ui.itineraryStatus.textContent = text;
+  }
+
+  function entryOf(landmarkId) {
+    return discoverable().find((entry) => entry.id === landmarkId) || null;
+  }
+
+  function addStop(landmarkId) {
+    const entry = entryOf(landmarkId);
+    if (!entry) return;
+    const name = labelName(entry);
+    if (state.itinerary.includes(landmarkId)) {
+      announce(t("itinerary.duplicate", { name }));
+      return;
+    }
+    if (state.itinerary.length >= MAX_STOPS) {
+      announce(t("itinerary.full", { count: MAX_STOPS }));
+      return;
+    }
+    state.itinerary.push(landmarkId);
+    state.undo = null;
+    redrawPlan(`add-${landmarkId}`);
+    announce(t("itinerary.added", { name, number: state.itinerary.length }));
+  }
+
+  function removeStop(landmarkId, returnTo) {
+    const index = state.itinerary.indexOf(landmarkId);
+    if (index === -1) return;
+    const entry = entryOf(landmarkId);
+    state.itinerary.splice(index, 1);
+    state.undo = null;
+    // From the itinerary, the focus goes to the stop that took this one's place, else the one before, else
+    // the itinerary's heading; from a landmark card, it stays on that card's button.
+    const next = state.itinerary[index] || state.itinerary[index - 1] || null;
+    redrawPlan(returnTo || (next ? `stop-remove-${next}` : "itinerary-title"));
+    announce(t("itinerary.removed", { name: entry ? labelName(entry) : landmarkId }));
+  }
+
+  function moveStop(landmarkId, step) {
+    const index = state.itinerary.indexOf(landmarkId);
+    const target = index + step;
+    if (index === -1 || target < 0 || target >= state.itinerary.length) return;
+    [state.itinerary[index], state.itinerary[target]] = [state.itinerary[target], state.itinerary[index]];
+    state.undo = null;
+    const last = target === 0 || target === state.itinerary.length - 1;
+    const direction = step < 0 ? "up" : "down";
+    const other = step < 0 ? "down" : "up";
+    redrawPlan(`stop-${last ? other : direction}-${landmarkId}`);
+    const entry = entryOf(landmarkId);
+    announce(t("itinerary.moved", { name: entry ? labelName(entry) : landmarkId, number: target + 1 }));
+  }
+
+  // Clearing can be undone until the itinerary changes again: the focus goes to the button that does it.
+  function clearItinerary() {
+    if (!state.itinerary.length) return;
+    state.undo = state.itinerary.slice();
+    state.itinerary = [];
+    redrawPlan("itinerary-undo");
+    announce(t("itinerary.cleared"));
+  }
+
+  function undoClear() {
+    if (!state.undo || state.itinerary.length) return;
+    state.itinerary = state.undo.filter((landmarkId) => entryOf(landmarkId)).slice(0, MAX_STOPS);
+    state.undo = null;
+    redrawPlan("itinerary-title");
+    announce(t("itinerary.restored", { count: state.itinerary.length }));
+  }
+
+  // Both lists are redrawn (a card says whether its landmark is in the itinerary) and the focus goes to the
+  // control that took the place of the one the visitor pressed.
+  function redrawPlan(focusId) {
+    renderItinerary();
+    renderDiscover();
+    const target = focusId ? byId(focusId) : null;
+    if (target && !target.disabled && !target.hidden) target.focus();
+  }
+
+  function renderItinerary() {
+    const stops = state.itinerary.map(entryOf).filter(Boolean);
+    show(ui.itineraryEmpty, stops.length === 0);
+    show(ui.itineraryClear, stops.length > 0);
+    show(ui.itineraryUndo, stops.length === 0 && Boolean(state.undo));
+    ui.itineraryList.replaceChildren(...stops.map((entry, index) => stopItem(entry, index, stops.length)));
+  }
+
+  function stopButton(kind, entry, disabled, handler) {
+    const keys = { up: ["itinerary.up", "itinerary.up_label"], down: ["itinerary.down", "itinerary.down_label"], remove: ["itinerary.remove", "itinerary.remove_label"] }[kind];
+    const button = node("button", {
+      className: "button button-quiet stop-button",
+      text: t(keys[0]),
+      attrs: { type: "button", id: `stop-${kind}-${entry.id}`, "aria-label": t(keys[1], { name: labelName(entry) }) },
+    });
+    button.disabled = disabled;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function stopItem(entry, index, count) {
+    const location = locationOf(entry);
+    const item = node("li", { className: "stop", attrs: { id: `stop-${entry.id}` } });
+    item.append(
+      node("p", { className: "stop-number", text: t("itinerary.stop", { number: index + 1 }) }),
+      nameNode("h3", "stop-name", entry),
+      node("p", { className: "stop-meta" }, tParts("result.where", { site: placeName(entry.site).text, region: placeName(entry.region).text })),
+      location
+        ? node("p", { className: "stop-fact" }, tParts(location.scope === "site" ? "itinerary.location_site" : "itinerary.location", { coordinates: coordinates(location) }))
+        : node("p", { className: "stop-fact is-missing", text: t("itinerary.location_none") }),
+      node("p", { className: "stop-fact", text: t("itinerary.visiting") }),
+      node("div", { className: "stop-actions" }, [
+        stopButton("up", entry, index === 0, () => moveStop(entry.id, -1)),
+        stopButton("down", entry, index === count - 1, () => moveStop(entry.id, 1)),
+        stopButton("remove", entry, false, () => removeStop(entry.id)),
+      ]),
+    );
+    return item;
   }
 
   start();

@@ -751,6 +751,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where one cited source places it; `null` when no cited source does. Added in 1.3.0."
+          },
           "name_ar": {
             "title": "Name Ar",
             "type": "string"
@@ -859,6 +870,17 @@
           "kind": {
             "title": "Kind",
             "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where one cited source places it; `null` when no cited source does. Added in 1.3.0."
           },
           "name_ar": {
             "title": "Name Ar",
@@ -983,6 +1005,106 @@
           "retry_after_seconds"
         ],
         "title": "LimitsOut",
+        "type": "object"
+      },
+      "LocationOut": {
+        "description": "Where one cited source places a landmark (added in contract 1.3.0, tourism product T4). The values\nare those of the source's statement as the corpus writes it (five decimal places, whatever the source's\nprecision, which is not recorded), so a client shows them as approximate. Not a route, a distance or a\nmap.",
+        "properties": {
+          "format_decimals": {
+            "description": "Decimal places the corpus builder writes for every coordinate: a format, not a precision.",
+            "title": "Format Decimals",
+            "type": "integer"
+          },
+          "independent_sources": {
+            "description": "Independent sources that agree within 100 m. One means not cross-checked.",
+            "title": "Independent Sources",
+            "type": "integer"
+          },
+          "item": {
+            "description": "The cited item (a Wikidata Q-identifier).",
+            "title": "Item",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the corpus retrieved the source.",
+            "title": "Retrieved At"
+          },
+          "scope": {
+            "description": "`landmark` when the cited item is the monument itself, `site` when it is the site that holds it: the position is then the site's, not the monument's.",
+            "title": "Scope",
+            "type": "string"
+          },
+          "source_document": {
+            "description": "The corpus document the statement is quoted from, with the source's revision.",
+            "title": "Source Document",
+            "type": "string"
+          },
+          "source_license": {
+            "title": "Source License",
+            "type": "string"
+          },
+          "source_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The precision the source states for the values, in degrees; `null` when the corpus does not record it (every location of contract 1.3.0), so the values are approximate.",
+            "title": "Source Precision"
+          },
+          "source_publisher": {
+            "title": "Source Publisher",
+            "type": "string"
+          },
+          "source_title": {
+            "title": "Source Title",
+            "type": "string"
+          },
+          "source_url": {
+            "description": "The source at the revision the corpus quotes.",
+            "title": "Source Url",
+            "type": "string"
+          },
+          "validation": {
+            "description": "`single_source` (not cross-checked against a second source) or `cross_checked`.",
+            "title": "Validation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "scope",
+          "item",
+          "format_decimals",
+          "source_document",
+          "source_title",
+          "source_publisher",
+          "source_url",
+          "source_license",
+          "independent_sources",
+          "validation"
+        ],
+        "title": "LocationOut",
         "type": "object"
       },
       "MetricsOut": {
@@ -1585,7 +1707,7 @@
     "description": "This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.\n\n**What it does.** `POST /v1/identify` takes a photograph and returns a decision: one of the supported\nlandmarks (`GET /v1/landmarks`) or `unknown`. `POST /v1/ask` returns the same decision with a grounded\nanswer whose sentences cite the evidence returned with it. An answer is made of statements quoted from the\nlisted sources and checked by rules; no statement is human-verified, and a rule check does not establish\nthat a statement is true.\n\n**Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the\nquestion length are served by `GET /v1/limits`; a WebP image may have at most half of `max_image_pixels`,\nbecause decoding it needs about three times the memory. The type is decided from the image bytes: the file\nname and the declared content type are ignored. Images are decoded in memory and are not stored. An image\nlarger than the service's processing size (3072 pixels on the longer side by default) is reduced before\nrecognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller\none is used as it is; the model itself sees the central 224 x 224 pixels after the shorter side is resized\nto 224. A PNG whose text and colour profiles could expand to more than 8 MiB, a PNG or JPEG with more than\n65,536 metadata chunks or segments, and a 16-bit greyscale image (`unsupported_pixel_format`) are refused.\n\n**Load.** At most `max_concurrent_processing` photographs are decoded or recognised at a time and at most\n`max_waiting_uploads` more wait their turn (`GET /v1/limits`). An upload beyond that is answered at once,\nbefore its body is read, with 503 `overloaded` and `Retry-After`; so is an upload that waited too long for its\nturn. The body of an upload must arrive within the time allowed (408 `request_timeout`), and processing must\nend within it (503 `processing_timeout`, with `Retry-After`).\n\n**Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies\nbetween the acceptance threshold (0) and the top of the scale (1). Neither is a probability.\n\n**Errors.** Every error is an `ErrorResponse` with a stable `code`, a `detail` for a person and the\n`request_id` that is also sent as `X-Request-ID`. A `detail` is a fixed sentence: it never contains a path,\na trace or what the client sent. Besides the responses listed with each operation, any address can answer\n404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared\n`Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses\nas soon as the bytes read pass that limit). Under `eye-of-ra serve`, a `Host` header that does not name this\nmachine is answered 400 `invalid_host`, and an upload a browser marks as coming from another site or\nanother origin of this machine 403 `cross_site_request`.\n",
     "summary": "Egyptian landmark recognition with grounded, cited answers (research demonstration).",
     "title": "Blitz: Eye of Ra",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "openapi": "3.1.0",
   "paths": {

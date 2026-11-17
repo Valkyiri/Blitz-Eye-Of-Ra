@@ -20,6 +20,13 @@
 // As in a browser, a request's abort signal rejects its fetch, a click on a disabled or hidden control does
 // nothing (it is recorded under "blocked"), and a focused element that is removed or hidden leaves
 // document.activeElement on the body (the snapshot's "active"; "focused" is the element last focused).
+//
+// Tourism product T4 adds steps on any element by its id, written by the page or not: "click" (a click that
+// focuses, as with a keyboard or a mouse), "input" (text typed into a field, without the browser's maxlength,
+// so that the script's own limit is what is tested) and "select" (an option chosen in a list; as in a
+// browser, a value the list does not offer selects nothing), and the snapshot's "discover" and "itinerary".
+// Every text written into a live region (role="status") is counted per element ("live_writes"), so that a
+// test can tell how often a screen reader would be told something.
 "use strict";
 
 const fs = require("fs");
@@ -47,6 +54,7 @@ function attributesOf(text) {
 function makeWorld(scenario = {}) {
   const forbidden = [];
   const requests = [];
+  const liveWrites = {};
   const history = [];
   const timers = [];
   const windowListeners = {};
@@ -80,7 +88,11 @@ function makeWorld(scenario = {}) {
         },
       };
     }
-    set textContent(value) { this.own = String(value); this.children = []; }
+    set textContent(value) {
+      if (this.attrs.role === "status") liveWrites[this.attrs.id || this.className] = (liveWrites[this.attrs.id || this.className] || 0) + 1;
+      this.own = String(value);
+      this.children = [];
+    }
     get textContent() {
       if (this.own !== null && !this.children.length) return this.own;
       return this.children.map((child) => (typeof child === "string" ? child : child.textContent)).join("");
@@ -104,7 +116,7 @@ function makeWorld(scenario = {}) {
         else this.children.push(typeof item === "string" ? item : item);
       }
     }
-    replaceChildren(...items) { this.children = []; this.own = null; this.append(...items); }
+    replaceChildren(...items) { this.refills = (this.refills || 0) + 1; this.children = []; this.own = null; this.append(...items); }
     replaceWith(other) { this.replacedBy = other; }
     addEventListener(name, handler) { (this.listeners[name] = this.listeners[name] || []).push(handler); }
     fire(name, event = {}) {
@@ -118,6 +130,8 @@ function makeWorld(scenario = {}) {
       return found;
     }
     get isConnected() { return connected(this); }
+    // the element this one was written into (null for an element of index.html): T4 walks up from the focus
+    get parentElement() { return parents().get(this) || null; }
     scrollIntoView() {}
     querySelectorAll(selector) { return select(this, selector); }
   }
@@ -206,7 +220,7 @@ function makeWorld(scenario = {}) {
     return found;
   }
 
-  const world = { byId, keyed, documentElement, forbidden, requests, history, held: {}, focused: null, routes: {}, FakeNode, timers, windowListeners, blocked: [], clickable };
+  const world = { byId, keyed, documentElement, forbidden, requests, liveWrites, history, held: {}, focused: null, routes: {}, FakeNode, timers, windowListeners, blocked: [], clickable };
   const document = {
     title: (/<title>([^<]*)<\/title>/.exec(HTML) || [null, ""])[1],
     documentElement,
@@ -436,8 +450,79 @@ function snapshot(world) {
       busy: [byId.result.getAttribute("aria-busy"), byId.answer.getAttribute("aria-busy")],
     },
     styles: all((node) => Object.keys(node.style).length > 0).map((node) => node.style),
+    discover: discoverSnapshot(world),
+    itinerary: itinerarySnapshot(world),
     forbidden: world.forbidden.slice(),
     requests: world.requests.slice(),
+  };
+}
+
+// A button as a visitor and a screen reader meet it.
+function control(node) {
+  return node ? { id: node.attrs.id || null, text: seen(node), label: node.attrs["aria-label"] || null, disabled: node.disabled } : null;
+}
+
+// Tourism product T4: the landmarks listed for discovery, by region, and what the page wrote there.
+function discoverSnapshot(world) {
+  const { byId } = world;
+  const results = byId["discover-results"];
+  if (!results) return null;
+  const roots = ["discover-count", "discover-empty", "discover-results", "itinerary-list"].map((id) => byId[id]);
+  const within = (test) => roots.flatMap((root) => find(root, test));
+  const options = (id) => byId[id].children.filter((option) => typeof option !== "string").map((option) => [option.attrs.value, seen(option)]);
+  return {
+    query: byId["discover-query"].value,
+    count: seen(byId["discover-count"]),
+    status: byId["discover-status"].textContent,
+    full: byId["discover-full"].hidden ? null : byId["discover-full"].textContent,
+    live_writes: { ...world.liveWrites },
+    empty: byId["discover-empty"].hidden ? null : seen(byId["discover-empty"]),
+    regions: options("discover-region"),
+    region: byId["discover-region"].value,
+    kinds: options("discover-kind"),
+    kind: byId["discover-kind"].value,
+    // how often each filter list was filled again (refilling closes a list the visitor has open)
+    refills: [byId["discover-region"].refills || 0, byId["discover-kind"].refills || 0],
+    groups: results.children.map((group) => ({
+      region: find(group, has("region-name")).map(seen)[0] || null,
+      places: find(group, has("place")).map((place) => ({
+        id: place.attrs.id || null,
+        name: find(place, has("place-name")).map(seen)[0] || null,
+        location: find(place, has("place-location")).map(seen)[0] || null,
+        missing: find(place, has("is-missing")).length > 0,
+        text: seen(place),
+        button: control(find(place, has("add-stop"))[0]),
+        sources: find(place, has("place-sources")).map(seen)[0] || null,
+        buttons: find(place, (node) => node.tagName === "button").map(control),
+        links: find(place, (node) => node.tagName === "a").map((node) => node.attrs.href),
+      })),
+    })),
+    map_note: byId["discover-map-note"].textContent,
+    links: within((node) => node.tagName === "a").map((node) => ({ href: node.attrs.href, rel: node.attrs.rel || null, target: node.attrs.target || null })),
+    isolated: within((node) => node.tagName === "bdi").map(everything),
+    english: within((node) => node.attrs.lang === "en").map(everything),
+    directions: within((node) => node.attrs.lang !== undefined).map((node) => [node.attrs.lang, node.attrs.dir || null]),
+    images: within((node) => node.tagName === "img").length,
+    styles: within((node) => Object.keys(node.style).length > 0).length,
+  };
+}
+
+// Tourism product T4: the itinerary, in order, with its controls and what was last announced.
+function itinerarySnapshot(world) {
+  const { byId } = world;
+  if (!byId["itinerary-list"]) return null;
+  return {
+    empty: !byId["itinerary-empty"].hidden,
+    clear: !byId["itinerary-clear"].hidden,
+    undo: !byId["itinerary-undo"].hidden,
+    status: byId["itinerary-status"].textContent,
+    stops: byId["itinerary-list"].children.map((stop) => ({
+      id: stop.attrs.id || null,
+      number: find(stop, has("stop-number")).map(seen)[0] || null,
+      name: find(stop, has("stop-name")).map(seen)[0] || null,
+      text: seen(stop),
+      buttons: find(stop, has("stop-button")).map(control),
+    })),
   };
 }
 
@@ -508,6 +593,17 @@ async function run(scenario) {
       } else if (action === "language") {
         byId["language-select"].value = argument;
         byId["language-select"].fire("change");
+      } else if (action === "click") {
+        click(world.document.getElementById(argument), true);
+      } else if (action === "input") {
+        const field = world.document.getElementById(argument);
+        field.value = String(extra);
+        field.fire("input");
+      } else if (action === "select") {
+        const list = world.document.getElementById(argument);
+        const offered = list.children.some((option) => typeof option !== "string" && option.attrs.value === extra);
+        list.value = offered ? extra : "";
+        list.fire("change");
       } else if (action === "route") {
         world.routes[argument] = extra;
       } else if (action === "release") {

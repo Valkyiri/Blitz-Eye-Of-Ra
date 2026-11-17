@@ -1113,6 +1113,170 @@ a:hover {
   touch-action: manipulation;
 }
 
+/* Explore and plan (tourism product T4): the supported landmarks by region from north to south, as a list
+   (no map: no map provider is approved, D-Q43), and an itinerary that lives in the page's memory only. */
+
+.discover-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* in a column, the field's row basis would become its height */
+.field .text-input {
+  flex: none;
+  width: 100%;
+}
+
+.select-input {
+  font: inherit;
+  /* 16 pixels: a phone does not zoom into the list on focus */
+  font-size: 1rem;
+  color: var(--sand-50);
+  background: var(--navy-950);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  padding: 0.45rem 0.7rem;
+  min-height: var(--tap);
+  width: 100%;
+  max-width: 100%;
+}
+
+.discover-count {
+  margin: 1rem 0 0;
+  color: var(--sand-200);
+}
+
+.discover-results {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.9rem;
+}
+
+.region-name {
+  font-size: 1.12rem;
+}
+
+.place-list,
+.itinerary-list,
+.source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.place,
+.stop {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: rgba(7, 15, 28, 0.45);
+  padding: 0.85rem 0.9rem 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.place-name,
+.stop-name {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--sand-50);
+}
+
+.place-alt,
+.place-meta,
+.stop-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.94rem;
+  color: var(--sand-200);
+}
+
+.place-location,
+.stop-fact {
+  margin: 0.55rem 0 0;
+  color: var(--sand-50);
+  font-variant-numeric: tabular-nums;
+}
+
+.place-location.is-missing,
+.stop-fact.is-missing {
+  color: var(--amber-300);
+}
+
+.place-source {
+  margin: 0.25rem 0 0;
+}
+
+/* a source's address on a line of its own is a touch target */
+.place-source a,
+.source-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.place-sources {
+  margin-top: 0.35rem;
+}
+
+.place-sources-title {
+  margin: 0.6rem 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sand-200);
+}
+
+.source-list {
+  gap: 0.5rem;
+}
+
+.source-list li {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.source-name {
+  margin: 0;
+}
+
+.source-list .fine-print {
+  margin-top: 0.2rem;
+}
+
+.itinerary-list {
+  margin-top: 0.9rem;
+}
+
+.stop-number {
+  margin: 0 0 0.25rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.stop-button {
+  flex: 1 1 auto;
+}
+
 /* Disclosure */
 
 .disclosure {
@@ -1393,6 +1557,21 @@ html[dir="rtl"] .meter-fill {
   .disclosure-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* the search on a row of its own, the two lists side by side below it at every wider width (three columns
+     cut the longest Spanish kind of monument at 1000 pixels) */
+  .discover-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .discover-controls .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .stop-button {
+    flex: 0 1 auto;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -1411,7 +1590,8 @@ html[dir="rtl"] .meter-fill {
     grid-column: 1 / -1;
   }
 
-  .card-list {
+  .card-list,
+  .place-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

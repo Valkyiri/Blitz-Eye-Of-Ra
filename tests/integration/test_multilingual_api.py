@@ -12,6 +12,7 @@ import pytest
 
 from eye_of_ra.application.multilingual import AMBIGUOUS_REASON, NOT_UNDERSTOOD_REASON
 from eye_of_ra.domain.taxonomy import LandmarkRegistry
+from eye_of_ra.interfaces.api import API_CONTRACT_VERSION
 from eye_of_ra.interfaces.api_errors import INVALID_REQUEST, LOCALE_DETAIL
 from tests import fakes
 from tests.api_world import ApiWorld, build_world, image_part
@@ -139,7 +140,8 @@ def test_two_locale_parts_are_refused(world: ApiWorld) -> None:
 
 def test_the_contract_documents_the_locale_and_the_reading(world: ApiWorld) -> None:
     document = world.client.get("/v1/openapi.json").json()
-    assert document["info"]["version"] == "1.2.0"
+    # the locale came in 1.2.0 (T2); later minor versions only add to it (T4: 1.3.0)
+    assert document["info"]["version"] == API_CONTRACT_VERSION and API_CONTRACT_VERSION >= "1.2.0"
     schemas = document["components"]["schemas"]
     form = next(name for name in schemas if name.startswith("Body_ask"))
     assert "locale" in schemas[form]["properties"]

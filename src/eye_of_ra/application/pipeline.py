@@ -36,6 +36,7 @@ from eye_of_ra.domain.fusion import (
 )
 from eye_of_ra.domain.grounding import ClaimVerdict, VerificationReport, enforce, verify_claims
 from eye_of_ra.domain.images import DecodedImage
+from eye_of_ra.domain.locations import LandmarkLocation, StatementSource, find_location
 from eye_of_ra.domain.ports import GalleryIndex, ImageEncoder, Recognizer, TextRetriever
 from eye_of_ra.domain.queries import MAX_QUESTION_CHARS, PARTIAL_SUPPORT, sanitize_question, support_score
 from eye_of_ra.domain.question_analysis import analyse_question
@@ -223,9 +224,32 @@ class SlicePipeline:
         registry."""
         if self._catalogue is None:
             self._catalogue = build_catalogue(
-                self._registry, self._index.landmark_ids, self._source_documents
+                self._registry, self._index.landmark_ids, self._source_documents, self._locations()
             )
         return self._catalogue
+
+    def _locations(self) -> dict[str, LandmarkLocation]:
+        """Each landmark's position as the coordinate statement of its own cited documents records it
+        (tourism product T4): read from the corpus, never geocoded or typed in."""
+        found: dict[str, LandmarkLocation] = {}
+        for landmark_id, chunks in self._fact_chunks.items():
+            documents = {
+                source.doc_id: StatementSource(
+                    doc_id=source.doc_id,
+                    title=source.title,
+                    publisher=source.publisher,
+                    url=source.url,
+                    license=source.license,
+                    scope=source.scope,
+                    retrieved_at=source.retrieved_at,
+                )
+                for source in self._source_documents
+                if source.landmark_id == landmark_id
+            }
+            location = find_location([(chunk.doc_id, chunk.text) for chunk in chunks], documents)
+            if location is not None:
+                found[landmark_id] = location
+        return found
 
     def evidence_provenance(self, image_id: str) -> GalleryProvenance | None:
         """The validated provenance of a gallery photograph that may be shown as evidence, or ``None``
