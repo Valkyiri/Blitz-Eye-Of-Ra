@@ -27,6 +27,11 @@
 // browser, a value the list does not offer selects nothing), and the snapshot's "discover" and "itinerary".
 // Every text written into a live region (role="status") is counted per element ("live_writes"), so that a
 // test can tell how often a screen reader would be told something.
+//
+// Tourism product T5 runs the partner portal's page too (spec "snapshot": "portal"): a route may be keyed by
+// "METHOD /address" as well as by address; each request records whether it carried an Authorization header,
+// its credentials mode and its JSON body; a "submit" step submits a form by id. The fields of a form are inside
+// it, and a "tap" step clicks without moving the focus, as Safari does (T5 final security review).
 "use strict";
 
 const fs = require("fs");
@@ -36,6 +41,13 @@ const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const SCRIPT = fs.readFileSync(spec.script, "utf8");
 const HTML = fs.readFileSync(spec.html, "utf8");
 const FORBIDDEN_ATTRIBUTE = /^(on|style$|srcdoc$)/i;
+// The fields of a form are inside it, as in a browser, so that `form.contains(document.activeElement)` is true
+// while one of them has the focus (T5 final security review). Only forms are nested; every other element of
+// the page stands alone.
+const INSIDE_FORM = {};
+for (const match of HTML.matchAll(/<form\s[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/form>/g)) {
+  INSIDE_FORM[match[1]] = new Set([...match[2].matchAll(/\bid="([^"]+)"/g)].map((found) => found[1]));
+}
 const LOCALE_ROUTES = {};
 if (spec.locales) {
   for (const name of fs.readdirSync(spec.locales)) {
@@ -125,6 +137,8 @@ function makeWorld(scenario = {}) {
     focus() { world.focused = this; }
     contains(other) {
       if (other === this) return true;
+      const inside = INSIDE_FORM[this.attrs.id];
+      if (inside && other && other.attrs && inside.has(other.attrs.id)) return true;
       let found = false;
       walk(this, (node) => { if (node === other) found = true; });
       return found;
@@ -256,6 +270,16 @@ function makeWorld(scenario = {}) {
     clearTimeout: (id) => { const index = timers.findIndex((timer) => timer.id === id); if (index !== -1) timers.splice(index, 1); },
     fetch: async (address, options = {}) => {
       const sent = { address, method: options.method || "GET" };
+      const headers = options.headers || {};
+      sent.authorization = typeof headers.Authorization === "string" ? headers.Authorization : null;
+      sent.credentials = options.credentials || null;
+      if (typeof options.body === "string") {
+        try {
+          sent.json = JSON.parse(options.body);
+        } catch {
+          sent.json = "not json";
+        }
+      }
       if (options.body && typeof options.body.get === "function") {
         const image = options.body.get("image");
         sent.image_name = image && image.name;
@@ -265,7 +289,7 @@ function makeWorld(scenario = {}) {
         sent.fields = [...options.body.keys()];
       }
       requests.push(sent);
-      const route = world.routes[address];
+      const route = world.routes[`${sent.method} ${address}`] || world.routes[address];
       const signal = options.signal;
       const aborted = () => new DOMException("The operation was aborted.", "AbortError");
       if (signal && signal.aborted) throw aborted();
@@ -526,6 +550,59 @@ function itinerarySnapshot(world) {
   };
 }
 
+// Tourism product T5: what the partner portal's page shows, section by section.
+function portalSnapshot(world) {
+  const { byId } = world;
+  const text = (id) => (byId[id] && !byId[id].hidden ? seen(byId[id]) : null);
+  const items = (id) => (byId[id] ? byId[id].children.filter((child) => typeof child !== "string").map((item) => ({
+    id: item.attrs.id || null,
+    text: seen(item),
+    buttons: find(item, (node) => node.tagName === "button").map(control),
+  })) : []);
+  const roots = ["signin-status", "orgs-who", "org-list", "org-title", "org-role", "org-status", "profile-view", "member-list", "itinerary-list", "itinerary-stops", "preview-body", "link-list", "audit-list", "operator-list", "operator-status"].map((id) => byId[id]).filter(Boolean);
+  const within = (test) => roots.flatMap((root) => find(root, test));
+  const visible = {};
+  for (const id of ["signin", "orgs", "org", "members", "enrol-form", "profile-form", "itinerary-new-row", "itinerary-form", "preview", "link-form", "audit", "operator", "signout-button", "portal-draft", "orgs-empty", "itineraries-empty", "links-empty"]) {
+    visible[id] = byId[id] ? !byId[id].hidden : null;
+  }
+  return {
+    lang: world.documentElement.getAttribute("lang"),
+    dir: world.documentElement.getAttribute("dir"),
+    title: world.document.title,
+    token_field: byId["signin-token"] ? byId["signin-token"].value : null,
+    visible,
+    signin_status: text("signin-status"),
+    org_status: text("org-status"),
+    operator_status: text("operator-status"),
+    orgs_who: text("orgs-who"),
+    orgs: items("org-list"),
+    org_title: text("org-title"),
+    org_role: text("org-role"),
+    profile: text("profile-view"),
+    members: items("member-list"),
+    itineraries: items("itinerary-list"),
+    form_title: text("itinerary-form-title"),
+    picker: byId["itinerary-picker"] ? byId["itinerary-picker"].children.filter((c) => typeof c !== "string").map((option) => [option.attrs.value, seen(option)]) : [],
+    stops: items("itinerary-stops"),
+    preview: text("preview-body"),
+    links: items("link-list"),
+    audit: items("audit-list"),
+    operator: items("operator-list"),
+    translated: Object.fromEntries([...Object.values(byId), ...world.keyed].filter((node) => node.getAttribute("data-i18n") !== null).map((node) => [node.getAttribute("data-i18n"), node.textContent])),
+    links_out: within((node) => node.tagName === "a").map((node) => node.attrs.href),
+    images: within((node) => node.tagName === "img").length,
+    styles: within((node) => Object.keys(node.style).length > 0).length,
+    active: (() => {
+      const active = world.document.activeElement;
+      return active ? active.attrs.id || active.className || active.tagName : null;
+    })(),
+    blocked: world.blocked.slice(),
+    forbidden: world.forbidden.slice(),
+    requests: world.requests.slice(),
+    history: world.history.slice(),
+  };
+}
+
 async function run(scenario) {
   const world = makeWorld(scenario);
   // A click lands only on an enabled, shown control; with ``focus``, it also focuses it, as a click does in a
@@ -595,6 +672,9 @@ async function run(scenario) {
         byId["language-select"].fire("change");
       } else if (action === "click") {
         click(world.document.getElementById(argument), true);
+      } else if (action === "tap") {
+        // a click that leaves the focus where it was, as Safari's does (T5 final security review)
+        click(world.document.getElementById(argument), false);
       } else if (action === "input") {
         const field = world.document.getElementById(argument);
         field.value = String(extra);
@@ -604,6 +684,13 @@ async function run(scenario) {
         const offered = list.children.some((option) => typeof option !== "string" && option.attrs.value === extra);
         list.value = offered ? extra : "";
         list.fire("change");
+      } else if (action === "change") {
+        // a value chosen in a list whose options are not elements of the fake page (the portal's language)
+        const list = world.document.getElementById(argument);
+        list.value = String(extra);
+        list.fire("change");
+      } else if (action === "submit") {
+        world.document.getElementById(argument).fire("submit");
       } else if (action === "route") {
         world.routes[argument] = extra;
       } else if (action === "release") {
@@ -611,7 +698,7 @@ async function run(scenario) {
         delete world.held[argument];
         if (resolve) resolve();
       } else if (action === "snapshot") {
-        report.snapshots[argument] = snapshot(world);
+        report.snapshots[argument] = spec.snapshot === "portal" ? portalSnapshot(world) : snapshot(world);
         continue;
       } else {
         throw new Error(`unknown step ${action}`);
@@ -621,7 +708,7 @@ async function run(scenario) {
   } catch (error) {
     report.error = String(error && error.stack ? error.stack : error);
   }
-  report.snapshots.end = snapshot(world);
+  report.snapshots.end = spec.snapshot === "portal" ? portalSnapshot(world) : snapshot(world);
   return report;
 }
 

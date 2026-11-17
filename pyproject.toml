@@ -44,7 +44,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-eye_of_ra = ["py.typed", "interfaces/static/*", "interfaces/static/locales/*"]
+eye_of_ra = ["py.typed", "interfaces/static/*", "interfaces/static/locales/*", "interfaces/static/locales/portal/*"]
 
 [tool.ruff]
 line-length = 110
@@ -74,6 +74,7 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "ANN401"]
 "src/eye_of_ra/interfaces/cli_gate3.py" = ["T201"]
 "src/eye_of_ra/interfaces/cli_multilingual.py" = ["T201"]
 "src/eye_of_ra/interfaces/cli_api.py" = ["T201"]
+"src/eye_of_ra/interfaces/cli_portal.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -131,6 +132,29 @@ name = "Application does not depend on adapters, interfaces or config"
 type = "forbidden"
 source_modules = ["eye_of_ra.application"]
 forbidden_modules = ["eye_of_ra.adapters", "eye_of_ra.interfaces", "eye_of_ra.config"]
+
+[[tool.importlinter.contracts]]
+# Tourism product T5 (PRODUCT_SPEC.md, criterion "Corpus"): business content can never reach the evidence
+# corpus or the answer layer. Recognition, corpus building, retrieval, evidence and answers import nothing
+# of the partner portal, directly or through another module.
+name = "Business content never reaches the evidence corpus or the answer layer"
+type = "forbidden"
+source_modules = [
+  "eye_of_ra.application.pipeline", "eye_of_ra.application.multilingual", "eye_of_ra.application.build_corpus",
+  "eye_of_ra.application.answer_eval", "eye_of_ra.application.retrieval_eval",
+  "eye_of_ra.domain.answer_generation", "eye_of_ra.domain.answers", "eye_of_ra.domain.grounding",
+  "eye_of_ra.domain.evidence", "eye_of_ra.domain.corpus", "eye_of_ra.domain.corroboration",
+  "eye_of_ra.domain.source_statements", "eye_of_ra.domain.statement_scope", "eye_of_ra.domain.claims",
+  "eye_of_ra.domain.queries", "eye_of_ra.domain.question_analysis", "eye_of_ra.domain.question_language",
+  "eye_of_ra.domain.fusion", "eye_of_ra.domain.recognition", "eye_of_ra.domain.catalogue",
+  "eye_of_ra.domain.ports", "eye_of_ra.adapters.corpus", "eye_of_ra.adapters.retrievers",
+  "eye_of_ra.adapters.bm25",
+]
+forbidden_modules = [
+  "eye_of_ra.domain.tenancy", "eye_of_ra.domain.dev_tokens", "eye_of_ra.domain.portal_ports",
+  "eye_of_ra.application.portal", "eye_of_ra.adapters.portal_store", "eye_of_ra.interfaces.portal_api",
+  "eye_of_ra.interfaces.cli_portal",
+]
 
 [[tool.importlinter.contracts]]
 name = "Adapters depend only on domain"

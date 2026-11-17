@@ -211,6 +211,22 @@ T4 added 66 keys to every catalog (version 1.3.0; 58, then 8 more with the revie
   map applications use for directions) and "aucun guidage"; Spanish "indicaciones"; Arabic says الإحداثيات for
   coordinates and الخدمة for the service, never الموقع alone, which also means "the website".
 
+### 1.11 The partner portal (tourism product T5, D-044)
+
+The partner page (`/portal`) has its own catalogs, `static/locales/portal/{en,fr,es,ar}.json` (version 1.0.0,
+154 keys each), read by the same rules (`check_catalogs`) and checked by `eye-of-ra check-locales`. English
+is the source; French, Spanish and Arabic are drafts, shown with the draft notice, and Arabic is laid out
+right to left. The tourist catalogs gained only six error sentences for the portal's error codes (version
+1.4.0, 341 keys).
+
+- **Honest words.** Every language says the portal is for development, that its organisations and people
+  are fictional, that the sign-in is a development token and not production authentication, that nobody is
+  invited and no e-mail is sent, and that only the platform adds people to an organisation.
+- **Business text stays the business's.** An itinerary's note is labelled as written by the organisation,
+  never as a cited source; nothing historical is written by the portal or its catalogs.
+- **Values stay values.** Identifiers (`org_…`, `usr_…`), slugs, field names in the audit log and the time of
+  a record stay as the service sends them, left to right; roles and statuses are translated.
+
 ## 2. Language catalog
 
 | | English | French | Spanish | Arabic |

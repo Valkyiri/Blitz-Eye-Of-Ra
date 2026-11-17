@@ -95,7 +95,7 @@ def cmd_check_locales(args: argparse.Namespace, settings: Settings) -> int:
     product T3, so that CI checks them by name): the four interface catalogs (``check_catalogs``), the
     French and Spanish landmark names (every served landmark, its site and its region named; no id the
     registry lacks) and the question lexicon (``check_lexicon``). Exit 1 on any issue."""
-    from eye_of_ra.interfaces.web_ui import LOCALES_DIR  # noqa: PLC0415 - the page's own folder
+    from eye_of_ra.interfaces.web_ui import LOCALES_DIR, PORTAL_LOCALES_DIR  # noqa: PLC0415 - the pages' folders
 
     spec = load_slice_spec(args.spec)
     try:
@@ -107,6 +107,12 @@ def cmd_check_locales(args: argparse.Namespace, settings: Settings) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ISSUES
     problems = [issue.render() for issue in check_catalogs(catalogs)]
+    try:
+        portal_catalogs = read_catalogs(PORTAL_LOCALES_DIR)
+    except LocaleFileError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ISSUES
+    problems += [f"portal {issue.render()}" for issue in check_catalogs(portal_catalogs)]
     landmarks = {landmark.id: landmark for landmark in registry.landmarks}
     served = {identifier for identifier in spec.landmark_ids if identifier in landmarks}
     problems += [
@@ -124,6 +130,9 @@ def cmd_check_locales(args: argparse.Namespace, settings: Settings) -> int:
     problems += [issue.render() for issue in check_lexicon(lexicon, spec.landmark_ids)]
     for locale, catalog in sorted(catalogs.items(), key=lambda item: item[0].value):
         print(f"catalog {locale.value} {catalog.version}: {len(catalog.messages)} messages, {catalog.review}")
+    for locale, catalog in sorted(portal_catalogs.items(), key=lambda item: item[0].value):
+        size = len(catalog.messages)
+        print(f"portal catalog {locale.value} {catalog.version}: {size} messages, {catalog.review}")
     print(f"landmark names {names.version}: {len(names.names)} ids, {dict(sorted(names.review.items()))}")
     reviews = {
         locale.value: entry.review

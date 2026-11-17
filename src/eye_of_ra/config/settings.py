@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 from typing import Final
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[3]
@@ -23,6 +23,8 @@ _LOG_LEVELS: Final = frozenset({"DEBUG", "INFO", "WARNING", "ERROR"})
 _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
 _DEFAULT_MAX_IMAGE_PIXELS: Final = 24_000_000
 _DEFAULT_MAX_DECODED_SIDE: Final = 3072
+PORTAL_IDENTITIES: Final = frozenset({"off", "fake"})
+PORTAL_MIN_SECRET_BYTES: Final = 32
 # The image limits are ceilings as well as defaults (Milestone 11, D-038): a setting may lower them, never
 # raise them above what the memory measurements of reports/milestone_10_api_demo.md cover.
 
@@ -95,6 +97,21 @@ class Settings(BaseSettings):
     """Serve reduced copies of gallery photographs as evidence (``/v1/evidence/images/{id}``): only
     photographs whose license and attribution passed validation, always shown with both. When off,
     evidence is listed with its source link and attribution only."""
+    # Partner portal (tourism product T5, D-044; D-Q34 and D-Q42 OPEN). Off unless every part is set.
+    portal_identity: str = "off"
+    """``off`` (default: every portal route answers 404) or ``fake``: the deterministic development
+    identity of synthetic users (``domain/dev_tokens.py``). There is no production identity."""
+    portal_dev_secret: SecretStr | None = None
+    """The HMAC secret of development tokens, at least 32 bytes; required with ``fake``. Never logged."""
+    portal_store_path: Path | None = None
+    """The portal's SQLite file; required with ``fake``. Outside the repository or under a git-ignored
+    binary directory, like the image store."""
+    portal_token_max_minutes: int = Field(default=60, ge=1, le=480)
+    """The longest lifetime a development token may have; a longer one is refused."""
+    portal_requests_per_minute: int = Field(default=120, ge=1, le=6000)
+    """Portal requests per authenticated user and minute (per-client limit, D-Q34); then 429."""
+    portal_writes_per_minute: int = Field(default=30, ge=1, le=600)
+    """Of those, the changes (POST, PUT, PATCH, DELETE) per authenticated user and minute."""
 
     @field_validator("allowed_mime_types")
     @classmethod
@@ -113,6 +130,24 @@ class Settings(BaseSettings):
             raise ValueError("storing uploads is not implemented; uploads are never stored")
         return value
 
+    @field_validator("portal_identity")
+    @classmethod
+    def _known_portal_identity(cls, value: str) -> str:
+        if value not in PORTAL_IDENTITIES:
+            raise ValueError(f"portal_identity must be one of {sorted(PORTAL_IDENTITIES)}")
+        return value
+
+    @model_validator(mode="after")
+    def _portal_needs_every_part(self) -> Settings:
+        """No insecure fallback: the development identity runs only with its secret and its store."""
+        if self.portal_identity == "fake":
+            secret = self.portal_dev_secret.get_secret_value() if self.portal_dev_secret else ""
+            if len(secret.encode("utf-8")) < PORTAL_MIN_SECRET_BYTES:
+                raise ValueError(f"portal_dev_secret must be set to at least {PORTAL_MIN_SECRET_BYTES} bytes")
+            if self.portal_store_path is None:
+                raise ValueError("portal_store_path must be set with portal_identity=fake")
+        return self
+
     @field_validator("log_level")
     @classmethod
     def _normalise_log_level(cls, value: str) -> str:
@@ -124,7 +159,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _binaries_never_under_tracked_paths(self) -> Settings:
         """Binary directories must be outside the repository or one of its git-ignored binary directories."""
-        for name in ("image_store_dir", "artifacts_dir"):
+        for name in ("image_store_dir", "artifacts_dir", "portal_store_path"):
+            if getattr(self, name) is None:
+                continue
             path = Path(getattr(self, name)).resolve()
             inside = path.is_relative_to(REPOSITORY_ROOT)
             ignored = any(path == allowed or path.is_relative_to(allowed) for allowed in IGNORED_BINARY_DIRS)

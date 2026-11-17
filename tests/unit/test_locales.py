@@ -360,7 +360,12 @@ def test_check_locales_passes_the_shipped_files_and_names_each_defect(
 
     assert main(["check-locales"]) == 0
     shipped = capsys.readouterr().out
-    assert "RESULT: OK" in shipped and "catalog ar 1.3.0" in shipped and "question lexicon 0.3.0" in shipped
+    assert (
+        "RESULT: OK" in shipped
+        and "catalog ar 1.4.0" in shipped
+        and "portal catalog ar 1.0.0" in shipped
+        and "question lexicon 0.3.0" in shipped
+    )
 
     broken = tmp_path / "locales"
     broken.mkdir()

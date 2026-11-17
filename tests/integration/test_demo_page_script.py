@@ -329,7 +329,7 @@ def test_the_page_opens_from_the_service_and_waits_for_a_photograph(
     assert (
         len(opened["coverage"]["items"]) == 4 and "3 reference photographs" in opened["coverage"]["items"][0]
     )
-    assert "fake:colour-quadrants" in opened["versions"] and "v1 (1.3.0)" in opened["versions"]
+    assert "fake:colour-quadrants" in opened["versions"] and "v1 (1.4.0)" in opened["versions"]
     assert opened["upload"]["identify_disabled"] and opened["upload"]["ask_disabled"]
     assert all(opened["upload"]["chips_disabled"]) and opened["upload"]["question_disabled"]
     # The page's own words first (the English catalog, tourism product T1), then the service.

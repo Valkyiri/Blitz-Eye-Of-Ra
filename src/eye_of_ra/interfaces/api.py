@@ -28,6 +28,7 @@ from eye_of_ra.adapters.image_store import (
 )
 from eye_of_ra.application.multilingual import answer_interpreted, interpreter_for
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
+from eye_of_ra.application.portal import PortalService
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.catalogue import CatalogueEntry, find_entry
 from eye_of_ra.domain.errors import DomainError
@@ -36,6 +37,7 @@ from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.locales import Locale
 from eye_of_ra.domain.locations import LandmarkLocation
+from eye_of_ra.domain.portal_ports import PortalStore
 from eye_of_ra.domain.queries import sanitize_question
 from eye_of_ra.domain.question_language import QuestionInterpretation, QuestionInterpreter, QuestionLexicon
 from eye_of_ra.domain.recognition import Identified, RecognitionDecision, Unknown
@@ -58,6 +60,8 @@ from eye_of_ra.interfaces.api_errors import (
     PIPELINE_ERROR_RESPONSES,
     PIPELINE_UNAVAILABLE,
     PIPELINE_UNAVAILABLE_DETAIL,
+    PORTAL_UNAVAILABLE,
+    PORTAL_UNAVAILABLE_DETAIL,
     UNSUPPORTED_IMAGE_TYPE,
     UNSUPPORTED_PIXEL_FORMAT,
     ApiError,
@@ -70,20 +74,31 @@ from eye_of_ra.interfaces.api_errors import (
     request_id_of,
 )
 from eye_of_ra.interfaces.composition import (
+    PORTAL_UNAVAILABLE_ERRORS,
     PipelineUnavailableError,
     UnsupportedConfigurationError,
     check_settings,
     load_question_lexicon,
+    make_portal_store,
     make_store,
     make_upload_decoder,
+    portal_secret,
 )
 from eye_of_ra.interfaces.metrics import ServiceMetrics
+from eye_of_ra.interfaces.portal_api import MAX_BODY_BYTES as PORTAL_MAX_BODY_BYTES
+from eye_of_ra.interfaces.portal_api import (
+    PORTAL_PREFIX,
+    PortalGate,
+    PortalGateMiddleware,
+    PortalLimiter,
+    install_portal,
+)
 from eye_of_ra.interfaces.service_logging import redact_paths
 from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.3.0"
+API_CONTRACT_VERSION: Final = "1.4.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -132,14 +147,25 @@ a trace or what the client sent. Besides the responses listed with each operatio
 404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared
 `Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses
 as soon as the bytes read pass that limit). Under `eye-of-ra serve`, a `Host` header that does not name this
-machine is answered 400 `invalid_host`, and an upload a browser marks as coming from another site or
-another origin of this machine 403 `cross_site_request`.
+machine is answered 400 `invalid_host`, and an upload or a change a browser marks as coming from another
+site or another origin of this machine 403 `cross_site_request`.
+
+**Partner portal** (`/v1/portal/...`, contract 1.4.0, tourism product T5). Development only: organisations,
+members, roles, curated itineraries, branded links (drafts) and an audit log, for synthetic organisations
+signed in with a development token (`Authorization: Bearer ...`, issued by `eye-of-ra portal-dev-token`; no
+route issues one). Off by default: every portal address then answers 404 `not_found`. Access comes only from
+a membership; a missing, foreign or malformed identifier is the same 404 as an unknown address. It is not
+production authentication, and the tourist routes above need no account.
 """
 _TAGS: Final = [
     {"name": "service", "description": "Liveness, versions and limits."},
     {"name": "catalogue", "description": "The landmarks this service can recognise."},
     {"name": "recognition", "description": "Identification and grounded answers for an uploaded photograph."},
     {"name": "evidence", "description": "Reduced copies of the reference photographs shown as evidence."},
+    {
+        "name": "portal",
+        "description": "Partner portal (tourism product T5): development identity and synthetic data only.",
+    },
 ]
 
 
@@ -514,6 +540,7 @@ def create_app(
     *,
     allowed_hosts: Collection[str] | None = None,
     lexicon: QuestionLexicon | None = None,
+    portal_store: PortalStore | None = None,
 ) -> FastAPI:
     """The v1 application. ``allowed_hosts`` (``serve`` passes the loopback names) installs the guard that
     refuses other ``Host`` headers and cross-site uploads. ``lexicon`` (by default read from the settings,
@@ -560,8 +587,14 @@ def create_app(
     metrics = ServiceMetrics()
     app.state.metrics = metrics
     # The middleware added last is the outermost: request id, headers and log line; the host guard; the
-    # last-resort 500; the admission of uploads (before their body is read); the body limit.
+    # last-resort 500; the admission of uploads (before their body is read); the partner portal's gate; the
+    # body limit.
+    # the partner portal's JSON bodies are small: refused above 16 KiB before anything is parsed (T5)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=PORTAL_MAX_BODY_BYTES, path_prefix=f"{PORTAL_PREFIX}/")
     app.add_middleware(BodyLimitMiddleware, max_bytes=max_request_bytes)
+    # the portal's gate decides (portal on, token, limits, account) before any portal body is read (T5)
+    portal_gate = PortalGate()
+    app.add_middleware(PortalGateMiddleware, gate=portal_gate, prefix=f"{PORTAL_PREFIX}/")
     app.add_middleware(AdmissionMiddleware, admission=admission)
     app.add_middleware(UnhandledErrorMiddleware)
     if allowed_hosts is not None:
@@ -633,6 +666,38 @@ def create_app(
             return sanitize_question(raw, settings.max_question_chars)
         except DomainError as exc:
             raise too_long from exc
+
+    # The partner portal (tourism product T5): its routes always exist, so that the contract does not depend
+    # on configuration; off, they answer 404. Its itineraries hold only landmarks this service recognises.
+    secret = portal_secret(settings)
+    active_portal: PortalService | None = None
+    portal_broken = False
+    if secret is not None:
+        try:
+            store_of_portal = portal_store if portal_store is not None else make_portal_store(settings)
+        except PORTAL_UNAVAILABLE_ERRORS as exc:
+            logger.warning("partner portal unavailable: %s", redact_paths(str(exc)))
+            portal_broken = True
+        else:
+            active_portal = PortalService(
+                store_of_portal,
+                supported_landmarks=lambda: frozenset(entry.landmark.id for entry in catalogue(pipeline())),
+            )
+
+    def portal_service() -> PortalService | None:
+        if portal_broken:
+            raise ApiError(status.HTTP_503_SERVICE_UNAVAILABLE, PORTAL_UNAVAILABLE, PORTAL_UNAVAILABLE_DETAIL)
+        return active_portal
+
+    install_portal(
+        app,
+        gate=portal_gate,
+        service=portal_service,
+        secret=lambda: secret,
+        limiter=PortalLimiter(settings.portal_requests_per_minute, settings.portal_writes_per_minute),
+        max_token_minutes=settings.portal_token_max_minutes,
+        unavailable=PORTAL_UNAVAILABLE_ERRORS,
+    )
 
     @app.get("/v1/health", response_model=HealthOut, tags=["service"], summary="Liveness")
     def health() -> dict[str, str]:

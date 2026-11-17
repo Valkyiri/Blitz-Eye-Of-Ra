@@ -41,6 +41,7 @@ from eye_of_ra.interfaces.api_errors import (
     REQUEST_TIMEOUT_DETAIL,
     ApiError,
     error_response,
+    routed_path,
 )
 
 RETRY_AFTER_SECONDS: Final = 5
@@ -191,7 +192,8 @@ class AdmissionMiddleware:
         self._admission = admission
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"] not in UPLOAD_ROUTES:
+        # the path the router matches, without any root path (tourism product T5, final check)
+        if scope["type"] != "http" or scope["method"] != "POST" or routed_path(scope) not in UPLOAD_ROUTES:
             await self._app(scope, receive, send)
             return
         if not self._admission.try_admit():
@@ -210,22 +212,27 @@ class AdmissionMiddleware:
             self._admission.leave()
 
     def _in_time(self, receive: Receive) -> Receive:
-        deadline = time.monotonic() + self._admission.body_seconds
-        complete = False
+        return receive_within(receive, self._admission.body_seconds)
 
-        async def receive_in_time() -> Message:
-            nonlocal complete
-            if complete:
-                return await receive()
-            try:
-                async with asyncio.timeout(max(0.0, deadline - time.monotonic())):
-                    message = await receive()
-            except TimeoutError as exc:
-                raise ApiError(
-                    status.HTTP_408_REQUEST_TIMEOUT, REQUEST_TIMEOUT, REQUEST_TIMEOUT_DETAIL
-                ) from exc
-            if message["type"] != "http.request" or not message.get("more_body", False):
-                complete = True
-            return message
 
-        return receive_in_time
+def receive_within(receive: Receive, seconds: float) -> Receive:
+    """``receive`` with a deadline: the whole body must arrive within ``seconds`` of this call (HTTP 408
+    ``request_timeout`` beyond); what follows the body is not limited. Uploads use it (Milestone 11), and so
+    do the partner portal's requests (tourism product T5, post-fix review N1)."""
+    deadline = time.monotonic() + seconds
+    complete = False
+
+    async def receive_in_time() -> Message:
+        nonlocal complete
+        if complete:
+            return await receive()
+        try:
+            async with asyncio.timeout(max(0.0, deadline - time.monotonic())):
+                message = await receive()
+        except TimeoutError as exc:
+            raise ApiError(status.HTTP_408_REQUEST_TIMEOUT, REQUEST_TIMEOUT, REQUEST_TIMEOUT_DETAIL) from exc
+        if message["type"] != "http.request" or not message.get("more_body", False):
+            complete = True
+        return message
+
+    return receive_in_time

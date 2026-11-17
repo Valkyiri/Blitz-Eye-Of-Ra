@@ -4,11 +4,12 @@ instantiated for production use."""
 from __future__ import annotations
 
 import json
+import sqlite3
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from eye_of_ra.adapters.corpus import (
     CorpusError,
@@ -26,6 +27,7 @@ from eye_of_ra.adapters.image_store import (
 )
 from eye_of_ra.adapters.manifest_io import read_manifest_records
 from eye_of_ra.adapters.numpy_gallery import NumpyGalleryIndex
+from eye_of_ra.adapters.portal_store import PortalStoreError, SqlitePortalStore
 from eye_of_ra.adapters.question_lexicon import read_question_lexicon
 from eye_of_ra.adapters.recognizers import make_recognizer
 from eye_of_ra.adapters.registry_loader import load_registry
@@ -462,3 +464,24 @@ def load_question_lexicon(settings: Settings) -> QuestionLexicon:
 
 def make_store(settings: Settings) -> ImageStore:
     return ImageStore(settings.image_store_dir)
+
+
+PORTAL_UNAVAILABLE_ERRORS: Final = (PortalStoreError, sqlite3.Error)
+"""What makes the partner portal unavailable (503): its store missing, of another schema, or failing."""
+
+
+def portal_secret(settings: Settings) -> bytes | None:
+    """The development tokens' secret when the portal is on (``portal_identity=fake``); ``None`` when off."""
+    if settings.portal_identity != "fake" or settings.portal_dev_secret is None:
+        return None
+    return settings.portal_dev_secret.get_secret_value().encode("utf-8")
+
+
+def make_portal_store(settings: Settings) -> SqlitePortalStore:
+    """The portal's store, checked before use (fails closed with ``PortalStoreError``). Never created here:
+    ``eye-of-ra portal-init`` creates it."""
+    if settings.portal_store_path is None:
+        raise PortalStoreError("portal_store_path is not set")
+    store = SqlitePortalStore(settings.portal_store_path)
+    store.check()
+    return store

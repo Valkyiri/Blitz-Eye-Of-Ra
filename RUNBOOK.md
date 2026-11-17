@@ -106,6 +106,23 @@ $env:HF_HUB_OFFLINE = "1"
 `ask` uses a calibration-split photograph here; use calibration or validation photographs, or your own,
 never test or holdout images.
 
+**Partner portal (tourism product T5, development only, D-044).** Off by default. To try it on this
+machine with synthetic data, set `EYE_OF_RA_PORTAL_IDENTITY=fake`, a random `EYE_OF_RA_PORTAL_DEV_SECRET`
+(at least 32 bytes; never a real credential) and `EYE_OF_RA_PORTAL_STORE_PATH` outside the repository, then:
+
+```powershell
+.venv\Scripts\eye-of-ra portal-init                                   # creates the store; an existing one is only checked
+.venv\Scripts\eye-of-ra portal-seed-synthetic                         # an operator and two fictional organisations (empty store only)
+.venv\Scripts\eye-of-ra portal-add-user --name "Synthetic guide"      # a development user, no credential
+.venv\Scripts\eye-of-ra portal-dev-token --user usr_... --minutes 30  # a token for /portal (pasted, kept in memory)
+.venv\Scripts\eye-of-ra portal-user-status --user usr_... --status suspended   # voids every earlier token
+```
+
+Then `serve` and open `http://127.0.0.1:8000/portal`. Only the platform operator adds a user to an
+organisation (on the page or `PUT /v1/portal/operator/organisations/{tenant_id}/members/{user_id}`). A
+missing or damaged store makes the portal answer 503 and is never created by the service; the tourist page
+is unaffected. Delete the store file to start again. Nothing here is production authentication.
+
 ## 7. Starting, checking and stopping the service
 
 **Start** (Windows) **[tested]**: standard error must go to a file that is read or kept (§9).

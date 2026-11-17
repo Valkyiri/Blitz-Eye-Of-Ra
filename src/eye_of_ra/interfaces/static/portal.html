@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1626">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eye of Ra · partner portal (development)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b1626'/%3E%3Cpath d='M6 24C15 12 33 12 42 24C33 35 15 35 6 24Z' fill='none' stroke='%23d9b56a' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%2352c7ba'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/portal.css">
+  <script src="/static/portal.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#portal-main" data-i18n="portal.skip">Skip to the portal</a>
+  <noscript><p class="message message-error noscript">This portal needs JavaScript.</p></noscript>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div lang="en" dir="ltr">
+          <p class="brand-over">Blitz</p>
+          <h1 class="brand-name">Eye of Ra</h1>
+        </div>
+      </div>
+      <p class="tagline" data-i18n="portal.tagline">Partner portal for organisations</p>
+      <div class="language">
+        <label class="language-label" for="portal-language" data-i18n="portal.language">Language</label>
+        <select class="language-select" id="portal-language" name="lang" autocomplete="off">
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <p class="portal-notice" id="portal-notice" data-i18n="portal.notice">Development portal: fictional organisations and a development sign-in only. It is not production authentication, and nothing here is shown to guests yet.</p>
+  <p class="language-draft" id="portal-draft" data-i18n="portal.draft" hidden>This translation is an unreviewed draft.</p>
+
+  <main class="layout" id="portal-main">
+    <section class="panel panel-wide" id="signin" aria-labelledby="signin-title">
+      <h2 id="signin-title" data-i18n="signin.title">Sign in for this session</h2>
+      <p class="fine-print" data-i18n="signin.intro">Paste a development token made with eye-of-ra portal-dev-token. It stays in this page's memory and is forgotten when you leave or sign out.</p>
+      <form class="portal-form" id="signin-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="signin-token" data-i18n="signin.token">Development token</label>
+          <input class="text-input" id="signin-token" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
+        </div>
+        <div class="actions">
+          <button class="button button-primary" id="signin-button" type="submit" data-i18n="signin.submit">Sign in</button>
+          <button class="button button-quiet" id="signout-button" type="button" data-i18n="signin.signout" hidden>Sign out</button>
+        </div>
+      </form>
+      <p class="portal-status" id="signin-status" role="status"></p>
+    </section>
+
+    <section class="panel panel-wide" id="orgs" aria-labelledby="orgs-title" hidden>
+      <h2 id="orgs-title" tabindex="-1" data-i18n="orgs.title">Your organisations</h2>
+      <p class="fine-print" id="orgs-who"></p>
+      <p class="placeholder" id="orgs-empty" data-i18n="orgs.empty" hidden>You are not a member of any organisation.</p>
+      <ul class="portal-list" id="org-list"></ul>
+    </section>
+
+    <section class="panel panel-wide" id="org" aria-labelledby="org-title" hidden>
+      <h2 id="org-title" tabindex="-1"></h2>
+      <p class="fine-print" id="org-role"></p>
+      <p class="portal-status" id="org-status" role="status"></p>
+
+      <div class="portal-block" id="profile">
+        <h3 data-i18n="profile.title">Profile</h3>
+        <dl class="portal-facts" id="profile-view"></dl>
+        <form class="portal-form" id="profile-form" novalidate hidden>
+          <div class="field">
+            <label class="field-label" for="profile-name" data-i18n="profile.name">Name</label>
+            <input class="text-input" id="profile-name" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label" for="profile-description" data-i18n="profile.description">Description</label>
+            <textarea class="text-input text-area" id="profile-description" maxlength="500" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="profile-website" data-i18n="profile.website">Website (https)</label>
+            <input class="text-input" id="profile-website" type="url" maxlength="200" autocomplete="off" dir="ltr">
+          </div>
+          <div class="actions">
+            <button class="button button-primary" id="profile-save" type="submit" data-i18n="profile.save">Save the profile</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="portal-block" id="members" hidden>
+        <h3 id="members-title" tabindex="-1" data-i18n="members.title">Members and roles</h3>
+        <p class="fine-print" data-i18n="members.note">Administrators change roles and remove members. Only the platform adds people, by the identifier of an existing development user. Nobody is invited and no e-mail is sent.</p>
+        <ul class="portal-list" id="member-list"></ul>
+      </div>
+
+      <div class="portal-block" id="itineraries">
+        <h3 data-i18n="itineraries.title">Curated itineraries</h3>
+        <p class="fine-print" data-i18n="itineraries.note">Drafts only: guests cannot see them until distribution exists. Each holds landmarks this service can recognise and your own note, which is shown as business-written text, never as a cited source.</p>
+        <ul class="portal-list" id="itinerary-list"></ul>
+        <p class="placeholder" id="itineraries-empty" data-i18n="itineraries.empty" hidden>No itinerary yet.</p>
+        <div class="actions" id="itinerary-new-row" hidden>
+          <button class="button button-quiet" id="itinerary-new" type="button" data-i18n="itineraries.new">New itinerary</button>
+        </div>
+        <form class="portal-form" id="itinerary-form" novalidate hidden>
+          <h4 id="itinerary-form-title" tabindex="-1"></h4>
+          <div class="field">
+            <label class="field-label" for="itinerary-title" data-i18n="itineraries.field_title">Title</label>
+            <input class="text-input" id="itinerary-title" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label" for="itinerary-note" data-i18n="itineraries.field_note">Your note (business-written)</label>
+            <textarea class="text-input text-area" id="itinerary-note" maxlength="500" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="itinerary-picker" data-i18n="itineraries.field_stops">Add a landmark</label>
+            <select class="select-input" id="itinerary-picker"></select>
+          </div>
+          <div class="actions">
+            <button class="button button-quiet" id="itinerary-add-stop" type="button" data-i18n="itineraries.add_stop">Add this landmark</button>
+          </div>
+          <ol class="portal-list" id="itinerary-stops"></ol>
+          <div class="actions">
+            <button class="button button-primary" id="itinerary-save" type="submit" data-i18n="itineraries.save">Save the draft</button>
+            <button class="button button-quiet" id="itinerary-cancel" type="button" data-i18n="itineraries.cancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="portal-block" id="preview" hidden>
+        <h3 id="preview-title" tabindex="-1" data-i18n="preview.title">Guest preview</h3>
+        <p class="message message-warning" data-i18n="preview.draft">Preview of a draft. Guests cannot see it yet.</p>
+        <div class="portal-preview" id="preview-body"></div>
+      </div>
+
+      <div class="portal-block" id="links">
+        <h3 data-i18n="links.title">Branded links</h3>
+        <p class="fine-print" data-i18n="links.note">Drafts only: a link's address does not work until distribution exists.</p>
+        <ul class="portal-list" id="link-list"></ul>
+        <p class="placeholder" id="links-empty" data-i18n="links.empty" hidden>No link yet.</p>
+        <form class="portal-form" id="link-form" novalidate hidden>
+          <div class="field">
+            <label class="field-label" for="link-slug" data-i18n="links.slug">Slug (a-z, 0-9, hyphens)</label>
+            <input class="text-input" id="link-slug" type="text" maxlength="40" autocomplete="off" spellcheck="false" dir="ltr">
+          </div>
+          <div class="field">
+            <label class="field-label" for="link-label" data-i18n="links.label">Label</label>
+            <input class="text-input" id="link-label" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label" for="link-itinerary" data-i18n="links.itinerary">Itinerary it opens</label>
+            <select class="select-input" id="link-itinerary"></select>
+          </div>
+          <div class="actions">
+            <button class="button button-primary" id="link-save" type="submit" data-i18n="links.save">Save the link</button>
+            <button class="button button-quiet" id="link-cancel" type="button" data-i18n="links.cancel" hidden>Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="portal-block" id="audit" hidden>
+        <h3 data-i18n="audit.title">Audit log</h3>
+        <p class="fine-print" data-i18n="audit.note">Every change to the organisation and its content, latest first. Field names only, never their values.</p>
+        <ol class="portal-list" id="audit-list"></ol>
+      </div>
+    </section>
+
+    <section class="panel panel-wide" id="operator" aria-labelledby="operator-title" hidden>
+      <h2 id="operator-title" data-i18n="operator.title">Platform operator</h2>
+      <p class="fine-print" data-i18n="operator.note">You see each organisation's name and status, not its content. To read an organisation's content you need a membership it grants.</p>
+      <ul class="portal-list" id="operator-list"></ul>
+      <form class="portal-form" id="operator-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="operator-name" data-i18n="operator.name">New organisation's name</label>
+          <input class="text-input" id="operator-name" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field-label" for="operator-admin" data-i18n="operator.admin">Its first administrator (user identifier)</label>
+          <input class="text-input" id="operator-admin" type="text" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr">
+        </div>
+        <div class="actions">
+          <button class="button button-primary" id="operator-create" type="submit" data-i18n="operator.create">Create the organisation</button>
+        </div>
+      </form>
+      <h3 id="enrol-title" data-i18n="operator.enrol_title">Add a member to an organisation</h3>
+      <form class="portal-form" id="enrol-form" novalidate aria-labelledby="enrol-title">
+        <div class="field">
+          <label class="field-label" for="enrol-org" data-i18n="operator.enrol_org">Organisation</label>
+          <select class="select-input" id="enrol-org"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="enrol-user" data-i18n="operator.enrol_user">User identifier</label>
+          <input class="text-input" id="enrol-user" type="text" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr">
+        </div>
+        <div class="field">
+          <label class="field-label" for="enrol-role" data-i18n="operator.enrol_role">Role</label>
+          <select class="select-input" id="enrol-role"></select>
+        </div>
+        <div class="actions">
+          <button class="button button-primary" id="enrol-add" type="submit" data-i18n="operator.enrol">Add the member</button>
+        </div>
+        <p class="fine-print" data-i18n="operator.enrol_note">The organisation's administrators see each addition in their audit log. Operator accounts are never members, and nobody is invited.</p>
+      </form>
+      <p class="portal-status" id="operator-status" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="portal.footer">Tourism product T5, development only. Organisations, people and content here are fictional.</p>
+  </footer>
+</body>
+</html>

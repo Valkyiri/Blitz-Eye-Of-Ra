@@ -36,11 +36,22 @@ def test_a_local_settings_file_is_never_tracked() -> None:
 
 
 def test_settings_hold_no_secret() -> None:
-    """The service has no credential today; a secret added later must arrive through the environment."""
+    """The only credential is the partner portal's development secret (tourism product T5): it has no
+    default, arrives through the environment, is a ``SecretStr`` (never printed with the settings) and is
+    required only when the development identity is on. ``portal_token_max_minutes`` is a lifetime."""
     fields = set(Settings.model_fields)
-    assert not {
-        name for name in fields if any(part in name for part in ("key", "token", "secret", "password"))
-    }
+    named = {name for name in fields if any(part in name for part in ("key", "token", "secret", "password"))}
+    assert named == {"portal_dev_secret", "portal_token_max_minutes"}
+    assert Settings.model_fields["portal_dev_secret"].default is None
+    assert "SecretStr" in str(Settings.model_fields["portal_dev_secret"].annotation)
+    secret = "synthetic-development-secret-" + "x" * 16
+    settings = Settings(
+        _env_file=None,
+        portal_identity="fake",
+        portal_dev_secret=secret,
+        portal_store_path=REPOSITORY_ROOT / "data" / "store" / "portal-test.sqlite3",
+    )
+    assert secret not in repr(settings) and secret not in str(settings.model_dump())
 
 
 def _gallery(tmp_path: Path, record: object) -> Path:

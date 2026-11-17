@@ -1,0 +1,134 @@
+/* Partner portal (tourism product T5): what the portal adds to the page's own stylesheet (app.css), which it
+   loads first. Development only. Phone first, logical properties (Arabic mirrors), touch targets of 44 CSS
+   pixels from app.css (.button, .text-input, .select-input), no animation. */
+
+.portal-notice {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.75rem var(--gutter);
+  font-size: 0.94rem;
+  color: var(--amber-300);
+  border-block-end: 1px solid var(--line);
+}
+
+.portal-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.portal-form .text-input {
+  flex: none;
+  width: 100%;
+}
+
+.text-area {
+  border-radius: var(--radius-small);
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.portal-status {
+  margin: 0.8rem 0 0;
+  color: var(--sand-200);
+  min-height: 1.5em;
+}
+
+.portal-block {
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.portal-list {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.portal-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: rgba(7, 15, 28, 0.45);
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.portal-item .actions {
+  margin-top: 0.6rem;
+}
+
+.portal-item-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--sand-50);
+}
+
+.portal-facts {
+  margin: 0.6rem 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.15rem;
+}
+
+.portal-facts dt {
+  color: var(--sand-400);
+  font-size: 0.88rem;
+}
+
+.portal-facts dd {
+  margin: 0 0 0.5rem;
+  color: var(--sand-50);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.portal-preview {
+  margin-top: 0.8rem;
+  padding: 0.9rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-small);
+  overflow-wrap: anywhere;
+}
+
+.portal-business {
+  margin: 0.4rem 0;
+  color: var(--amber-300);
+  font-size: 0.94rem;
+}
+
+.portal-note {
+  margin: 0.4rem 0;
+  white-space: pre-line;
+}
+
+.portal-stops {
+  margin: 0.6rem 0;
+  padding-inline-start: 1.4rem;
+}
+
+.portal-code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .portal-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portal-form .field:has(.text-area),
+  .portal-form .actions,
+  .portal-form .fine-print,
+  .portal-form h4,
+  .portal-form ol {
+    grid-column: 1 / -1;
+  }
+}

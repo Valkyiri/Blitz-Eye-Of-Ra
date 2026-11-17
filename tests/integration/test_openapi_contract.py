@@ -39,6 +39,27 @@ EXPECTED_OPERATIONS = {
     ("get", "/v1/evidence/images/{image_id}"),
     ("post", "/v1/identify"),
     ("post", "/v1/ask"),
+    # contract 1.4.0 (tourism product T5): the partner portal, development identity only
+    ("get", "/v1/portal/me"),
+    ("get", "/v1/portal/organisations/{tenant_id}"),
+    ("patch", "/v1/portal/organisations/{tenant_id}/profile"),
+    ("get", "/v1/portal/organisations/{tenant_id}/members"),
+    ("put", "/v1/portal/organisations/{tenant_id}/members/{user_id}"),
+    ("delete", "/v1/portal/organisations/{tenant_id}/members/{user_id}"),
+    ("get", "/v1/portal/organisations/{tenant_id}/itineraries"),
+    ("post", "/v1/portal/organisations/{tenant_id}/itineraries"),
+    ("get", "/v1/portal/organisations/{tenant_id}/itineraries/{itinerary_id}"),
+    ("put", "/v1/portal/organisations/{tenant_id}/itineraries/{itinerary_id}"),
+    ("delete", "/v1/portal/organisations/{tenant_id}/itineraries/{itinerary_id}"),
+    ("get", "/v1/portal/organisations/{tenant_id}/links"),
+    ("post", "/v1/portal/organisations/{tenant_id}/links"),
+    ("put", "/v1/portal/organisations/{tenant_id}/links/{link_id}"),
+    ("delete", "/v1/portal/organisations/{tenant_id}/links/{link_id}"),
+    ("get", "/v1/portal/organisations/{tenant_id}/audit"),
+    ("get", "/v1/portal/operator/organisations"),
+    ("post", "/v1/portal/operator/organisations"),
+    ("put", "/v1/portal/operator/organisations/{tenant_id}/members/{user_id}"),
+    ("put", "/v1/portal/operator/organisations/{tenant_id}/status"),
 }
 _JSON_TYPES = {"str": "string", "float": "number", "int": "integer", "bool": "boolean"}
 
@@ -98,7 +119,7 @@ def test_the_document_does_not_depend_on_local_settings(committed: dict[str, Any
 
 def test_the_document_is_versioned_and_states_what_the_service_is(committed: dict[str, Any]) -> None:
     info = committed["info"]
-    assert info["version"] == API_CONTRACT_VERSION == "1.3.0" and committed["openapi"].startswith("3.1")
+    assert info["version"] == API_CONTRACT_VERSION == "1.4.0" and committed["openapi"].startswith("3.1")
     assert RESEARCH_NOTICE in info["description"]
     assert RESEARCH_NOTICE == (
         "This is a research demonstration. Recognition is limited to supported landmarks, and "

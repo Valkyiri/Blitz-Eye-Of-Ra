@@ -116,7 +116,8 @@ def test_a_conflicting_or_uncited_statement_gives_no_location(
 def test_the_contract_documents_the_location(tmp_path: Path, registry: LandmarkRegistry) -> None:
     world = build_world(tmp_path, registry)
     document = world.client.get("/v1/openapi.json").json()
-    assert document["info"]["version"] == API_CONTRACT_VERSION == "1.3.0"
+    # the location came in 1.3.0 (T4); later minor versions only add to it (T5: 1.4.0)
+    assert document["info"]["version"] == API_CONTRACT_VERSION and API_CONTRACT_VERSION >= "1.3.0"
     schemas = document["components"]["schemas"]
     fields = set(schemas["LocationOut"]["properties"])
     assert {

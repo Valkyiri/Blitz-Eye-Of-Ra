@@ -133,7 +133,8 @@ def test_the_package_ships_the_page_files() -> None:
     patterns = project["tool"]["setuptools"]["package-data"]["eye_of_ra"]
     package = web_ui.STATIC_DIR.parents[1]
     shipped = sorted(path.name for path in web_ui.STATIC_DIR.iterdir() if path.is_file())
-    assert shipped == sorted([web_ui.INDEX_FILE, *web_ui.ASSETS])
+    # the tourist page and, since T5, the partner portal's page (each with its served assets)
+    assert shipped == sorted([web_ui.INDEX_FILE, web_ui.PORTAL_FILE, *web_ui.ASSETS])
     for name in shipped:
         relative = (web_ui.STATIC_DIR / name).relative_to(package).as_posix()
         assert any(fnmatch(relative, pattern) for pattern in patterns), f"{relative} is not packaged"
@@ -145,10 +146,27 @@ def test_the_package_ships_the_page_files() -> None:
 
 def test_the_translation_catalogs_are_served_by_name_and_nothing_else_is(world: ApiWorld) -> None:
     # tourism product T1: the four catalogs and the localized names, as JSON, from a fixed list
-    on_disk = sorted(path.name for path in web_ui.LOCALES_DIR.iterdir())
+    on_disk = sorted(path.name for path in web_ui.LOCALES_DIR.iterdir() if path.is_file())
     assert on_disk == sorted(web_ui.LOCALE_FILES), (
         "a file in static/locales that is not served, or the reverse"
     )
+    # T5: the partner portal's catalogs, in their own folder, from their own fixed list
+    folders = sorted(path.name for path in web_ui.LOCALES_DIR.iterdir() if path.is_dir())
+    assert folders == ["portal"]
+    portal_files = sorted(path.name for path in web_ui.PORTAL_LOCALES_DIR.iterdir())
+    assert portal_files == sorted(web_ui.PORTAL_LOCALE_FILES)
+    for name in web_ui.PORTAL_LOCALE_FILES:
+        response = world.client.get(f"/static/locales/portal/{name}")
+        assert (
+            response.status_code == 200
+            and response.content == (web_ui.PORTAL_LOCALES_DIR / name).read_bytes()
+        )
+    for path in (
+        "/static/locales/portal/de.json",
+        "/static/locales/portal/..%2Fen.json",
+        "/static/locales/portal/",
+    ):
+        assert world.client.get(path).status_code == 404, path
     for name in web_ui.LOCALE_FILES:
         response = world.client.get(f"/static/locales/{name}")
         assert response.status_code == 200, name

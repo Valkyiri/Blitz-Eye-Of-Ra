@@ -140,7 +140,7 @@ def test_two_locale_parts_are_refused(world: ApiWorld) -> None:
 
 def test_the_contract_documents_the_locale_and_the_reading(world: ApiWorld) -> None:
     document = world.client.get("/v1/openapi.json").json()
-    # the locale came in 1.2.0 (T2); later minor versions only add to it (T4: 1.3.0)
+    # the locale came in 1.2.0 (T2); later minor versions only add to it (T4: 1.3.0, T5: 1.4.0)
     assert document["info"]["version"] == API_CONTRACT_VERSION and API_CONTRACT_VERSION >= "1.2.0"
     schemas = document["components"]["schemas"]
     form = next(name for name in schemas if name.startswith("Body_ask"))

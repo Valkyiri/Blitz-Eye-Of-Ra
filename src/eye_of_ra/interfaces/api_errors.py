@@ -17,10 +17,11 @@ before it is parsed or stored.
 from __future__ import annotations
 
 import logging
+import re
 import time
 import traceback
 import uuid
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from typing import Any, Final
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -65,6 +66,13 @@ REQUEST_TIMEOUT: Final = "request_timeout"
 UNSUPPORTED_PIXEL_FORMAT: Final = "unsupported_pixel_format"
 INVALID_HOST: Final = "invalid_host"
 CROSS_SITE_REQUEST: Final = "cross_site_request"
+# Partner portal (tourism product T5, contract 1.4.0): the development identity and tenant isolation.
+UNAUTHENTICATED: Final = "unauthenticated"
+FORBIDDEN: Final = "forbidden"
+ORGANISATION_SUSPENDED: Final = "organisation_suspended"
+CONFLICT: Final = "conflict"
+RATE_LIMITED: Final = "rate_limited"
+PORTAL_UNAVAILABLE: Final = "portal_unavailable"
 
 PIPELINE_UNAVAILABLE_DETAIL: Final = (
     "The recognition pipeline is not available on this server: its slice artifacts (manifest, gallery index, "
@@ -83,7 +91,19 @@ PROCESSING_TIMEOUT_DETAIL: Final = (
 )
 REQUEST_TIMEOUT_DETAIL: Final = "The request body did not arrive in the time allowed."
 INVALID_HOST_DETAIL: Final = "This service answers only requests addressed to this machine."
-CROSS_SITE_DETAIL: Final = "Photographs can be sent only from the page of this service."
+CROSS_SITE_DETAIL: Final = "Photographs and changes can be sent only from the pages of this service."
+UNAUTHENTICATED_DETAIL: Final = "A valid development sign-in is required."
+FORBIDDEN_DETAIL: Final = "Your role in this organisation does not allow this."
+ORGANISATION_SUSPENDED_DETAIL: Final = "This organisation is suspended."
+RATE_LIMITED_DETAIL: Final = "Too many requests. Try again in a minute."
+PORTAL_UNAVAILABLE_DETAIL: Final = "The partner portal is not available right now."
+CONFLICT_DETAILS: Final = {
+    "edited_since": "Someone changed this since you opened it. Reload it and try again.",
+    "last_admin": "An organisation needs at least one administrator.",
+    "slug_taken": "This organisation already has a link with this slug.",
+    "limit_reached": "This organisation has reached the limit for this kind of item.",
+    "already_member": "This person is already a member of this organisation; nothing was changed.",
+}
 _HTTP_ERRORS: Final = {
     status.HTTP_400_BAD_REQUEST: (MALFORMED_REQUEST, MALFORMED_REQUEST_DETAIL),
     status.HTTP_404_NOT_FOUND: (NOT_FOUND, "There is nothing at this address."),
@@ -139,11 +159,24 @@ class ApiError(HTTPException):
     """An error with a contract code. A subclass of ``HTTPException`` so that FastAPI lets it pass when it
     is raised while a request body is being read."""
 
-    def __init__(self, status_code: int, code: str, detail: str, *, retry_after: int | None = None) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        detail: str,
+        *,
+        retry_after: int | None = None,
+        errors: list[FieldErrorOut] | None = None,
+        bearer_challenge: bool = False,
+    ) -> None:
         super().__init__(status_code=status_code, detail=detail)
         self.code = code
         self.retry_after = retry_after
-        """Seconds for the ``Retry-After`` header of a 503 (Milestone 11)."""
+        """Seconds for the ``Retry-After`` header of a 503 or a 429 (Milestone 11, T5)."""
+        self.errors = errors
+        """Field problems, by field name and a fixed rule: never the submitted value (T5)."""
+        self.bearer_challenge = bearer_challenge
+        """A 401 of the partner portal says which scheme it expects (``WWW-Authenticate: Bearer``)."""
 
 
 def _documented(description: str) -> dict[str, Any]:
@@ -218,6 +251,7 @@ def error_response(
     errors: list[FieldErrorOut] | None = None,
     allow: str | None = None,
     retry_after: int | None = None,
+    bearer_challenge: bool = False,
 ) -> JSONResponse:
     request_id = request_id_of(scope)
     scope.setdefault("state", {})["error_code"] = code  # for the request log line
@@ -227,6 +261,8 @@ def error_response(
         headers["Allow"] = allow
     if retry_after is not None:
         headers["Retry-After"] = str(retry_after)
+    if bearer_challenge:
+        headers["WWW-Authenticate"] = 'Bearer realm="eye-of-ra-portal-dev"'
     return JSONResponse(body.model_dump(), status_code=status_code, headers=headers)
 
 
@@ -234,7 +270,13 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(request: Request, exc: ApiError) -> JSONResponse:
         return error_response(
-            request.scope, exc.status_code, exc.code, str(exc.detail), retry_after=exc.retry_after
+            request.scope,
+            exc.status_code,
+            exc.code,
+            str(exc.detail),
+            errors=exc.errors,
+            retry_after=exc.retry_after,
+            bearer_challenge=exc.bearer_challenge,
         )
 
     @app.exception_handler(StarletteHTTPException)
@@ -252,7 +294,7 @@ def install_error_handlers(app: FastAPI) -> None:
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         errors = [
             FieldErrorOut(
-                location=".".join(str(part) for part in error.get("loc", ())),
+                location=_location(error),
                 message=_VALIDATION_PHRASES.get(str(error.get("type", "")), _VALIDATION_FALLBACK),
                 type=str(error.get("type", "")),
             )
@@ -266,6 +308,32 @@ def install_error_handlers(app: FastAPI) -> None:
             f"The request is not valid{first}.",
             errors=errors,
         )
+
+
+_DECLARED_NAME: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_-]{0,63}")
+
+
+def _location(error: Mapping[str, Any]) -> str:
+    """Where a validation error is, in the application's own words only: the name of a field the client added
+    (``extra_forbidden``) is dropped, and any other part that is not a declared name or a list index is shown
+    as ``?`` (tourism product T5, review finding L1: no detail carries client input)."""
+    parts = list(error.get("loc", ()))
+    if error.get("type") == "extra_forbidden" and len(parts) > 1:
+        parts = parts[:-1]
+    return ".".join(
+        str(part) if isinstance(part, int) or _DECLARED_NAME.fullmatch(str(part)) else "?" for part in parts
+    )
+
+
+def routed_path(scope: Scope) -> str:
+    """The path the router matches: the request's path without the root path the service may be mounted
+    under. A check by path prefix uses it, so that a root path cannot carry a request past the check while the
+    router still reaches the route (tourism product T5, post-fix review N6)."""
+    path = str(scope.get("path", ""))
+    root = str(scope.get("root_path", ""))
+    if root and path.startswith(root) and (len(path) == len(root) or path[len(root)] == "/"):
+        return path[len(root) :]
+    return path
 
 
 UNDECLARED_ROUTE: Final = "-"
@@ -343,10 +411,10 @@ class RequestContextMiddleware:
 
 class HostGuardMiddleware:
     """Refuses a request whose ``Host`` header does not name this machine (400 ``invalid_host``): a page
-    that rebinds its own domain name to 127.0.0.1 still sends that name. Refuses an upload a browser marks as
-    coming from another site or another origin of this machine (403 ``cross_site_request``), so no other page
-    can make a visitor's browser send photographs here. Installed by ``serve`` with the loopback names; CORS
-    stays off."""
+    that rebinds its own domain name to 127.0.0.1 still sends that name. Refuses an upload, or a change to the
+    partner portal (POST, PUT, PATCH, DELETE), that a browser marks as coming from another site or another
+    origin of this machine (403 ``cross_site_request``), so no other page can make a visitor's browser send
+    photographs or changes here. Installed by ``serve`` with the loopback names; CORS stays off."""
 
     def __init__(self, app: ASGIApp, allowed_hosts: Collection[str]) -> None:
         self._app = app
@@ -362,17 +430,34 @@ class HostGuardMiddleware:
             await response(scope, receive, send)
             return
         site = headers.get(b"sec-fetch-site", b"").lower()
-        if scope.get("method") == "POST" and site not in _UPLOAD_SITES:
+        elsewhere = site not in _UPLOAD_SITES or not _same_origin(headers)
+        if scope.get("method") in _UNSAFE_METHODS and elsewhere:
             response = error_response(scope, status.HTTP_403_FORBIDDEN, CROSS_SITE_REQUEST, CROSS_SITE_DETAIL)
             await response(scope, receive, send)
             return
         await self._app(scope, receive, send)
 
 
+_UNSAFE_METHODS: Final = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+"""Requests that change something: uploads, and the partner portal's changes (tourism product T5)."""
 _UPLOAD_SITES: Final = frozenset({b"", b"same-origin", b"none"})
-"""An upload may come from the page of this service (``same-origin``), from no page (``none``, or no header:
-a script). ``same-site`` is refused too: another port of this machine is the same site to a browser."""
+"""An upload or a change may come from the page of this service (``same-origin``), from no page (``none``,
+or no header: a script). ``same-site`` is refused too: another port of this machine is the same site to a
+browser."""
 _LOGGED_METHODS: Final = frozenset({"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"})
+
+
+def _same_origin(headers: Mapping[bytes, bytes]) -> bool:
+    """No ``Origin`` header (a script, or a same-origin request of an older browser), or one that names this
+    request's own ``Host``. A browser sends ``Origin`` with every change it is made to send to another origin,
+    even one too old to send ``Sec-Fetch-Site``; ``null`` (a sandboxed or local page) is another origin
+    (T5 final security review)."""
+    origin = headers.get(b"origin")
+    if origin is None:
+        return True
+    scheme, separator, authority = origin.decode("latin-1").strip().lower().partition("://")
+    host = headers.get(b"host", b"").decode("latin-1").strip().lower()
+    return bool(separator) and scheme in {"http", "https"} and bool(authority) and authority == host
 
 
 def _logged_method(method: str) -> str:
@@ -464,14 +549,16 @@ async def _send_last_resort(
 class BodyLimitMiddleware:
     """Refuses request bodies above ``max_bytes`` with HTTP 413: at once when ``Content-Length`` says so,
     otherwise as soon as the bytes received exceed the limit (a body without a declared length). Nothing
-    beyond the limit is parsed, buffered or stored."""
+    beyond the limit is parsed, buffered or stored. With ``path_prefix``, only requests under that prefix are
+    limited (the partner portal's small JSON bodies, tourism product T5)."""
 
-    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+    def __init__(self, app: ASGIApp, max_bytes: int, path_prefix: str | None = None) -> None:
         self._app = app
         self._max_bytes = max_bytes
+        self._prefix = path_prefix
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
+        if scope["type"] != "http" or (self._prefix and not routed_path(scope).startswith(self._prefix)):
             await self._app(scope, receive, send)
             return
         declared = _content_length(scope)
