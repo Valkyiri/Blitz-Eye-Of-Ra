@@ -1,7 +1,7 @@
 {
  "format": 1,
  "locale": "en",
- "version": "1.5.0",
+ "version": "1.6.0",
  "direction": "ltr",
  "intl_locale": "en",
  "native_name": "English",
@@ -361,6 +361,7 @@
   "error.rate_limited": "Too many requests. Try again in a minute.",
   "error.portal_unavailable": "The partner portal is not available right now.",
   "error.guide_unavailable": "This guide is not available at the moment.",
+  "error.not_ready": "A part this service needs is unavailable. Try again later.",
   "question.understood_title": "How your question was read",
   "question.understood": "Understood as a question about {type}.",
   "question.searched": "The English sources were searched with this question: {query}",

@@ -7,7 +7,11 @@
 - ``portal-dev-token`` prints a development token for a user. It is the only way to obtain one: no HTTP route
   issues tokens. It needs ``EYE_OF_RA_PORTAL_IDENTITY=fake`` and the secret, on this machine;
 - ``portal-seed-guest-counts`` writes SYNTHETIC figures for an approved guest guide (tourism product T6), of
-  origin ``synthetic``, so that the partner page's figures can be tried without any visitor.
+  origin ``synthetic``, so that the partner page's figures can be tried without any visitor;
+- ``portal-backup``, ``portal-restore`` and ``portal-verify`` (tourism product T7, D-046): a verified backup
+  with a manifest, a restore into a new file only and only with the SHA-256 kept apart from the backup
+  (final review FR-A1), and the store's integrity checks
+  (``adapters/portal_maintenance.py``). They need only ``EYE_OF_RA_PORTAL_STORE_PATH``.
 
 None of this is production identity (D-Q34 and D-Q42 stay OPEN), and no figure describes tourists (D-Q45).
 """
@@ -16,13 +20,22 @@ from __future__ import annotations
 
 import argparse
 import random
+import sqlite3
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any, Final
 
+from eye_of_ra.adapters.portal_maintenance import (
+    MaintenanceError,
+    StoreReport,
+    backup_store,
+    restore_store,
+    verify_store,
+)
 from eye_of_ra.adapters.portal_store import SCHEMA_VERSION, PortalStoreError, SqlitePortalStore
-from eye_of_ra.config.settings import Settings
+from eye_of_ra.config.settings import IGNORED_BINARY_DIRS, REPOSITORY_ROOT, Settings
 from eye_of_ra.domain.dev_tokens import issue
 from eye_of_ra.domain.guest_guides import REPORT_MAX_DAYS, GuestEvent
 from eye_of_ra.domain.tenancy import (
@@ -87,6 +100,27 @@ def register(commands: Any, settings: Settings) -> None:
     counts.add_argument("--days", type=int, default=14, help="how many days back from today, 1 to 92")
     counts.add_argument("--seed", type=int, default=0, help="the seed of the synthetic numbers")
     counts.set_defaults(handler=cmd_portal_seed_guest_counts)
+    backup = commands.add_parser(
+        "portal-backup",
+        help="write a verified backup of the portal store and its manifest (never overwrites)",
+    )
+    backup.add_argument("--out", type=Path, required=True, help="the new backup file")
+    backup.set_defaults(handler=cmd_portal_backup)
+    restore = commands.add_parser(
+        "portal-restore",
+        help="restore a verified backup to EYE_OF_RA_PORTAL_STORE_PATH, which must not exist",
+    )
+    restore.add_argument("--from", dest="source", type=Path, required=True, help="the backup file")
+    restore.add_argument(
+        "--sha256",
+        required=True,
+        help="the SHA-256 portal-backup printed, kept apart from the backup (required: a backup and its "
+        "manifest can be changed together)",
+    )
+    restore.set_defaults(handler=cmd_portal_restore)
+    verify = commands.add_parser("portal-verify", help="check the portal store (or a backup) without writing")
+    verify.add_argument("--file", type=Path, default=None, help="a backup to check instead of the store")
+    verify.set_defaults(handler=cmd_portal_verify)
 
 
 def _store(settings: Settings) -> SqlitePortalStore | None:
@@ -243,3 +277,112 @@ def cmd_portal_seed_guest_counts(args: argparse.Namespace, settings: Settings) -
         "(origin synthetic; not tourists)"
     )
     return EXIT_OK
+
+
+# ----- backup, restore and checks (tourism product T7) ------------------------------------------------------
+
+
+def _store_path(settings: Settings) -> Path | None:
+    if settings.portal_store_path is None:
+        print("error: set EYE_OF_RA_PORTAL_STORE_PATH to the portal store", file=sys.stderr)
+        return None
+    return Path(settings.portal_store_path)
+
+
+def _same_place(path: Path, place: Path) -> bool:
+    """Whether ``path`` is ``place`` or lies under it, judged by the file system rather than by spelling:
+    a long-path prefix, a network name of this machine or a different case still name the same folder (T7
+    review B-F10). The nearest existing folder of ``path`` is compared with ``place``."""
+    text = str(path)
+    if text.startswith("\\\\?\\") and not text.startswith("\\\\?\\UNC\\"):
+        path = Path(text[4:])
+    candidate = path.resolve()
+    for folder in (candidate, *candidate.parents):
+        if folder.exists():
+            try:
+                return any(step.samefile(place) for step in (folder, *folder.parents))
+            except OSError:
+                return False
+    return False
+
+
+def _outside_tracked_files(path: Path) -> bool:
+    """A backup holds the store's content: like the store, it is kept outside the repository or under one of
+    its git-ignored binary directories (D-008)."""
+    if not _same_place(path, REPOSITORY_ROOT):
+        return True
+    return any(_same_place(path, allowed) for allowed in IGNORED_BINARY_DIRS if allowed.exists())
+
+
+def _print_report(report: StoreReport) -> None:
+    print(f"schema version {report.schema_version}")
+    for table, count in report.rows.items():
+        print(f"  {table}: {count} rows")
+    for note in report.notes:
+        print(f"NOTE: {note}")
+    for problem in report.problems:
+        print(f"PROBLEM: {problem}")
+    print("RESULT: OK" if report.ok else "RESULT: FAILED")
+
+
+def _failure(exc: Exception) -> str:
+    """The reason for the operator, without a local path (an operating-system error names the file)."""
+    return str(exc) if isinstance(exc, MaintenanceError) else f"{type(exc).__name__}"
+
+
+def cmd_portal_backup(args: argparse.Namespace, settings: Settings) -> int:
+    store = _store_path(settings)
+    if store is None:
+        return EXIT_USAGE
+    if not _outside_tracked_files(args.out):
+        print(
+            "error: a backup is kept outside the repository or under data/store or artifacts", file=sys.stderr
+        )
+        return EXIT_USAGE
+    try:
+        manifest = backup_store(store, args.out)
+    except (MaintenanceError, OSError, sqlite3.Error) as exc:
+        print(f"error: no backup was made: {_failure(exc)}", file=sys.stderr)
+        return EXIT_FAILED
+    print(
+        f"backup written and verified: sha256 {manifest['sha256']}, {manifest['bytes']} bytes, not encrypted"
+    )
+    print(
+        "keep the sha256 apart from the backup (not beside it): portal-restore requires it as --sha256, "
+        "because a backup and its manifest can be changed together"
+    )
+    for table, count in manifest["rows"].items():
+        print(f"  {table}: {count} rows")
+    return EXIT_OK
+
+
+def cmd_portal_restore(args: argparse.Namespace, settings: Settings) -> int:
+    target = _store_path(settings)
+    if target is None:
+        return EXIT_USAGE
+    try:
+        restored = restore_store(args.source, target, args.sha256)
+    except (MaintenanceError, OSError, sqlite3.Error) as exc:
+        print(f"error: nothing was restored: {_failure(exc)}", file=sys.stderr)
+        return EXIT_FAILED
+    print("restored and verified (a new store; nothing was overwritten)")
+    print(
+        f"every session ended ({restored.sessions_ended} users): tokens issued before are void. The store "
+        "is as it was at the backup: make again every change made since (members removed, users suspended, "
+        "guides withdrawn), and change the development secret if one could have leaked"
+    )
+    _print_report(restored.report)
+    return EXIT_OK
+
+
+def cmd_portal_verify(args: argparse.Namespace, settings: Settings) -> int:
+    path = args.file if args.file is not None else _store_path(settings)
+    if path is None:
+        return EXIT_USAGE
+    try:
+        report = verify_store(path)
+    except (MaintenanceError, OSError, sqlite3.Error) as exc:
+        print(f"error: {_failure(exc)}", file=sys.stderr)
+        return EXIT_FAILED
+    _print_report(report)
+    return EXIT_OK if report.ok else EXIT_FAILED

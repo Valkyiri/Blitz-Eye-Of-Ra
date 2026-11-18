@@ -1347,3 +1347,13 @@ def test_the_tourist_page_loads_nothing_of_the_portal() -> None:
 
 def _unused(_path: Path) -> None:  # pragma: no cover - keeps Path for type checkers
     return None
+
+
+def test_the_partner_page_stays_small() -> None:
+    """Uncompressed bytes the partner page loads before signing in (the HTML, the two stylesheets, the script
+    and the English catalog): 122,934 bytes at T7. A provisional engineering budget of 128 KiB set at T7 to
+    catch a regression, not an approved product budget (the partner page is development only)."""
+    names = ("portal.html", "app.css", "portal.css", "portal.js")
+    sizes = {name: len((web_ui.STATIC_DIR / name).read_bytes()) for name in names}
+    sizes["locales/portal/en.json"] = len((web_ui.PORTAL_LOCALES_DIR / "en.json").read_bytes())
+    assert sum(sizes.values()) < 128 * 1024, sizes

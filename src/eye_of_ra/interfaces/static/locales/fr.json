@@ -1,7 +1,7 @@
 {
  "format": 1,
  "locale": "fr",
- "version": "1.5.0",
+ "version": "1.6.0",
  "direction": "ltr",
  "intl_locale": "fr",
  "native_name": "Français",
@@ -373,6 +373,7 @@
   "error.rate_limited": "Trop de requêtes. Réessayez dans une minute.",
   "error.portal_unavailable": "Le portail des partenaires n’est pas disponible pour le moment.",
   "error.guide_unavailable": "Ce guide n’est pas disponible pour le moment.",
+  "error.not_ready": "Une partie dont le service a besoin n’est pas disponible. Réessayez plus tard.",
   "question.understood_title": "Comment votre question a été lue",
   "question.understood": "Comprise comme une question sur {type}.",
   "question.searched": "Les sources en anglais ont été interrogées avec cette question : {query}",

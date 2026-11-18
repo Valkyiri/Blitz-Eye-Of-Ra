@@ -1,7 +1,7 @@
 {
  "format": 1,
  "locale": "ar",
- "version": "1.5.0",
+ "version": "1.6.0",
  "direction": "rtl",
  "intl_locale": "ar-EG",
  "native_name": "العربية",
@@ -409,6 +409,7 @@
   "error.rate_limited": "طلبات كثيرة جدًا. حاول مرة أخرى بعد دقيقة.",
   "error.portal_unavailable": "بوابة الشركاء غير متاحة الآن.",
   "error.guide_unavailable": "هذا الدليل غير متاح حاليًا.",
+  "error.not_ready": "جزء تحتاجه الخدمة غير متاح. حاول مرة أخرى لاحقًا.",
   "question.understood_title": "كيف قُرئ سؤالك",
   "question.understood": "فُهم على أنه سؤال عن {type}.",
   "question.searched": "بُحث في المصادر الإنجليزية بهذا السؤال: {query}",

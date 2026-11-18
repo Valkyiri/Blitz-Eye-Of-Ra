@@ -253,6 +253,21 @@ def test_the_host_guard_answers_only_names_of_this_machine(host: bytes, allowed:
         assert not host or host.decode() not in json.dumps(body)  # the name sent is not echoed
 
 
+def test_the_host_guard_needs_exactly_one_host_header() -> None:
+    """T7 review F1: with two Host headers, two readers could take different ones (the operator routes read
+    the first, a dictionary the last). One, and only one, is accepted."""
+    guard = HostGuardMiddleware(_ok, allowed_hosts=("127.0.0.1", "guide.example.org"))
+    for headers in (
+        [(b"host", b"127.0.0.1"), (b"host", b"guide.example.org")],
+        [(b"host", b"guide.example.org"), (b"host", b"127.0.0.1")],
+        [(b"host", b"127.0.0.1"), (b"host", b"127.0.0.1")],
+        [],
+    ):
+        status, _headers, body = _response(_run(guard, {**_scope(headers), "method": "GET"}))
+        assert status == 400 and body["code"] == api_errors.INVALID_HOST, headers
+    assert _run(guard, {**_scope([(b"host", b"127.0.0.1")]), "method": "GET"})[0]["status"] == 200
+
+
 @pytest.mark.parametrize(
     ("method", "site", "refused"),
     [

@@ -35,6 +35,7 @@ from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.application.portal import PortalService
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.catalogue import CatalogueEntry, find_entry
+from eye_of_ra.domain.deployment import HSTS_VALUE, STRICT_ENVIRONMENTS, Environment
 from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.grounding import ClaimVerdict
 from eye_of_ra.domain.guest_guides import DEFAULT_ORIGIN
@@ -62,6 +63,8 @@ from eye_of_ra.interfaces.api_errors import (
     LOCALE_DETAIL,
     MULTIPART_OVERHEAD_BYTES,
     NOT_FOUND,
+    NOT_READY,
+    NOT_READY_DETAIL,
     PIPELINE_ERROR_RESPONSES,
     PIPELINE_UNAVAILABLE,
     PIPELINE_UNAVAILABLE_DETAIL,
@@ -72,9 +75,11 @@ from eye_of_ra.interfaces.api_errors import (
     ApiError,
     BodyLimitMiddleware,
     ErrorResponse,
+    FieldErrorOut,
     HostGuardMiddleware,
     RequestContextMiddleware,
     UnhandledErrorMiddleware,
+    host_name,
     install_error_handlers,
     request_id_of,
 )
@@ -110,7 +115,7 @@ from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.5.0"
+API_CONTRACT_VERSION: Final = "1.6.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -176,6 +181,11 @@ any later edit takes it out of the preview until it is approved again. A guest o
 code, without an account; counting is sent only with the guest's agreement, kept as one number per day,
 event, place and origin, never shown below 10, and deleted after the retention period. Every figure is
 synthetic or from the local preview: none describes tourists.
+
+**Readiness** (`/v1/ready`, contract 1.6.0, tourism product T7). For the operator on this machine only:
+whether the recognition pipeline and the partner portal's store can be used, without a reason (the log has
+it). In the staging and production profiles, a request addressed to the public host name through the TLS
+proxy never reaches `/v1/ready` or `/v1/metrics`, although the proxy runs on this machine.
 """
 _TAGS: Final = [
     {"name": "service", "description": "Liveness, versions and limits."},
@@ -196,6 +206,19 @@ _TAGS: Final = [
 
 class HealthOut(BaseModel):
     status: str
+
+
+class ReadyOut(BaseModel):
+    """Whether this service can answer, for the operator on this machine (added in contract 1.6.0, tourism
+    product T7). It says which part is unavailable, never why: the service's log says why."""
+
+    status: str = Field(description="Always `ready`: otherwise the answer is 503 `not_ready`.")
+    environment: str = Field(
+        description="The deployment profile: `development`, `test`, `staging` or `production`."
+    )
+    pipeline: str = Field(description="`ok` or `unavailable`: the model, the gallery and the corpus.")
+    portal: str = Field(description="`off`, `ok` or `unavailable` (the partner portal's store).")
+    guest_guides: str = Field(description="`on` or `off`: guides are served only while the portal is on.")
 
 
 class StageDurationsOut(BaseModel):
@@ -580,6 +603,16 @@ def create_app(
     address guest guides are previewed at (``serve`` passes its own; anything else is refused). While the
     application runs (its lifespan), expired guest figures are deleted every ``guest_purge_seconds``."""
     check_settings(settings)
+    environment = Environment(settings.environment)
+    if environment in STRICT_ENVIRONMENTS:
+        # staging and production answer the loopback names and, in production, the public host name only:
+        # never a server built without the host guard (tourism product T7, fail closed)
+        expected = LOOPBACK_NAMES | ({settings.public_host} if settings.public_host else frozenset())
+        if allowed_hosts is None or frozenset(host.lower() for host in allowed_hosts) != expected:
+            raise UnsupportedConfigurationError(
+                "allowed_hosts: staging and production answer the loopback names and, in production, the "
+                "public host only"
+            )
     if not guest_purge_seconds > 0:  # each turn sleeps first: a positive interval only (narrow check D-F1)
         raise ValueError("guest_purge_seconds must be positive")
     question_lexicon = lexicon if lexicon is not None else load_question_lexicon(settings)
@@ -639,7 +672,12 @@ def create_app(
     app.add_middleware(UnhandledErrorMiddleware)
     if allowed_hosts is not None:
         app.add_middleware(HostGuardMiddleware, allowed_hosts=allowed_hosts)
-    app.add_middleware(RequestContextMiddleware, observe=metrics.record_request)
+    profile_headers = (
+        (("Strict-Transport-Security", HSTS_VALUE),) if environment is Environment.PRODUCTION else ()
+    )
+    app.add_middleware(
+        RequestContextMiddleware, observe=metrics.record_request, extra_headers=profile_headers
+    )
     install_error_handlers(app)
     install_ui(app)
     decoder = make_upload_decoder(settings)
@@ -711,6 +749,7 @@ def create_app(
     # on configuration; off, they answer 404. Its itineraries hold only landmarks this service recognises.
     secret = portal_secret(settings)
     active_portal: PortalService | None = None
+    portal_store_in_use: PortalStore | None = None
     active_guest: GuestService | None = None
     portal_broken = False
 
@@ -724,6 +763,7 @@ def create_app(
             logger.warning("partner portal unavailable: %s", redact_paths(str(exc)))
             portal_broken = True
         else:
+            portal_store_in_use = store_of_portal
             active_portal = PortalService(
                 store_of_portal,
                 supported_landmarks=supported,
@@ -797,6 +837,80 @@ def create_app(
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    def operator_request(request: Request) -> bool:
+        """A request of the operator: from this machine and, in staging and production, addressed to a
+        loopback name. The TLS proxy runs on this machine too, so its forwarded requests come from a
+        loopback client; they carry the public host name and are refused (tourism product T7)."""
+        client = request.client.host if request.client else ""
+        if client not in LOOPBACK_CLIENTS:
+            return False
+        if environment in STRICT_ENVIRONMENTS:
+            hosts = request.headers.getlist("host")  # exactly one, as the host guard reads it (T7 review F1)
+            return len(hosts) == 1 and host_name(hosts[0].encode("latin-1")) in LOOPBACK_NAMES
+        return True
+
+    @app.get(
+        "/v1/ready",
+        response_model=ReadyOut,
+        tags=["service"],
+        summary="Readiness, for the operator on this machine",
+        responses={
+            status.HTTP_404_NOT_FOUND: {
+                "model": ErrorResponse,
+                "description": "Not a request of the operator on this machine (`not_found`).",
+            },
+            status.HTTP_503_SERVICE_UNAVAILABLE: {
+                "model": ErrorResponse,
+                "description": "A part the service needs is unavailable (`not_ready`); `errors` names each "
+                "part (`pipeline`, `portal`), never why.",
+            },
+        },
+    )
+    def ready(request: Request) -> ReadyOut:
+        if not operator_request(request):
+            raise ApiError(status.HTTP_404_NOT_FOUND, NOT_FOUND, "There is nothing at this address.")
+        try:
+            get_pipeline()
+            pipeline_state = "ok"
+        except PipelineUnavailableError as exc:
+            log_unavailable(str(exc))
+            pipeline_state = "unavailable"
+        except Exception as exc:  # any other failure is not ready either; logged by its type (T7 review F6)
+            logger.warning("pipeline unavailable: %s", type(exc).__name__)
+            pipeline_state = "unavailable"
+        portal_state = "off"
+        if portal_broken:
+            portal_state = "unavailable"
+        elif portal_store_in_use is not None:
+            try:
+                with portal_store_in_use.transaction(write=False):
+                    portal_state = "ok"
+            except PORTAL_UNAVAILABLE_ERRORS as exc:
+                logger.warning("partner portal unavailable: %s", type(exc).__name__)
+                portal_state = "unavailable"
+        guides = "on" if active_guest is not None and portal_state == "ok" else "off"
+        missing = [
+            part
+            for part, state in (("pipeline", pipeline_state), ("portal", portal_state))
+            if state == "unavailable"
+        ]
+        if missing:
+            raise ApiError(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                NOT_READY,
+                NOT_READY_DETAIL,
+                errors=[
+                    FieldErrorOut(location=part, message="unavailable", type="readiness") for part in missing
+                ],
+            )
+        return ReadyOut(
+            status="ready",
+            environment=environment.value,
+            pipeline=pipeline_state,
+            portal=portal_state,
+            guest_guides=guides,
+        )
+
     @app.get(
         "/v1/version",
         response_model=VersionsOut,
@@ -820,9 +934,9 @@ def create_app(
         },
     )
     def metrics_route(request: Request) -> MetricsOut:
-        # Only a client on this machine reads them (the service listens on the loopback interface anyway).
-        client = request.client.host if request.client else ""
-        if client not in LOOPBACK_CLIENTS:
+        # Only the operator on this machine reads them (the service listens on the loopback interface; in
+        # staging and production, the TLS proxy's forwarded requests are refused as well: T7).
+        if not operator_request(request):
             raise ApiError(status.HTTP_404_NOT_FOUND, NOT_FOUND, "There is nothing at this address.")
         load = {
             "admitted": admission.admitted,
@@ -1097,6 +1211,8 @@ async def _measured(
 
 
 LOOPBACK_CLIENTS: Final = frozenset({"127.0.0.1", "::1"})
+LOOPBACK_NAMES: Final = frozenset({"127.0.0.1", "localhost", "::1"})
+"""The ``Host`` names of an operator's request in staging and production (T7)."""
 
 
 def _decision_label(decision: RecognitionDecision) -> str:

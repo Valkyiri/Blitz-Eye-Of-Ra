@@ -233,7 +233,8 @@ The guest guide page (`/guide`) has its own catalogs, `static/locales/guide/{en,
 1.0.1, 45 keys each), checked by `eye-of-ra check-locales` like the others. English is the source; French,
 Spanish and Arabic are drafts, shown with the draft notice; Arabic is right to left with Arabic-Indic digits.
 The portal catalogs moved to 1.1.0 (guide decisions, QR codes, figures), and to 1.1.1 with the guide catalogs' 1.0.1 at the T6 final review (figures are now deleted within an hour while the service runs: the deletion sentence was reworded in every language, the French, Spanish and Arabic ones as drafts); the tourist catalogs to 1.5.0 (one
-error sentence, `guide_unavailable`).
+error sentence, `guide_unavailable`). T7 moved the tourist catalogs to 1.6.0: one error sentence, `not_ready`
+(readiness, `/v1/ready`), the French, Spanish and Arabic ones as drafts.
 
 - **A consent notice, not a promise.** The counting notice says what would be counted, what is never
   collected, that reports never show a total below 10 and that someone who sends events could still work out

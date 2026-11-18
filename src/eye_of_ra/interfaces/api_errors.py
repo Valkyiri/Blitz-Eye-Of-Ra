@@ -75,6 +75,8 @@ RATE_LIMITED: Final = "rate_limited"
 PORTAL_UNAVAILABLE: Final = "portal_unavailable"
 # Guest guides (tourism product T6, contract 1.5.0): a guide that exists but is not shown now.
 GUIDE_UNAVAILABLE: Final = "guide_unavailable"
+# Readiness (tourism product T7, contract 1.6.0): a part the service needs is unavailable.
+NOT_READY: Final = "not_ready"
 
 PIPELINE_UNAVAILABLE_DETAIL: Final = (
     "The recognition pipeline is not available on this server: its slice artifacts (manifest, gallery index, "
@@ -100,6 +102,7 @@ ORGANISATION_SUSPENDED_DETAIL: Final = "This organisation is suspended."
 RATE_LIMITED_DETAIL: Final = "Too many requests. Try again in a minute."
 PORTAL_UNAVAILABLE_DETAIL: Final = "The partner portal is not available right now."
 GUIDE_UNAVAILABLE_DETAIL: Final = "This guide is not available at the moment."
+NOT_READY_DETAIL: Final = "A part this service needs is unavailable; the service log says which and why."
 CONFLICT_DETAILS: Final = {
     "edited_since": "Someone changed this since you opened it. Reload it and try again.",
     "last_admin": "An organisation needs at least one administrator.",
@@ -368,9 +371,16 @@ class RequestContextMiddleware:
     path the client sent), status, error code, decision and duration. No client address, header, query,
     file name or question. ``observe`` receives the same route, status and code (the service's metrics)."""
 
-    def __init__(self, app: ASGIApp, observe: Callable[[str, int, str | None], None] | None = None) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        observe: Callable[[str, int, str | None], None] | None = None,
+        extra_headers: tuple[tuple[str, str], ...] = (),
+    ) -> None:
         self._app = app
         self._observe = observe
+        # headers of the deployment profile (tourism product T7: HSTS in production only)
+        self._extra = extra_headers
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -386,7 +396,7 @@ class RequestContextMiddleware:
                 status_code = int(message["status"])
                 headers = [(bytes(name), bytes(value)) for name, value in message.get("headers", [])]
                 present = {name.lower() for name, _value in headers}
-                additions = [(REQUEST_ID_HEADER, request_id), *SECURITY_HEADERS]
+                additions = [(REQUEST_ID_HEADER, request_id), *SECURITY_HEADERS, *self._extra]
                 if b"cache-control" not in present:
                     additions.append(("Cache-Control", "no-store"))
                 for name, value in additions:
@@ -431,8 +441,11 @@ class HostGuardMiddleware:
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
-        headers = {bytes(name).lower(): bytes(value) for name, value in scope.get("headers", [])}
-        if _host_name(headers.get(b"host", b"")) not in self._allowed:
+        raw = [(bytes(name).lower(), bytes(value)) for name, value in scope.get("headers", [])]
+        headers = dict(raw)
+        # exactly one Host header: two could be read differently by two readers (T7 review F1)
+        hosts = [value for name, value in raw if name == b"host"]
+        if len(hosts) != 1 or host_name(hosts[0]) not in self._allowed:
             response = error_response(scope, status.HTTP_400_BAD_REQUEST, INVALID_HOST, INVALID_HOST_DETAIL)
             await response(scope, receive, send)
             return
@@ -476,7 +489,7 @@ _HOST_HEADER: Final = re.compile(r"(?:\[(?P<address>[0-9a-f:.]+)\]|(?P<name>[a-z
 """A whole ``Host`` header: one name, or one bracketed IPv6 address, with an optional port."""
 
 
-def _host_name(value: bytes) -> str:
+def host_name(value: bytes) -> str:
     """The name in a ``Host`` header, lowercased, without the port; ``[::1]:8000`` gives ``::1``. A header
     that is anything more than one name or bracketed address and a port gives no name, and is refused (T6
     final review R-1: ``localhost:8000@evil.example`` or ``[::1].evil.example`` once gave a loopback name)."""

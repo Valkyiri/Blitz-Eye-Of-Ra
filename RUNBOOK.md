@@ -95,6 +95,12 @@ The production values are those the Gate 3 run froze (`reports/milestone_09_prer
 Do not change `EYE_OF_RA_ENCODER_MODEL` or `EYE_OF_RA_ENCODER_REVISION`: the gallery, the calibration and
 every evaluation belong to that model and commit.
 
+**Deployment profile (tourism product T7).** `EYE_OF_RA_ENVIRONMENT` is `development` by default.
+- **`staging` and `production`** apply the production rules (DEPLOYMENT.md §1): no development identity or
+  secret, no `DEBUG`, `HF_HUB_OFFLINE=1`, and in production one `EYE_OF_RA_PUBLIC_HOST`. Every command refuses a
+  configuration that breaks them (exit 2, every problem named, no value shown).
+- **Before a start:** `uv run eye-of-ra check-config` states what is in effect without a secret or a path.
+
 ## 6. Command line
 
 ```powershell
@@ -242,12 +248,67 @@ threshold and every reported number belongs to the recorded weights.
 
 ## 13. Restoring the service after a failure
 
+- **Readiness.** `curl.exe -s http://127.0.0.1:8000/v1/ready` from this machine: `ready`, or 503 `not_ready`
+  naming the part (`pipeline`, `portal`). The reason is in the log.
+- **Measured on the development machine (T7):** a restart after a forced stop was ready in 6.9 s, and the
+  partner store passed `portal-verify` after the forced stop.
+
 1. Stop it (§7). Nothing is persisted per request, so there is no state to repair.
 2. Check the code and data: `git status` (no unexpected change), `eye-of-ra source-snapshot --check
    reports/milestone_12_source_snapshot.json`, `eye-of-ra evaluation-inputs --check
    reports/milestone_09_evaluation_inputs.json`, `eye-of-ra model-provenance`.
 3. Restore any asset that fails its check from a known-good copy (§4).
 4. Start it (§7), check `/v1/health`, one `/v1/identify` and `/v1/metrics`.
+
+### 13a. The partner store: backup, restore, checks (T7)
+
+Development data only (the portal is off in production). The commands need only
+`EYE_OF_RA_PORTAL_STORE_PATH`.
+
+```powershell
+uv run eye-of-ra portal-verify                              # integrity, foreign keys, exact schema, audit numbering
+uv run eye-of-ra portal-backup --out $env:USERPROFILE\eye-of-ra-backups\portal-2026-11-18.sqlite3   # verified
+uv run eye-of-ra portal-verify --file $env:USERPROFILE\eye-of-ra-backups\portal-2026-11-18.sqlite3
+```
+
+**Backups:**
+- A backup is SQLite's consistent snapshot, taken safely while the service runs.
+- It never overwrites a file, is kept outside the repository (or under `data\store` or `artifacts`), and is
+  **not encrypted**: keep it where only the operator can read it. On Windows it takes its folder's access
+  list (`D:\` or `E:\` grant every authenticated user access on the development machine).
+- Write down the `sha256` the command prints, apart from the backup (not in its folder): `portal-restore`
+  requires it as `--sha256`, since a manifest can be rewritten together with the file (T7 final review
+  A-F1). Without it, there is no restore.
+- A `<name>.partial` or `<name>.manifest.json.partial` left by an interrupted backup, or a
+  `<name>.restoring` left by an interrupted restore, is never to be used: delete it. The
+  next attempt names it and refuses to run until it is gone. A backup left without its manifest by an
+  interruption is refused by a restore: delete it and take the backup again.
+- `portal-verify --file` opens a backup with SQLite, which reads a `-wal` or `-journal` beside it (final
+  recheck FR-D1): keep nothing beside a backup. A restore reads only the backup's bytes and checks them
+  against the hash kept apart, so it is the restore's check that counts.
+- It keeps guest figures past their own retention until the backup itself is deleted (backup retention is a
+  D-Q45 decision).
+
+**Restore:**
+1. Stop the service.
+2. Move the damaged store aside, with any `-wal` and `-shm` beside it (a restore refuses a target with
+   side files); never delete it before the restore is checked.
+3. Point `EYE_OF_RA_PORTAL_STORE_PATH` at a path that does not exist, and run
+   `uv run eye-of-ra portal-restore --from <backup> --sha256 <the hash written down>`. It checks a copy
+   of the backup and ends every session. Every development token issued before is void (certain against
+   the live store; overwhelmingly likely, not certain, between restores: THREAT_MODEL.md T21), so issue new
+   ones. Changing the development secret as well voids every earlier token with certainty, whatever
+   restores happened before (THREAT_MODEL.md T21).
+4. Make again every change made after the backup: members removed, users suspended, guides withdrawn.
+5. Start the service and read `/v1/ready`.
+
+**Evidence of a damaged or tampered store:** copy `portal.sqlite3` and any `-wal` or `-shm` beside it with
+the service stopped. `portal-backup` refuses a store that fails its checks.
+
+**Limits:**
+- A process that can write the store file can still change rows consistently. SQLite has no row-level
+  security (THREAT_MODEL.md T9).
+- `portal-verify` finds damage, a changed schema and gaps in the audit log, not every edit.
 
 ## 14. Upgrades
 

@@ -24,6 +24,8 @@ _DEFAULT_MAX_IMAGE_BYTES: Final = 20 * 1024 * 1024
 _DEFAULT_MAX_IMAGE_PIXELS: Final = 24_000_000
 _DEFAULT_MAX_DECODED_SIDE: Final = 3072
 PORTAL_IDENTITIES: Final = frozenset({"off", "fake"})
+ENVIRONMENTS: Final = frozenset({"development", "test", "staging", "production"})
+"""The deployment profiles (``domain.deployment.Environment``; a test keeps the two lists equal)."""
 PORTAL_MIN_SECRET_BYTES: Final = 32
 # The image limits are ceilings as well as defaults (Milestone 11, D-038): a setting may lower them, never
 # raise them above what the memory measurements of reports/milestone_10_api_demo.md cover.
@@ -119,6 +121,14 @@ class Settings(BaseSettings):
     guest_events_per_minute: int = Field(default=60, ge=1, le=6000)
     """Counted guest events per guide and minute, and ten times as many for all guides of one organisation
     (never shared between organisations); beyond them, events are not counted and the answer is the same."""
+    # Deployment profile (tourism product T7, D-046 Proposed; D-Q7, D-Q34, D-Q44 OPEN). The rules of each
+    # profile are checked by every command before it runs (``interfaces.composition.check_settings``).
+    environment: str = "development"
+    """``development`` (default), ``test``, ``staging`` (a loopback-only simulation under the production
+    rules) or ``production`` (behind a TLS proxy on the same host; the service still listens on loopback)."""
+    public_host: str | None = None
+    """Production only: the one DNS name the TLS proxy serves (for example ``guide.example.org``). Added to
+    the names the host guard accepts; never an IP address, a port or a local name."""
 
     @field_validator("allowed_mime_types")
     @classmethod
@@ -154,6 +164,22 @@ class Settings(BaseSettings):
             if self.portal_store_path is None:
                 raise ValueError("portal_store_path must be set with portal_identity=fake")
         return self
+
+    @field_validator("environment")
+    @classmethod
+    def _known_environment(cls, value: str) -> str:
+        if value not in ENVIRONMENTS:
+            raise ValueError(f"environment must be one of {sorted(ENVIRONMENTS)}")
+        return value
+
+    @field_validator("public_host")
+    @classmethod
+    def _public_host_is_given_as_is(cls, value: str | None) -> str | None:
+        """Structure only (the rules are the domain's, ``domain/deployment.py``): no empty value, no
+        surrounding space or upper case quietly corrected into another name."""
+        if value is not None and (not value or value != value.strip().lower()):
+            raise ValueError("public_host must be a lower-case name without spaces")
+        return value
 
     @field_validator("log_level")
     @classmethod

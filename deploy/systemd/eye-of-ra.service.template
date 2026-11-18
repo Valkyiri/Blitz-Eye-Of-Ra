@@ -1,0 +1,75 @@
+# Blitz: Eye of Ra: service unit. TEMPLATE (tourism product T7, D-046 Proposed). NOT DEPLOYED.
+#
+# Not verified on a Linux host: none is provisioned (D-Q7, D-Q44 OPEN). tests/unit/test_deployment_templates.py
+# checks its properties as text only.
+#
+# Placeholders:
+#   {{APP_DIR}}       the installed repository and its environment (uv sync --locked)
+#   {{CONFIG_DIR}}    holds eye-of-ra.env; owned by root, readable by the service group only
+#   {{STATE_DIR}}     artifacts, the image store and the model cache; only the model cache is writable
+#   {{SERVICE_PORT}}  the loopback port the proxy forwards to
+#
+# - check-config runs first: a configuration that breaks the profile's rules never starts.
+# - The service listens on 127.0.0.1 only, and may open no network connection beyond this machine (the model
+#   is never fetched at run time).
+# - The memory ceiling is a placeholder, from the T7 measurements on the development machine (not the target).
+# - The serving process writes nothing it needs to keep: the portal is off and uploads are never stored. The
+#   gallery, calibration and image store are read only (T7 review F5); the model cache stays writable because the
+#   Hugging Face library may write lock files beside cached files. The system call filter and the process
+#   restrictions are untested: verify them on the host before relying on them.
+
+[Unit]
+Description=Blitz: Eye of Ra (template, not deployed)
+After=network-online.target
+Wants=network-online.target
+# A refused configuration is not retried in a loop (final review FR-B4).
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=eyeofra
+Group=eyeofra
+WorkingDirectory={{APP_DIR}}
+EnvironmentFile={{CONFIG_DIR}}/eye-of-ra.env
+ExecStartPre={{APP_DIR}}/.venv/bin/eye-of-ra check-config
+ExecStart={{APP_DIR}}/.venv/bin/eye-of-ra serve --host 127.0.0.1 --port {{SERVICE_PORT}}
+Restart=on-failure
+RestartSec=5
+# exit status 2: check-config or serve refused the configuration; restarting cannot fix it
+RestartPreventExitStatus=2
+TimeoutStopSec=30
+UMask=0077
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths={{STATE_DIR}}/hf-cache
+ReadOnlyPaths={{STATE_DIR}}/artifacts {{STATE_DIR}}/store
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+ProtectProc=invisible
+ProcSubset=pid
+RemoveIPC=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+LimitNOFILE=1024
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target

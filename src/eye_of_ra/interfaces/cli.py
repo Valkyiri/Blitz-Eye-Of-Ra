@@ -27,6 +27,7 @@ from eye_of_ra.interfaces import (
     cli_answer_audit,
     cli_answers,
     cli_api,
+    cli_deploy,
     cli_fusion,
     cli_gate3,
     cli_multilingual,
@@ -76,6 +77,7 @@ def build_parser(settings: Settings) -> argparse.ArgumentParser:
     cli_gate3.register(commands, settings)
     cli_api.register(commands, settings)
     cli_portal.register(commands, settings)
+    cli_deploy.register(commands, settings)
     return parser
 
 

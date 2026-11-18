@@ -325,6 +325,16 @@ def _version_1_schema() -> frozenset[tuple[str, str, str, str]]:
     return _built(_SCHEMA_V1)
 
 
+def schema_problem(connection: sqlite3.Connection) -> str | None:
+    """Why a database is not this version of the portal's schema and nothing else, or ``None``: the same
+    comparison every transaction makes (used by backups, restores and checks, tourism product T7)."""
+    if connection.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+        return f"the store does not have schema version {SCHEMA_VERSION}"
+    if _schema_of(connection) != _portal_schema():
+        return "the portal store's schema has been changed or extended"
+    return None
+
+
 def _open(path: Path, *, create: bool = False) -> sqlite3.Connection:
     """A connection to the file; only ``initialise`` may create it (``mode=rwc``). Anywhere else a missing
     file is an error, never a new empty store."""

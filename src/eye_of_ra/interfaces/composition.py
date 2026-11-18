@@ -4,6 +4,7 @@ instantiated for production use."""
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ from eye_of_ra.domain.answers import AnswerPolicy
 from eye_of_ra.domain.catalogue import CatalogueSource
 from eye_of_ra.domain.claims import Conflict
 from eye_of_ra.domain.corpus import CorpusChunk, SourceKind
+from eye_of_ra.domain.deployment import DeploymentFacts, Environment, deployment_problems
 from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.images import SUPPORTED_IMAGE_TYPES
 from eye_of_ra.domain.licensing import PUBLIC_DOMAIN_LICENSES, LicenseTable
@@ -126,9 +128,10 @@ class UnsupportedConfigurationError(RuntimeError):
 
 def check_settings(settings: Settings) -> None:
     """What ``Settings`` cannot check without importing the domain: every configured image type is one the
-    decoder reads (the registry ``domain.images.SUPPORTED_IMAGE_TYPES``). Run by every command before it does
-    anything, and by ``create_app``; it repeats the refusal of stored uploads for settings built without
-    validation."""
+    decoder reads (the registry ``domain.images.SUPPORTED_IMAGE_TYPES``), and the rules of the deployment
+    profile (``domain/deployment.py``: staging and production never run the development identity). Run by
+    every command before it does anything, and by ``create_app``; it repeats the refusal of stored uploads for
+    settings built without validation."""
     if settings.persist_user_images:
         raise UnsupportedConfigurationError(
             "persist_user_images: storing uploads is not implemented; uploads are never stored"
@@ -138,6 +141,26 @@ def check_settings(settings: Settings) -> None:
         raise UnsupportedConfigurationError(
             f"allowed_mime_types: must be a non-empty list of types from {sorted(SUPPORTED_IMAGE_TYPES)}"
         )
+    problems = deployment_problems(deployment_facts(settings))
+    if problems:
+        # every rule the profile breaks at once, without a value (tourism product T7, D-046): fail closed
+        raise UnsupportedConfigurationError("; ".join(problems))
+
+
+def deployment_facts(settings: Settings, environ: Mapping[str, str] | None = None) -> DeploymentFacts:
+    """What the deployment rules look at (``domain/deployment.py``): the settings, and whether the process
+    may fetch a model (``HF_HUB_OFFLINE``, read from the environment, not a setting of this service)."""
+    variables = os.environ if environ is None else environ
+    return DeploymentFacts(
+        environment=Environment(settings.environment),
+        portal_identity=settings.portal_identity,
+        dev_secret_set=settings.portal_dev_secret is not None,
+        public_host=settings.public_host,
+        log_level=settings.log_level,
+        strip_exif=settings.strip_exif,
+        # exactly "1": the Hugging Face library reads " 1" as online (T7 review F2)
+        models_offline=variables.get("HF_HUB_OFFLINE") == "1",
+    )
 
 
 def make_upload_decoder(settings: Settings) -> PillowDecoder:

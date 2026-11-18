@@ -488,10 +488,15 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         lexicon = load_question_lexicon(settings)
         interpreter_for(pipeline, lexicon)  # fails closed on names the registry does not hold
         shown_host = f"[{args.host}]" if ":" in args.host else args.host
+        # production answers the one public host name its TLS proxy forwards, besides the loopback names; the
+        # service itself still listens on the loopback interface only (tourism product T7, D-038)
+        public = (
+            {settings.public_host} if settings.environment == "production" and settings.public_host else set()
+        )
         app = create_app(
             lambda: pipeline,
             settings,
-            allowed_hosts=LOOPBACK_HOSTS,
+            allowed_hosts=LOOPBACK_HOSTS | public,
             lexicon=lexicon,
             guest_origin=f"http://{shown_host}:{args.port}",
         )
@@ -503,6 +508,14 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         print(SERVE_SETUP_HELP, file=sys.stderr)
         return EXIT_FAILED
     shown = f"[{args.host}]" if ":" in args.host else args.host
+    # the profile, without a value that could be a secret or a path (tourism product T7)
+    logging.getLogger("eye_of_ra.service").info(
+        "service starting: environment %s, portal %s, guest guides %s, public host %s",
+        settings.environment,
+        settings.portal_identity,
+        "on" if settings.portal_identity != "off" else "off",
+        "set" if settings.public_host else "none",
+    )
     print(
         f"Eye of Ra demonstration: http://{shown}:{args.port}/ "
         f"({len(pipeline.catalogue)} landmarks; API under /v1, contract at /v1/openapi.json)",
