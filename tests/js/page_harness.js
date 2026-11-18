@@ -32,6 +32,12 @@
 // "METHOD /address" as well as by address; each request records whether it carried an Authorization header,
 // its credentials mode and its JSON body; a "submit" step submits a form by id. The fields of a form are inside
 // it, and a "tap" step clicks without moving the focus, as Safari does (T5 final security review).
+//
+// Tourism product T6 adds what the guide page and the portal's guides need: window.confirm, answered by the
+// scenario ("confirm": false declines) and recorded; a canvas whose 2D context records every rectangle
+// filled, with its colour, so that a test can read a drawn QR code back; downloads (an anchor with a
+// download attribute that is clicked); crypto.getRandomValues, deterministic and recorded; and the guide
+// page's snapshot (spec "snapshot": "guide").
 "use strict";
 
 const fs = require("fs");
@@ -88,6 +94,17 @@ function makeWorld(scenario = {}) {
       this.files = null;
       this.replacedBy = null;
       const node = this;
+      if (tag === "canvas") {
+        // a 2D context that records each rectangle filled, with the fill colour of the moment (T6)
+        this.draws = [];
+        this.fill = "#000000";
+        this.getContext = (kind) => (kind === "2d" ? {
+          set fillStyle(value) { node.fill = String(value); },
+          get fillStyle() { return node.fill; },
+          fillRect: (x, y, w, h) => node.draws.push([node.fill, x, y, w, h]),
+        } : null);
+        this.toBlob = (done, type) => done({ type, size: node.draws.length });
+      }
       const names = () => node.className.split(" ").filter(Boolean);
       this.classList = {
         add: (name) => { if (!names().includes(name)) node.className = [...names(), name].join(" "); },
@@ -134,7 +151,17 @@ function makeWorld(scenario = {}) {
     fire(name, event = {}) {
       for (const handler of this.listeners[name] || []) handler({ preventDefault() {}, ...event });
     }
-    focus() { world.focused = this; }
+    // as in a browser, focus() moves the focus only to an element that can take it: a control, a link with
+    // an address, or an element with a tabindex (T6 page review, finding 3)
+    focus() {
+      const control = ["button", "input", "select", "textarea", "summary"].includes(this.tagName) || (this.tagName === "a" && this.attrs.href !== undefined);
+      if (control || this.attrs.tabindex !== undefined) world.focused = this;
+    }
+    // an anchor with a download attribute, clicked by the script, saves a file (T6): it is recorded
+    click() {
+      if (this.tagName === "a" && this.attrs.download !== undefined) world.downloads.push({ name: this.attrs.download, href: this.attrs.href });
+      this.fire("click");
+    }
     contains(other) {
       if (other === this) return true;
       const inside = INSIDE_FORM[this.attrs.id];
@@ -234,7 +261,7 @@ function makeWorld(scenario = {}) {
     return found;
   }
 
-  const world = { byId, keyed, documentElement, forbidden, requests, liveWrites, history, held: {}, focused: null, routes: {}, FakeNode, timers, windowListeners, blocked: [], clickable };
+  const world = { byId, keyed, documentElement, forbidden, requests, liveWrites, history, held: {}, focused: null, routes: {}, FakeNode, timers, windowListeners, blocked: [], clickable, confirms: [], downloads: [], randoms: 0 };
   const document = {
     title: (/<title>([^<]*)<\/title>/.exec(HTML) || [null, ""])[1],
     documentElement,
@@ -264,6 +291,16 @@ function makeWorld(scenario = {}) {
     window: {
       addEventListener(name, handler) { (windowListeners[name] = windowListeners[name] || []).push(handler); },
       matchMedia: () => ({ matches: true }),
+      // T6: a confirmation the scenario answers ("confirm": false declines), recorded with its text
+      confirm: (text) => { world.confirms.push(String(text)); return scenario.confirm !== false; },
+    },
+    // T6: random bytes, different at every call and the same in every run
+    crypto: {
+      getRandomValues: (array) => {
+        world.randoms += 1;
+        for (let index = 0; index < array.length; index += 1) array[index] = (world.randoms * 61 + index * 7) & 255;
+        return array;
+      },
     },
     // Recorded, never run by the clock: an "elapse" step runs every timer still set.
     setTimeout: (handler, delay) => { timerIds += 1; timers.push({ id: timerIds, handler, delay }); return timerIds; },
@@ -562,7 +599,7 @@ function portalSnapshot(world) {
   const roots = ["signin-status", "orgs-who", "org-list", "org-title", "org-role", "org-status", "profile-view", "member-list", "itinerary-list", "itinerary-stops", "preview-body", "link-list", "audit-list", "operator-list", "operator-status"].map((id) => byId[id]).filter(Boolean);
   const within = (test) => roots.flatMap((root) => find(root, test));
   const visible = {};
-  for (const id of ["signin", "orgs", "org", "members", "enrol-form", "profile-form", "itinerary-new-row", "itinerary-form", "preview", "link-form", "audit", "operator", "signout-button", "portal-draft", "orgs-empty", "itineraries-empty", "links-empty"]) {
+  for (const id of ["signin", "orgs", "org", "members", "enrol-form", "profile-form", "itinerary-new-row", "itinerary-form", "preview", "link-form", "audit", "operator", "signout-button", "portal-draft", "orgs-empty", "itineraries-empty", "links-empty", "qr", "figures", "figures-empty", "qr-download"]) {
     visible[id] = byId[id] ? !byId[id].hidden : null;
   }
   return {
@@ -600,7 +637,88 @@ function portalSnapshot(world) {
     forbidden: world.forbidden.slice(),
     requests: world.requests.slice(),
     history: world.history.slice(),
+    // T6: the guides' QR code as drawn on its canvas, the figures, confirmations and downloads
+    qr_title: text("qr-title"),
+    qr_url: text("qr-url"),
+    qr_canvas: (() => {
+      const canvas = byId["qr-image"] ? find(byId["qr-image"], (node) => node.tagName === "canvas")[0] : null;
+      return canvas && !byId.qr.hidden ? { width: canvas.attrs.width, height: canvas.attrs.height, label: canvas.attrs["aria-label"], role: canvas.attrs.role, draws: canvas.draws } : null;
+    })(),
+    figures_status: text("figures-status"),
+    figures_summary: text("figures-summary"),
+    figures: items("figures-list"),
+    confirms: world.confirms.slice(),
+    downloads: world.downloads.slice(),
   };
+}
+
+// The guide page (tourism product T6): what a guest sees, what the page asked and what it sent.
+function guideSnapshot(world) {
+  const { byId } = world;
+  const text = (id) => (byId[id] && !byId[id].hidden ? seen(byId[id]) : null);
+  const visible = {};
+  for (const id of ["guide-body", "counting", "guide-problem", "guide-draft", "guide-note", "counting-yes", "counting-no"]) {
+    visible[id] = byId[id] ? !byId[id].hidden && !hiddenAncestor(world, byId[id]) : null;
+  }
+  const stops = byId["guide-stops"] ? byId["guide-stops"].children.filter((child) => typeof child !== "string").map((item) => ({
+    id: item.attrs.id || null,
+    text: seen(item),
+    buttons: find(item, (node) => node.tagName === "button").map(control),
+    links: find(item, (node) => node.tagName === "a").map((node) => node.attrs.href),
+    link_classes: find(item, (node) => node.tagName === "a").map((node) => node.className),
+    names: find(item, (node) => node.tagName === "h3").map((node) => [seen(node), node.attrs.lang || null, node.attrs.dir || null]),
+  })) : [];
+  return {
+    lang: world.documentElement.getAttribute("lang"),
+    dir: world.documentElement.getAttribute("dir"),
+    title: world.document.title,
+    visible,
+    status: text("guide-status"),
+    problem: text("guide-problem"),
+    partner: text("guide-partner"),
+    guide_title: text("guide-title"),
+    label: text("guide-label"),
+    note: text("guide-note"),
+    stops,
+    counting_ask: text("counting-ask"),
+    counting_kept: text("counting-kept"),
+    counting_shown: text("counting-shown"),
+    counting_status: text("counting-status"),
+    yes: text("counting-yes"),
+    no: text("counting-no"),
+    home: byId["guide-home"] ? byId["guide-home"].attrs.href : null,
+    translated: Object.fromEntries([...Object.values(byId), ...world.keyed].filter((node) => node.getAttribute("data-i18n") !== null).map((node) => [node.getAttribute("data-i18n"), node.textContent])),
+    isolated: ["guide-partner", "guide-title", "guide-label", "guide-note"].reduce((sum, id) => sum + (byId[id] ? find(byId[id], (node) => node.tagName === "bdi").length : 0), 0),
+    active: (() => {
+      const active = world.document.activeElement;
+      return active ? active.attrs.id || active.className || active.tagName : null;
+    })(),
+    live_writes: { ...world.liveWrites },
+    forbidden: world.forbidden.slice(),
+    requests: world.requests.slice(),
+    history: world.history.slice(),
+    randoms: world.randoms,
+  };
+}
+
+function hiddenAncestor(world, node) {
+  const map = new Map();
+  const visit = (parent) => {
+    for (const child of parent.children) {
+      if (typeof child === "string") continue;
+      map.set(child, parent);
+      visit(child);
+    }
+  };
+  for (const root of Object.values(world.byId)) visit(root);
+  for (let current = map.get(node); current; current = map.get(current)) if (current.hidden) return true;
+  return false;
+}
+
+function anySnapshot(world) {
+  if (spec.snapshot === "portal") return portalSnapshot(world);
+  if (spec.snapshot === "guide") return guideSnapshot(world);
+  return snapshot(world);
 }
 
 async function run(scenario) {
@@ -698,7 +816,7 @@ async function run(scenario) {
         delete world.held[argument];
         if (resolve) resolve();
       } else if (action === "snapshot") {
-        report.snapshots[argument] = spec.snapshot === "portal" ? portalSnapshot(world) : snapshot(world);
+        report.snapshots[argument] = anySnapshot(world);
         continue;
       } else {
         throw new Error(`unknown step ${action}`);
@@ -708,7 +826,7 @@ async function run(scenario) {
   } catch (error) {
     report.error = String(error && error.stack ? error.stack : error);
   }
-  report.snapshots.end = spec.snapshot === "portal" ? portalSnapshot(world) : snapshot(world);
+  report.snapshots.end = anySnapshot(world);
   return report;
 }
 

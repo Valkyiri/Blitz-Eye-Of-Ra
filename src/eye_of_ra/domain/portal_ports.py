@@ -10,6 +10,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from typing import Protocol
 
+from eye_of_ra.domain.guest_guides import Figure, GuestEvent, GuestGuide, Guide, GuideStatus
 from eye_of_ra.domain.tenancy import (
     Action,
     AuditRecord,
@@ -69,9 +70,29 @@ class PortalTransaction(Protocol):
         self, grant: TenantGrant, link: BrandedLink, expected_version: int | None
     ) -> BrandedLink: ...
 
-    def delete_link(self, grant: TenantGrant, link_id: str) -> None: ...
+    def delete_link(self, grant: TenantGrant, link_id: str) -> bool: ...
 
     def audit(self, grant: TenantGrant, limit: int, before: int | None = None) -> list[AuditRecord]: ...
+
+    # tourism product T6: guest guides (approval for the local preview) and the organisation's own figures
+
+    def guides(self, grant: TenantGrant) -> list[Guide]: ...
+
+    def guide(self, grant: TenantGrant, link_id: str) -> Guide: ...
+
+    def set_guide(
+        self,
+        grant: TenantGrant,
+        link_id: str,
+        status: GuideStatus,
+        link_version: int | None,
+        itinerary_version: int | None,
+        now: str,
+    ) -> Guide: ...
+
+    def figures(
+        self, grant: TenantGrant, start: str, end: str, today: str, kept_days: int
+    ) -> list[Figure]: ...
 
     def record(
         self,
@@ -96,8 +117,25 @@ class PortalTransaction(Protocol):
     ) -> None: ...
 
 
+class GuestTransaction(Protocol):
+    """A guest's transaction (tourism product T6): no identity, no grant and no tenant method. It reads the
+    public view of a guide that is in the local preview, by its code, and adds one to that guide's figures;
+    nothing else of any organisation is reachable from it, and no identifier leaves it. What it counts is
+    always of the local preview's origin: synthetic figures come from the command line only."""
+
+    def guest_guide(self, code: str) -> GuestGuide: ...
+
+    def count(
+        self, code: str, event: GuestEvent, landmark_id: str | None, today: str, kept_days: int
+    ) -> bool: ...
+
+    def purge(self, today: str, kept_days: int) -> int: ...
+
+
 class PortalStore(Protocol):
     """The partner portal's store. A port because the application layer may not import an adapter; its one
     adapter is SQLite (``adapters/portal_store.py``), which the tests run on temporary files."""
 
     def transaction(self, *, write: bool) -> AbstractContextManager[PortalTransaction]: ...
+
+    def guest_transaction(self, *, write: bool) -> AbstractContextManager[GuestTransaction]: ...

@@ -1,4 +1,5 @@
-"""The partner portal's HTTP routes, ``/v1/portal/...`` (tourism product T5, contract 1.4.0; D-044).
+"""The partner portal's HTTP routes, ``/v1/portal/...`` (tourism product T5, contract 1.4.0; D-044; guest
+guides and figures added by tourism product T6, contract 1.5.0, D-045).
 
 Development only. The portal is off unless ``EYE_OF_RA_PORTAL_IDENTITY=fake`` with its secret and store; off,
 every portal address answers 404 ``not_found`` like an unknown address. On, a request carries
@@ -29,8 +30,10 @@ from fastapi import FastAPI, Header, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from eye_of_ra.adapters.qr_codes import qr_code
 from eye_of_ra.application.portal import MeView, OrganisationView, PortalService
 from eye_of_ra.domain.dev_tokens import verify
+from eye_of_ra.domain.guest_guides import SUPPRESS_BELOW, Figure, Figures, Guide, QrCode
 from eye_of_ra.domain.tenancy import (
     DESCRIPTION_MAX,
     LABEL_MAX,
@@ -163,6 +166,24 @@ class LinkIn(BaseModel):
     )
 
 
+class GuideIn(BaseModel):
+    """An administrator's decision about a link's guest guide (T6). Approval names the versions approved."""
+
+    model_config = _CLOSED
+    status: str = Field(
+        max_length=16, description="`preview` (approve for the local preview) or `disabled` (withdraw)."
+    )
+    link_version: int | None = Field(
+        default=None, ge=1, le=MAX_COUNTER, description="The link version approved; required for `preview`."
+    )
+    itinerary_version: int | None = Field(
+        default=None,
+        ge=1,
+        le=MAX_COUNTER,
+        description="The version of the link's itinerary approved; required for `preview`.",
+    )
+
+
 class OperatorOrganisationIn(BaseModel):
     model_config = _CLOSED
     display_name: str = Field(max_length=NAME_MAX * 2)
@@ -240,6 +261,77 @@ class LinkOut(BaseModel):
     updated_at: str
     status: str = Field(
         default="draft", description="Always `draft`: no public address answers it before T6."
+    )
+
+
+class GuideOut(BaseModel):
+    """A branded link's guest guide (T6): what guests may see of it on the local preview. Never published."""
+
+    link_id: str
+    status: str = Field(
+        description="`draft` (never approved), `preview` (approved and unchanged: guests on this machine can "
+        "open it), `changed` (edited since its approval: guests see nothing until it is approved again) or "
+        "`disabled` (withdrawn)."
+    )
+    guest_url: str | None = Field(
+        description="The local preview address (a loopback address of this machine), once approved; never "
+        "a public address."
+    )
+    approved_at: str | None
+    approved_by: str | None
+    approved_link_version: int | None
+    approved_itinerary_version: int | None
+    version: int = Field(description="The number of approvals and withdrawals; 0 before the first.")
+    publication: str = Field(
+        default="not_available",
+        description="Always `not_available`: nothing is published to the public in T6 (D-045, D-Q45).",
+    )
+
+
+class QrOut(BaseModel):
+    """A guide's QR code as modules (T6). It holds the local preview address and nothing else."""
+
+    link_id: str
+    url: str = Field(description="The text the code holds: the guide's local preview address.")
+    version: int = Field(description="The QR version (size 17 + 4 x version modules).")
+    error_correction: str = Field(description="Always `M`.")
+    size: int
+    quiet_zone: int = Field(default=4, description="Light modules to leave around the code.")
+    modules: list[str] = Field(description="Rows from the top; `1` is a dark module. Without the quiet zone.")
+
+
+class FigureOut(BaseModel):
+    day: str = Field(description="A UTC day, YYYY-MM-DD.")
+    link_id: str
+    event: str = Field(description="`opened` (the guide was opened) or `landmark_viewed` (a place of it).")
+    landmark_id: str | None
+    source: str = Field(
+        description="`synthetic` (made up on the command line) or `local_preview` (counted on this machine "
+        "during development). Neither describes tourists."
+    )
+    count: int = Field(ge=SUPPRESS_BELOW, description="Never below 10: smaller figures are not shown.")
+
+
+class FiguresOut(BaseModel):
+    """The organisation's own guest figures (T6). Counts of openings and opened places, never of people; a
+    figure below 10 is not shown, and nothing in a report tells it from no figure at all. Reports cover days
+    that have ended. A member who also sends events to a guide can work out a small figure of it: suppression
+    alone does not resist that (D-Q45)."""
+
+    first_day: str
+    last_day: str
+    kept_days: int = Field(description="Figures older than this many days are deleted (D-Q45: provisional).")
+    shown_from: int = Field(default=SUPPRESS_BELOW, description="The smallest figure shown.")
+    complete: bool = Field(description="False when the period held more figures than one report returns.")
+    figures: list[FigureOut]
+    shown_openings: int = Field(
+        description="The sum of the openings shown; hidden figures are not in it, so a report alone gives "
+        "none of them away."
+    )
+    guides_with_shown_openings: int
+    kind: str = Field(
+        default="synthetic_and_local_preview",
+        description="Always `synthetic_and_local_preview`: no figure of T6 describes tourists.",
     )
 
 
@@ -332,6 +424,42 @@ def _audit_out(record: AuditRecord) -> AuditOut:
         object_id=record.object_id,
         fields=list(record.fields),
         value=record.value,
+    )
+
+
+def _guide_out(guide: Guide, address: str | None) -> GuideOut:
+    return GuideOut(
+        link_id=guide.link_id,
+        status=guide.status.value,
+        guest_url=address,
+        approved_at=guide.approved_at,
+        approved_by=guide.approved_by,
+        approved_link_version=guide.approved_link_version,
+        approved_itinerary_version=guide.approved_itinerary_version,
+        version=guide.version,
+    )
+
+
+def _figure_out(item: Figure) -> FigureOut:
+    return FigureOut(
+        day=item.day,
+        link_id=item.link_id,
+        event=item.event.value,
+        landmark_id=item.landmark_id,
+        source=item.source.value,
+        count=item.count,
+    )
+
+
+def _figures_out(found: Figures) -> FiguresOut:
+    return FiguresOut(
+        first_day=found.start,
+        last_day=found.end,
+        kept_days=found.kept_days,
+        complete=found.complete,
+        figures=[_figure_out(item) for item in found.figures],
+        shown_openings=found.shown_openings,
+        guides_with_shown_openings=found.guides_with_shown_openings,
     )
 
 
@@ -478,11 +606,12 @@ def install_portal(
     limiter: PortalLimiter,
     max_token_minutes: int,
     unavailable: tuple[type[BaseException], ...],
+    qr: Callable[[str], QrCode] = qr_code,
 ) -> None:
     """Registers the portal routes (always, so that the contract does not depend on configuration) and sets
     the gate's check (``PortalGateMiddleware`` must wrap the routes). ``service`` returns ``None`` when the
     portal is off; ``unavailable`` lists the exceptions that mean the store or the catalogue cannot be used
-    (503)."""
+    (503); ``qr`` encodes a guide's local preview address as a QR code (T6)."""
 
     def portal() -> PortalService:
         active = service()
@@ -750,6 +879,79 @@ def install_portal(
     ) -> Response:
         run(request, authorization, lambda svc, who: svc.delete_link(who, tenant_id, link_id))
         return Response(status_code=204)
+
+    @app.get(
+        f"{org_path}/guides",
+        response_model=list[GuideOut],
+        summary="Guest guides: each branded link's state for the local preview (T6)",
+        **common,
+    )
+    def guides(tenant_id: str, request: Request, authorization: AuthorizationHeader = None) -> list[GuideOut]:
+        def call(svc: PortalService, who: Principal) -> list[GuideOut]:
+            return [_guide_out(item, svc.guest_address(item)) for item in svc.guides(who, tenant_id)]
+
+        return run(request, authorization, call)
+
+    @app.put(
+        f"{org_path}/links/{{link_id}}/guide",
+        response_model=GuideOut,
+        summary="Administrator: approve a link's guest guide for the local preview, or withdraw it (T6)",
+        **common,
+    )
+    def set_guide(
+        tenant_id: str,
+        link_id: str,
+        body: GuideIn,
+        request: Request,
+        authorization: AuthorizationHeader = None,
+    ) -> GuideOut:
+        def call(svc: PortalService, who: Principal) -> GuideOut:
+            guide = svc.set_guide(
+                who, tenant_id, link_id, body.status, body.link_version, body.itinerary_version
+            )
+            return _guide_out(guide, svc.guest_address(guide))
+
+        return run(request, authorization, call)
+
+    @app.get(
+        f"{org_path}/links/{{link_id}}/qr",
+        response_model=QrOut,
+        summary="The QR code of a guide in the local preview (T6)",
+        **common,
+    )
+    def guide_qr(
+        tenant_id: str, link_id: str, request: Request, authorization: AuthorizationHeader = None
+    ) -> QrOut:
+        address = run(request, authorization, lambda svc, who: svc.guide_address(who, tenant_id, link_id))
+        code = qr(address)
+        return QrOut(
+            link_id=link_id,
+            url=code.text,
+            version=code.version,
+            error_correction=code.error_level,
+            size=code.size,
+            modules=list(code.modules),
+        )
+
+    @app.get(
+        f"{org_path}/analytics",
+        response_model=FiguresOut,
+        summary="The organisation's own guest figures, aggregated, none below 10 (T6)",
+        **common,
+    )
+    def analytics(
+        tenant_id: str,
+        request: Request,
+        authorization: AuthorizationHeader = None,
+        first_day: Annotated[
+            str | None, Query(alias="from", max_length=10, description="The first day, YYYY-MM-DD.")
+        ] = None,
+        last_day: Annotated[
+            str | None, Query(alias="to", max_length=10, description="The last day, YYYY-MM-DD.")
+        ] = None,
+    ) -> FiguresOut:
+        found = run(request, authorization, lambda svc, who: svc.figures(who, tenant_id, first_day, last_day))
+        return _figures_out(found)
 
     @app.get(
         f"{org_path}/audit", response_model=list[AuditOut], summary="The audit log (latest first)", **common

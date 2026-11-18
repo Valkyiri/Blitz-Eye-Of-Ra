@@ -60,6 +60,13 @@ EXPECTED_OPERATIONS = {
     ("post", "/v1/portal/operator/organisations"),
     ("put", "/v1/portal/operator/organisations/{tenant_id}/members/{user_id}"),
     ("put", "/v1/portal/operator/organisations/{tenant_id}/status"),
+    # contract 1.5.0 (tourism product T6): guest guides on the local preview, their QR codes and figures
+    ("get", "/v1/portal/organisations/{tenant_id}/guides"),
+    ("put", "/v1/portal/organisations/{tenant_id}/links/{link_id}/guide"),
+    ("get", "/v1/portal/organisations/{tenant_id}/links/{link_id}/qr"),
+    ("get", "/v1/portal/organisations/{tenant_id}/analytics"),
+    ("get", "/v1/guest/guides/{code}"),
+    ("post", "/v1/guest/guides/{code}/events"),
 }
 _JSON_TYPES = {"str": "string", "float": "number", "int": "integer", "bool": "boolean"}
 
@@ -119,7 +126,7 @@ def test_the_document_does_not_depend_on_local_settings(committed: dict[str, Any
 
 def test_the_document_is_versioned_and_states_what_the_service_is(committed: dict[str, Any]) -> None:
     info = committed["info"]
-    assert info["version"] == API_CONTRACT_VERSION == "1.4.0" and committed["openapi"].startswith("3.1")
+    assert info["version"] == API_CONTRACT_VERSION == "1.5.0" and committed["openapi"].startswith("3.1")
     assert RESEARCH_NOTICE in info["description"]
     assert RESEARCH_NOTICE == (
         "This is a research demonstration. Recognition is limited to supported landmarks, and "

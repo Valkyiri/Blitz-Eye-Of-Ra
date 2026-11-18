@@ -14,17 +14,34 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Final
 
+from eye_of_ra.domain.guest_guides import (
+    DEFAULT_ORIGIN,
+    DEFAULT_RETENTION_DAYS,
+    MAX_FIGURE_ROWS,
+    SETTABLE_STATUSES,
+    SUPPRESS_BELOW,
+    Figures,
+    Guide,
+    GuideStatus,
+    day_of,
+    guide_url,
+    kept_from,
+    loopback_origin,
+    report_period,
+)
 from eye_of_ra.domain.portal_ports import PortalStore
 from eye_of_ra.domain.tenancy import (
     AUDIT_PAGE,
     DESCRIPTION_MAX,
     LABEL_MAX,
     MAX_COUNTER,
+    NOT_IN_PREVIEW,
     NOTE_MAX,
     TITLE_MAX,
     Action,
     AuditRecord,
     BrandedLink,
+    ConflictError,
     InvalidInputError,
     Itinerary,
     Member,
@@ -82,19 +99,36 @@ def _version(value: object, name: str = "expected_version") -> int:
     return value
 
 
+def _guide_status(value: object) -> GuideStatus:
+    try:
+        status = GuideStatus(str(value))
+    except ValueError as exc:
+        raise InvalidInputError("status", "must be preview or disabled") from exc
+    if status not in SETTABLE_STATUSES:
+        raise InvalidInputError("status", "must be preview or disabled")
+    return status
+
+
 class PortalService:
     """``supported_landmarks`` returns the identities the running service can recognise (its catalogue): a
-    curated itinerary may hold only those."""
+    curated itinerary may hold only those. ``guest_origin`` is the loopback address guest guides are
+    previewed at (tourism product T6; anything else is refused when the service is built), ``kept_days`` how
+    long guest figures are kept (D-Q45 OPEN: a provisional development value)."""
 
     def __init__(
         self,
         store: PortalStore,
         supported_landmarks: Callable[[], frozenset[str]],
         clock: Callable[[], str] = utc_now,
+        guest_origin: str = DEFAULT_ORIGIN,
+        kept_days: int = DEFAULT_RETENTION_DAYS,
     ) -> None:
         self._store = store
         self._supported = supported_landmarks
         self._clock = clock
+        self._origin = loopback_origin(guest_origin)
+        kept_from(day_of(clock()), kept_days)  # refuses a period out of range now, not at the first report
+        self._kept_days = kept_days
 
     # ----- the caller ---------------------------------------------------------------------------------
 
@@ -352,8 +386,76 @@ class PortalService:
         with self._store.transaction(write=True) as tx:
             grant = tx.authorize(principal, tenant_id)
             require(grant, Permission.EDIT_CONTENT)
-            tx.delete_link(grant, link_id)
-            tx.record(grant, Action.LINK_DELETED, ("link", link_id), (), now)
+            guided = tx.delete_link(grant, link_id)
+            # a guide deleted with its link is recorded with it (tourism product T6, review F3)
+            fields = ("guide_status",) if guided else ()
+            tx.record(grant, Action.LINK_DELETED, ("link", link_id), fields, now)
+
+    # ----- guest guides (tourism product T6) -----------------------------------------------------------
+
+    def guides(self, principal: Principal, tenant_id: str) -> list[Guide]:
+        """Each branded link's guide: draft, in the preview, changed since its approval, or withdrawn."""
+        with self._store.transaction(write=False) as tx:
+            grant = tx.authorize(principal, tenant_id)
+            require(grant, Permission.VIEW_CONTENT)
+            return tx.guides(grant)
+
+    def set_guide(
+        self,
+        principal: Principal,
+        tenant_id: str,
+        link_id: str,
+        status: object,
+        link_version: object = None,
+        itinerary_version: object = None,
+    ) -> Guide:
+        """An administrator approves a link's guide for the local preview, at the link and itinerary versions
+        they saw, or withdraws it. Audited. Nothing is published: the preview is on this machine only."""
+        wanted = _guide_status(status)
+        link_at = None if link_version is None else _version(link_version, "link_version")
+        itinerary_at = None if itinerary_version is None else _version(itinerary_version, "itinerary_version")
+        now = self._clock()
+        with self._store.transaction(write=True) as tx:
+            grant = tx.authorize(principal, tenant_id)
+            require(grant, Permission.MANAGE_GUIDES)
+            guide = tx.set_guide(grant, link_id, wanted, link_at, itinerary_at, now)
+            action = Action.GUIDE_APPROVED if wanted is GuideStatus.PREVIEW else Action.GUIDE_WITHDRAWN
+            tx.record(grant, action, ("link", guide.link_id), ("guide_status",), now)
+            return guide
+
+    def guest_address(self, guide: Guide) -> str | None:
+        """The local preview address of a guide that has a code (it was approved once), else ``None``."""
+        return None if guide.code is None else guide_url(self._origin, guide.code)
+
+    def guide_address(self, principal: Principal, tenant_id: str, link_id: str) -> str:
+        """The local preview address of a guide guests can open now: what its QR code holds."""
+        with self._store.transaction(write=False) as tx:
+            grant = tx.authorize(principal, tenant_id)
+            require(grant, Permission.VIEW_CONTENT)
+            guide = tx.guide(grant, link_id)
+        if guide.status is not GuideStatus.PREVIEW or guide.code is None:
+            raise ConflictError(NOT_IN_PREVIEW)
+        return guide_url(self._origin, guide.code)
+
+    def figures(
+        self, principal: Principal, tenant_id: str, start: object = None, end: object = None
+    ) -> Figures:
+        """The organisation's own guest figures between two days: each at least ``SUPPRESS_BELOW``, synthetic
+        or from the local preview, never a count of people. Expired figures are deleted first."""
+        today = day_of(self._clock())
+        first, last = report_period(start, end, today, self._kept_days)
+        with self._store.transaction(write=True) as tx:
+            grant = tx.authorize(principal, tenant_id)
+            require(grant, Permission.VIEW_FIGURES)
+            found = tx.figures(grant, first, last, today, self._kept_days)
+        shown = tuple(item for item in found if item.count >= SUPPRESS_BELOW)
+        return Figures(
+            start=first,
+            end=last,
+            kept_days=self._kept_days,
+            figures=shown[:MAX_FIGURE_ROWS],
+            complete=len(shown) <= MAX_FIGURE_ROWS,
+        )
 
     # ----- audit --------------------------------------------------------------------------------------
 

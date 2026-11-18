@@ -40,10 +40,16 @@ def test_the_role_matrix_is_conservative() -> None:
         Permission.VIEW_MEMBERS,
         Permission.VIEW_CONTENT,
         Permission.EDIT_CONTENT,
+        Permission.VIEW_FIGURES,  # T6: the organisation's own guest figures, aggregated, none below 10
     }
     assert ROLE_PERMISSIONS[Role.VIEWER] == {Permission.VIEW_ORGANISATION, Permission.VIEW_CONTENT}
-    # only an administrator manages people, the profile and the audit log
-    for permission in (Permission.MANAGE_MEMBERS, Permission.EDIT_PROFILE, Permission.VIEW_AUDIT):
+    # only an administrator manages people, the profile and the audit log, and (T6) shows a guide to guests
+    for permission in (
+        Permission.MANAGE_MEMBERS,
+        Permission.EDIT_PROFILE,
+        Permission.VIEW_AUDIT,
+        Permission.MANAGE_GUIDES,
+    ):
         assert [role for role in Role if permission in ROLE_PERMISSIONS[role]] == [Role.ADMIN]
 
 

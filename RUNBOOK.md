@@ -123,6 +123,14 @@ organisation (on the page or `PUT /v1/portal/operator/organisations/{tenant_id}/
 missing or damaged store makes the portal answer 503 and is never created by the service; the tourist page
 is unaffected. Delete the store file to start again. Nothing here is production authentication.
 
+**Guest guides (tourism product T6, development only, D-045).** With the portal on: an editor writes an itinerary and a link, an administrator approves the link's guide on the page ("Approve for guests on this computer"), and the guide opens at the address the page shows, `http://127.0.0.1:8000/guide?x=<code>`, on this computer only (a phone that scans the QR code reaches itself, not this service). `portal-init` upgrades a T5 store to schema version 2. Synthetic figures for an approved guide:
+
+```powershell
+.venv\Scripts\eye-of-ra portal-seed-guest-counts --tenant org_... --link lnk_... --days 14   # ended days only, origin synthetic
+```
+
+Reports show days that have ended, never a figure below 10. `EYE_OF_RA_GUEST_RETENTION_DAYS` (2 to 366, default 90, provisional until D-Q45) sets how long figures are kept; expired ones are deleted when the service starts, every hour while it runs (whatever requests arrive), and whenever figures are counted or read (T6 final review F3). The file of a stopped service, or of one running with the portal off (which does not open the store), keeps expired figures until a service with the portal on starts; delete the development store to remove them sooner. Nothing is published.
+
 ## 7. Starting, checking and stopping the service
 
 **Start** (Windows) **[tested]**: standard error must go to a file that is read or kept (§9).

@@ -5,22 +5,36 @@
 - ``portal-add-user`` adds one fictional development user (no e-mail, no password, no invitation);
 - ``portal-user-status`` suspends or reactivates a user, which voids every token issued to them before;
 - ``portal-dev-token`` prints a development token for a user. It is the only way to obtain one: no HTTP route
-  issues tokens. It needs ``EYE_OF_RA_PORTAL_IDENTITY=fake`` and the secret, on this machine.
+  issues tokens. It needs ``EYE_OF_RA_PORTAL_IDENTITY=fake`` and the secret, on this machine;
+- ``portal-seed-guest-counts`` writes SYNTHETIC figures for an approved guest guide (tourism product T6), of
+  origin ``synthetic``, so that the partner page's figures can be tried without any visitor.
 
-None of this is production identity (D-Q34 and D-Q42 stay OPEN).
+None of this is production identity (D-Q34 and D-Q42 stay OPEN), and no figure describes tourists (D-Q45).
 """
 
 from __future__ import annotations
 
 import argparse
+import random
 import sys
 import time
+from datetime import date, timedelta
 from typing import Any, Final
 
-from eye_of_ra.adapters.portal_store import PortalStoreError, SqlitePortalStore
+from eye_of_ra.adapters.portal_store import SCHEMA_VERSION, PortalStoreError, SqlitePortalStore
 from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.dev_tokens import issue
-from eye_of_ra.domain.tenancy import USER_ID, NotFoundError, PortalError, Role, Status, is_id
+from eye_of_ra.domain.guest_guides import REPORT_MAX_DAYS, GuestEvent
+from eye_of_ra.domain.tenancy import (
+    LINK_ID,
+    TENANT_ID,
+    USER_ID,
+    NotFoundError,
+    PortalError,
+    Role,
+    Status,
+    is_id,
+)
 
 EXIT_OK: Final = 0
 EXIT_FAILED: Final = 1
@@ -64,6 +78,15 @@ def register(commands: Any, settings: Settings) -> None:
     token.add_argument("--user", required=True, help="the user id (usr_...)")
     token.add_argument("--minutes", type=int, default=30, help="lifetime in minutes (at most the setting)")
     token.set_defaults(handler=cmd_portal_dev_token)
+    counts = commands.add_parser(
+        "portal-seed-guest-counts",
+        help="write SYNTHETIC guest figures for an approved guide (development only; not tourists)",
+    )
+    counts.add_argument("--tenant", required=True, help="the organisation id (org_...)")
+    counts.add_argument("--link", required=True, help="the branded link of the guide (lnk_...)")
+    counts.add_argument("--days", type=int, default=14, help="how many days back from today, 1 to 92")
+    counts.add_argument("--seed", type=int, default=0, help="the seed of the synthetic numbers")
+    counts.set_defaults(handler=cmd_portal_seed_guest_counts)
 
 
 def _store(settings: Settings) -> SqlitePortalStore | None:
@@ -91,7 +114,7 @@ def cmd_portal_init(_args: argparse.Namespace, settings: Settings) -> int:
     except PortalStoreError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_FAILED
-    print("portal store ready (schema version 1); development data only")
+    print(f"portal store ready (schema version {SCHEMA_VERSION}); development data only")
     return EXIT_OK
 
 
@@ -178,4 +201,45 @@ def cmd_portal_dev_token(args: argparse.Namespace, settings: Settings) -> int:
         return EXIT_FAILED
     secret = settings.portal_dev_secret.get_secret_value().encode("utf-8")
     print(issue(secret, user.user_id, user.session_version, now=int(time.time()), minutes=args.minutes))
+    return EXIT_OK
+
+
+def cmd_portal_seed_guest_counts(args: argparse.Namespace, settings: Settings) -> int:
+    """Synthetic figures for each of the last ``--days`` days: openings, and openings of each of the guide's
+    places, drawn from a seeded generator. Origin ``synthetic``: they describe no visitor."""
+    store = _store(settings)
+    if store is None:
+        return EXIT_USAGE
+    # ended days only, and only days still kept: from yesterday back (post-fix finding 4)
+    most = min(REPORT_MAX_DAYS, settings.guest_retention_days - 1)
+    if not is_id(TENANT_ID, args.tenant) or not is_id(LINK_ID, args.link) or not 1 <= args.days <= most:
+        print(f"error: --tenant must be an org id, --link a link id and --days 1 to {most}", file=sys.stderr)
+        return EXIT_USAGE
+    generator = random.Random(args.seed)  # noqa: S311 - synthetic figures, not a secret
+    today = date.fromisoformat(_now()[:10])
+    try:
+        store.check()
+        with store.admin_transaction() as tx:
+            stops = tx.guide_stops(args.tenant, args.link)
+            rows: list[tuple[str, GuestEvent, str | None, int]] = []
+            # days that have ended, the only ones a report shows: from yesterday back
+            for back in range(1, args.days + 1):
+                day = (today - timedelta(days=back)).isoformat()
+                opened = generator.randint(0, 40)
+                if opened:
+                    rows.append((day, GuestEvent.OPENED, None, opened))
+                for stop in stops:
+                    viewed = generator.randint(0, opened) if opened else 0
+                    if viewed:
+                        rows.append((day, GuestEvent.LANDMARK_VIEWED, stop, viewed))
+            written = tx.seed_guest_counts(
+                args.tenant, args.link, rows, today.isoformat(), settings.guest_retention_days
+            )
+    except (PortalStoreError, PortalError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_FAILED
+    print(
+        f"{written} synthetic figures written for {args.link} over {args.days} days "
+        "(origin synthetic; not tourists)"
+    )
     return EXIT_OK

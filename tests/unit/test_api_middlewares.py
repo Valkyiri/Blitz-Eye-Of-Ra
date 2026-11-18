@@ -233,6 +233,12 @@ def test_the_logged_locations_are_the_innermost_few(caplog: pytest.LogCaptureFix
         (b"192.168.1.10:8000", False),
         (b"[::1", False),
         (b"", False),
+        # T6 final review R-1: text after a loopback name made it count as that name
+        (b"localhost:8000@evil.example", False),
+        (b"[::1].evil.example", False),
+        (b"localhost:8000, evil.example", False),
+        (b"127.0.0.1:8000/evil", False),
+        (b"localhost:800000", False),
     ],
 )
 def test_the_host_guard_answers_only_names_of_this_machine(host: bytes, allowed: bool) -> None:

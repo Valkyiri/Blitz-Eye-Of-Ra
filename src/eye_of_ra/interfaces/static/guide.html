@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1626">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Eye of Ra · guide (development preview)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b1626'/%3E%3Cpath d='M6 24C15 12 33 12 42 24C33 35 15 35 6 24Z' fill='none' stroke='%23d9b56a' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%2352c7ba'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/guide.css">
+  <script src="/static/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide-main" data-i18n="guide.skip">Skip to the guide</a>
+  <noscript><p class="message message-error noscript">This guide needs JavaScript.</p></noscript>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div lang="en" dir="ltr">
+          <p class="brand-over">Blitz</p>
+          <p class="brand-name">Eye of Ra</p>
+        </div>
+      </div>
+      <p class="tagline" data-i18n="guide.tagline">A guide from an organisation</p>
+      <div class="language">
+        <label class="language-label" for="guide-language" data-i18n="guide.language">Language</label>
+        <select class="language-select" id="guide-language" name="lang" autocomplete="off">
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <p class="guide-notice" id="guide-notice" data-i18n="guide.notice">Development preview on this computer only: the organisations and guides are fictional, and nothing here is published.</p>
+  <p class="language-draft" id="guide-draft" data-i18n="guide.draft" hidden>This translation is an unreviewed draft.</p>
+  <aside class="research-notice" id="guide-research" aria-label="Research notice"><strong data-i18n="guide.research_title">Research demonstration.</strong> <span id="guide-research-text" lang="en" dir="ltr">This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.</span></aside>
+
+  <main class="layout" id="guide-main">
+    <section class="panel panel-wide" id="guide" aria-labelledby="guide-heading">
+      <h1 class="guide-heading" id="guide-heading" data-i18n="guide.heading">Guide</h1>
+      <p class="guide-status" id="guide-status" role="status">Opening the guide…</p>
+      <p class="message message-warning" id="guide-problem" role="alert" hidden></p>
+      <div id="guide-body" hidden>
+        <p class="guide-partner" id="guide-partner"></p>
+        <h2 class="guide-title" id="guide-title" tabindex="-1"></h2>
+        <p class="fine-print" id="guide-label"></p>
+        <p class="guide-note" id="guide-note"></p>
+        <p class="fine-print guide-business" id="guide-business" data-i18n="guide.business">Written by the organisation. It is not a cited source and says nothing reviewed about the history of these places.</p>
+        <h3 class="guide-stops-title" id="guide-stops-title" data-i18n="guide.stops_title">Places in this guide</h3>
+        <ol class="guide-stops" id="guide-stops"></ol>
+        <p class="fine-print" id="guide-not-route" data-i18n="guide.not_route">The order is the organisation's. It is not a route: no distance, direction, opening hours or price is given here.</p>
+      </div>
+      <p class="actions"><a class="button button-quiet" id="guide-home" href="/" data-i18n="guide.home">Identify a landmark from a photograph</a></p>
+    </section>
+
+    <section class="panel panel-wide" id="counting" aria-labelledby="counting-title" hidden>
+      <h2 id="counting-title" data-i18n="counting.title">Counting this visit</h2>
+      <p id="counting-ask"></p>
+      <h3 class="counting-subtitle" id="counting-what-title" data-i18n="counting.what_title">What would be counted</h3>
+      <p id="counting-what" data-i18n="counting.what">That this guide was opened, and which of its places you open, added to daily totals for the organisation.</p>
+      <h3 class="counting-subtitle" id="counting-never-title" data-i18n="counting.never_title">What is never collected</h3>
+      <p id="counting-never" data-i18n="counting.never">Your photographs, your questions, your location, your address and any identifier of you or your device. No cookie is set and nothing is stored on your device.</p>
+      <p id="counting-shown"></p>
+      <p id="counting-kept"></p>
+      <p class="fine-print" id="counting-review" data-i18n="counting.review">This notice is a development draft: no lawyer has reviewed it, and no fluent reader has reviewed its translations.</p>
+      <div class="actions">
+        <button class="button button-quiet" id="counting-yes" type="button">Allow counting</button>
+        <button class="button button-quiet" id="counting-no" type="button">Do not count</button>
+      </div>
+      <p class="guide-status" id="counting-status" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="guide.footer">Tourism product T6, development only. Organisations and guides here are fictional; figures from this page describe no tourist.</p>
+  </footer>
+</body>
+</html>

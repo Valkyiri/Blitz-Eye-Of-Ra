@@ -119,7 +119,7 @@ def test_limits_report_the_configured_bounds(world: ApiWorld) -> None:
         "max_waiting_uploads": settings.max_waiting_uploads,
         "retry_after_seconds": 5,
     }
-    assert world.client.get("/v1/version").json()["contract"] == API_CONTRACT_VERSION == "1.4.0"
+    assert world.client.get("/v1/version").json()["contract"] == API_CONTRACT_VERSION == "1.5.0"
 
 
 # ----- error contract ------------------------------------------------------------------------------------

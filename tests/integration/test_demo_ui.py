@@ -133,8 +133,9 @@ def test_the_package_ships_the_page_files() -> None:
     patterns = project["tool"]["setuptools"]["package-data"]["eye_of_ra"]
     package = web_ui.STATIC_DIR.parents[1]
     shipped = sorted(path.name for path in web_ui.STATIC_DIR.iterdir() if path.is_file())
-    # the tourist page and, since T5, the partner portal's page (each with its served assets)
-    assert shipped == sorted([web_ui.INDEX_FILE, web_ui.PORTAL_FILE, *web_ui.ASSETS])
+    # the tourist page, since T5 the partner portal's page and since T6 the guest guide's page (each with its
+    # served assets)
+    assert shipped == sorted([web_ui.INDEX_FILE, web_ui.PORTAL_FILE, web_ui.GUIDE_FILE, *web_ui.ASSETS])
     for name in shipped:
         relative = (web_ui.STATIC_DIR / name).relative_to(package).as_posix()
         assert any(fnmatch(relative, pattern) for pattern in patterns), f"{relative} is not packaged"
@@ -152,7 +153,7 @@ def test_the_translation_catalogs_are_served_by_name_and_nothing_else_is(world: 
     )
     # T5: the partner portal's catalogs, in their own folder, from their own fixed list
     folders = sorted(path.name for path in web_ui.LOCALES_DIR.iterdir() if path.is_dir())
-    assert folders == ["portal"]
+    assert folders == ["guide", "portal"]  # T6: the guest guide's catalogs, in their own folder too
     portal_files = sorted(path.name for path in web_ui.PORTAL_LOCALES_DIR.iterdir())
     assert portal_files == sorted(web_ui.PORTAL_LOCALE_FILES)
     for name in web_ui.PORTAL_LOCALE_FILES:

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "locale": "es",
- "version": "1.4.0",
+ "version": "1.5.0",
  "direction": "ltr",
  "intl_locale": "es",
  "native_name": "Español",
@@ -372,6 +372,7 @@
   "error.conflict": "No se puede hacer ahora.",
   "error.rate_limited": "Demasiadas solicitudes. Inténtalo de nuevo en un minuto.",
   "error.portal_unavailable": "El portal de socios no está disponible en este momento.",
+  "error.guide_unavailable": "Esta guía no está disponible en este momento.",
   "question.understood_title": "Cómo se leyó tu pregunta",
   "question.understood": "Se entendió como una pregunta sobre {type}.",
   "question.searched": "Se buscó en las fuentes en inglés con esta pregunta: {query}",

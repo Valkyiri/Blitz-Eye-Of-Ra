@@ -132,3 +132,17 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Tourism product T6: a guide's QR code, dark modules on white with its quiet zone, never wider than the
+   panel. */
+.portal-qr {
+  margin-top: 0.8rem;
+}
+
+.portal-qr-image {
+  display: block;
+  width: min(16rem, 100%);
+  height: auto;
+  background: #ffffff;
+  image-rendering: pixelated;
+}

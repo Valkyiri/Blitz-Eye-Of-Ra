@@ -106,6 +106,11 @@ class Permission(StrEnum):
     VIEW_CONTENT = "view_content"
     EDIT_CONTENT = "edit_content"
     VIEW_AUDIT = "view_audit"
+    MANAGE_GUIDES = "manage_guides"
+    """Approve a guest guide for the local preview, or withdraw it (tourism product T6). Not publication:
+    no permission publishes anything (D-045)."""
+    VIEW_FIGURES = "view_figures"
+    """Read the organisation's own guest figures, aggregated and suppressed below 10 (T6)."""
 
 
 ROLE_PERMISSIONS: Final[Mapping[Role, frozenset[Permission]]] = {
@@ -116,11 +121,13 @@ ROLE_PERMISSIONS: Final[Mapping[Role, frozenset[Permission]]] = {
             Permission.VIEW_MEMBERS,
             Permission.VIEW_CONTENT,
             Permission.EDIT_CONTENT,
+            Permission.VIEW_FIGURES,
         }
     ),
     Role.VIEWER: frozenset({Permission.VIEW_ORGANISATION, Permission.VIEW_CONTENT}),
 }
-"""The development role matrix. A permission not listed is refused."""
+"""The development role matrix. A permission not listed is refused. T6: an editor writes a guide's link and
+itinerary but cannot show them to guests; only an administrator approves a guide for the preview."""
 
 
 class Status(StrEnum):
@@ -145,6 +152,10 @@ class Action(StrEnum):
     LINK_DELETED = "link.deleted"
     MEMBER_ACCOUNT = "member.account_status_changed"
     """A member's account was suspended or reactivated on the platform's command line (review finding L4)."""
+    GUIDE_APPROVED = "guide.preview_approved"
+    """An administrator approved a branded link's guest guide for the local preview (T6)."""
+    GUIDE_WITHDRAWN = "guide.withdrawn"
+    """An administrator withdrew a guest guide: guests see nothing of it (T6)."""
 
 
 AUDIT_VALUES: Final = frozenset({*(role.value for role in Role), *(status.value for status in Status)})
@@ -163,6 +174,7 @@ AUDIT_FIELDS: Final = frozenset(
         "slug",
         "label",
         "itinerary_id",
+        "guide_status",
     }
 )
 """The only field names an audit record may list."""
@@ -177,6 +189,8 @@ MEMBER_ACTIONS: Final[Mapping[Action, Permission]] = {
     Action.LINK_CREATED: Permission.EDIT_CONTENT,
     Action.LINK_UPDATED: Permission.EDIT_CONTENT,
     Action.LINK_DELETED: Permission.EDIT_CONTENT,
+    Action.GUIDE_APPROVED: Permission.MANAGE_GUIDES,
+    Action.GUIDE_WITHDRAWN: Permission.MANAGE_GUIDES,
 }
 """What a member's grant may record, and the permission each needs (post-fix review N5). Creation,
 enrolment and status changes are recorded by the platform's own operations only."""
@@ -195,6 +209,8 @@ ACTION_OBJECTS: Final[Mapping[Action, str]] = {
     Action.LINK_CREATED: "link",
     Action.LINK_UPDATED: "link",
     Action.LINK_DELETED: "link",
+    Action.GUIDE_APPROVED: "link",
+    Action.GUIDE_WITHDRAWN: "link",
 }
 """The kind of object each action is about; an organisation record names the organisation it is in."""
 
@@ -243,7 +259,28 @@ LAST_ADMIN: Final = "last_admin"
 SLUG_TAKEN: Final = "slug_taken"
 LIMIT_REACHED: Final = "limit_reached"
 ALREADY_MEMBER: Final = "already_member"
-CONFLICT_KINDS: Final = frozenset({EDIT_CONFLICT, LAST_ADMIN, SLUG_TAKEN, LIMIT_REACHED, ALREADY_MEMBER})
+NO_ITINERARY: Final = "no_itinerary"
+"""A guide is approved only for a link that opens an itinerary (T6)."""
+NOT_APPROVED: Final = "not_approved"
+"""Only a guide that was approved can be withdrawn (T6)."""
+NOT_IN_PREVIEW: Final = "not_in_preview"
+"""A QR code is made only for a guide that guests can open now (T6)."""
+GUIDE_EXISTS: Final = "guide_exists"
+"""A link whose guide was approved is deleted only by an administrator: deleting it ends the guide's code and
+deletes its figures (T6 review F3)."""
+CONFLICT_KINDS: Final = frozenset(
+    {
+        EDIT_CONFLICT,
+        LAST_ADMIN,
+        SLUG_TAKEN,
+        LIMIT_REACHED,
+        ALREADY_MEMBER,
+        NO_ITINERARY,
+        NOT_APPROVED,
+        NOT_IN_PREVIEW,
+        GUIDE_EXISTS,
+    }
+)
 
 
 class InvalidInputError(PortalError):

@@ -488,7 +488,9 @@ def test_an_audit_record_needs_its_actions_permission_and_closed_names(
         "DROP TRIGGER audit_log_no_delete",
         "CREATE VIEW everything AS SELECT * FROM itineraries",
         "CREATE INDEX itineraries_by_title ON itineraries (title)",
-        "PRAGMA user_version = 2",
+        # another schema version: an older one and a newer one (T6 moved the current one to 2)
+        "PRAGMA user_version = 1",
+        "PRAGMA user_version = 3",
     ],
 )
 def test_a_changed_or_extended_schema_closes_the_store(tmp_path: Path, tamper: str) -> None:

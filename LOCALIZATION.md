@@ -227,6 +227,26 @@ right to left. The tourist catalogs gained only six error sentences for the port
 - **Values stay values.** Identifiers (`org_…`, `usr_…`), slugs, field names in the audit log and the time of
   a record stay as the service sends them, left to right; roles and statuses are translated.
 
+### 1.12 The guest guide (tourism product T6, D-045)
+
+The guest guide page (`/guide`) has its own catalogs, `static/locales/guide/{en,fr,es,ar}.json` (version
+1.0.1, 45 keys each), checked by `eye-of-ra check-locales` like the others. English is the source; French,
+Spanish and Arabic are drafts, shown with the draft notice; Arabic is right to left with Arabic-Indic digits.
+The portal catalogs moved to 1.1.0 (guide decisions, QR codes, figures), and to 1.1.1 with the guide catalogs' 1.0.1 at the T6 final review (figures are now deleted within an hour while the service runs: the deletion sentence was reworded in every language, the French, Spanish and Arabic ones as drafts); the tourist catalogs to 1.5.0 (one
+error sentence, `guide_unavailable`).
+
+- **A consent notice, not a promise.** The counting notice says what would be counted, what is never
+  collected, that reports never show a total below 10 and that someone who sends events could still work out
+  a smaller one, when figures stop being shown and are deleted, and that it is an unreviewed development
+  draft (no lawyer, no fluent reader). It is shown only when its texts loaded.
+- **Business text stays the business's.** The organisation's name, label, title and note are isolated and
+  labelled as written by the organisation, never a cited source; the order of places is not a route.
+- **Names start with the visible words.** Every control's accessible name begins with its visible text, in
+  every language (WCAG 2.5.3, tested).
+- **Figures are values on the partner page.** The partner page shows figures, their days and totals as the
+  service sends them (Western digits, ISO dates), as T5's values are; the guest page uses the language's
+  digits.
+
 ## 2. Language catalog
 
 | | English | French | Spanish | Arabic |

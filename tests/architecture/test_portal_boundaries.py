@@ -23,6 +23,11 @@ PORTAL_MODULES = {
     "eye_of_ra.adapters.portal_store",
     "eye_of_ra.interfaces.portal_api",
     "eye_of_ra.interfaces.cli_portal",
+    # tourism product T6: guest guides, their codes, QR codes and figures
+    "eye_of_ra.domain.guest_guides",
+    "eye_of_ra.application.guest",
+    "eye_of_ra.adapters.qr_codes",
+    "eye_of_ra.interfaces.guest_api",
 }
 
 
@@ -52,6 +57,23 @@ def test_no_route_issues_a_token_or_takes_a_password() -> None:
         assert not re.search(r"token|login|signin|session|password|auth", path, re.IGNORECASE), path
     assert "issue(" not in source  # the module verifies tokens; it never makes one
     assert "set_cookie" not in source and "cookies" not in source
+
+
+def test_the_guest_routes_take_no_credential_and_keep_nothing_of_the_request() -> None:
+    """Tourism product T6: a guest's routes read no token, header, cookie or client address, issue nothing
+    and set no cookie; the event route takes the request only to drop it."""
+    source = (REPO_ROOT / "src/eye_of_ra/interfaces/guest_api.py").read_text(encoding="utf-8")
+    routes = re.findall(r'@app\.(get|post|put|patch|delete)\(\s*f?"([^"]+)"', source)
+    assert [path for _method, path in routes] == [
+        "{GUEST_PREFIX}/guides/{{code}}",
+        "{GUEST_PREFIX}/guides/{{code}}/events",
+    ]
+    tree = ast.parse(source)
+    attributes = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
+    names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    assert not attributes & {"cookies", "set_cookie", "client", "headers", "user_agent"}, attributes
+    assert not names & {"Header", "AuthorizationHeader", "verify", "issue"}, names
+    assert "del request" in source
 
 
 def test_the_store_passes_every_value_as_a_parameter() -> None:

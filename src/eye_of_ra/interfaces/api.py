@@ -9,14 +9,16 @@ response models of this module are the contract: the OpenAPI document is generat
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import time
-from collections.abc import Callable, Collection
+from collections.abc import AsyncIterator, Callable, Collection
 from functools import lru_cache
 from typing import Annotated, Any, Final
 
 from fastapi import FastAPI, File, Form, Path, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.formparsers import MultiPartParser
 
 from eye_of_ra import __version__
@@ -26,6 +28,8 @@ from eye_of_ra.adapters.image_store import (
     ImageProblem,
     PillowDecoder,
 )
+from eye_of_ra.adapters.qr_codes import qr_code
+from eye_of_ra.application.guest import GuestService
 from eye_of_ra.application.multilingual import answer_interpreted, interpreter_for
 from eye_of_ra.application.pipeline import PipelineResult, SlicePipeline
 from eye_of_ra.application.portal import PortalService
@@ -33,6 +37,7 @@ from eye_of_ra.config.settings import Settings
 from eye_of_ra.domain.catalogue import CatalogueEntry, find_entry
 from eye_of_ra.domain.errors import DomainError
 from eye_of_ra.domain.grounding import ClaimVerdict
+from eye_of_ra.domain.guest_guides import DEFAULT_ORIGIN
 from eye_of_ra.domain.images import DecodedImage
 from eye_of_ra.domain.licensing import LicenseTable
 from eye_of_ra.domain.locales import Locale
@@ -84,6 +89,13 @@ from eye_of_ra.interfaces.composition import (
     make_upload_decoder,
     portal_secret,
 )
+from eye_of_ra.interfaces.guest_api import (
+    GUEST_PREFIX,
+    GuestBodyDeadlineMiddleware,
+    GuestLimiter,
+    install_guest,
+)
+from eye_of_ra.interfaces.guest_api import MAX_BODY_BYTES as GUEST_MAX_BODY_BYTES
 from eye_of_ra.interfaces.metrics import ServiceMetrics
 from eye_of_ra.interfaces.portal_api import MAX_BODY_BYTES as PORTAL_MAX_BODY_BYTES
 from eye_of_ra.interfaces.portal_api import (
@@ -98,7 +110,7 @@ from eye_of_ra.interfaces.web_ui import install_ui
 
 logger = logging.getLogger("eye_of_ra.api")
 
-API_CONTRACT_VERSION: Final = "1.4.0"
+API_CONTRACT_VERSION: Final = "1.5.0"
 """Version of the v1 contract as an OpenAPI document. An addition raises the minor number; a removal or a
 change of meaning needs ``/v2``."""
 OPENAPI_PATH: Final = "/v1/openapi.json"
@@ -156,6 +168,14 @@ signed in with a development token (`Authorization: Bearer ...`, issued by `eye-
 route issues one). Off by default: every portal address then answers 404 `not_found`. Access comes only from
 a membership; a missing, foreign or malformed identifier is the same 404 as an unknown address. It is not
 production authentication, and the tourist routes above need no account.
+
+**Guest guides** (`/v1/guest/...` and the portal's guides, QR codes and figures, contract 1.5.0, tourism
+product T6). Development only, on this machine, and only while the portal is on: an organisation's
+administrator approves a branded link's guide for the local preview (nothing is published to the public);
+any later edit takes it out of the preview until it is approved again. A guest opens a guide by its random
+code, without an account; counting is sent only with the guest's agreement, kept as one number per day,
+event, place and origin, never shown below 10, and deleted after the retention period. Every figure is
+synthetic or from the local preview: none describes tourists.
 """
 _TAGS: Final = [
     {"name": "service", "description": "Liveness, versions and limits."},
@@ -165,6 +185,11 @@ _TAGS: Final = [
     {
         "name": "portal",
         "description": "Partner portal (tourism product T5): development identity and synthetic data only.",
+    },
+    {
+        "name": "guest",
+        "description": "Guest guides on the local preview (tourism product T6): no account; counting only "
+        "with the guest's agreement.",
     },
 ]
 
@@ -533,6 +558,11 @@ class AskResponse(IdentifyResponse):
 
 __all__ = ["UnsupportedConfigurationError", "check_settings", "create_app"]
 
+GUEST_PURGE_SECONDS: Final = 3600.0
+"""While the service runs, expired guest figures are deleted this often, whatever requests arrive (T6 final
+review F3): an expired figure stays in the file about an hour after its last kept day, unless a deletion
+fails; the next turn tries again (post-fix review C-4)."""
+
 
 def create_app(
     get_pipeline: Callable[[], SlicePipeline],
@@ -541,11 +571,17 @@ def create_app(
     allowed_hosts: Collection[str] | None = None,
     lexicon: QuestionLexicon | None = None,
     portal_store: PortalStore | None = None,
+    guest_origin: str = DEFAULT_ORIGIN,
+    guest_purge_seconds: float = GUEST_PURGE_SECONDS,
 ) -> FastAPI:
     """The v1 application. ``allowed_hosts`` (``serve`` passes the loopback names) installs the guard that
     refuses other ``Host`` headers and cross-site uploads. ``lexicon`` (by default read from the settings,
-    fail-closed) interprets questions asked in French, Spanish and Arabic."""
+    fail-closed) interprets questions asked in French, Spanish and Arabic. ``guest_origin`` is the loopback
+    address guest guides are previewed at (``serve`` passes its own; anything else is refused). While the
+    application runs (its lifespan), expired guest figures are deleted every ``guest_purge_seconds``."""
     check_settings(settings)
+    if not guest_purge_seconds > 0:  # each turn sleeps first: a positive interval only (narrow check D-F1)
+        raise ValueError("guest_purge_seconds must be positive")
     question_lexicon = lexicon if lexicon is not None else load_question_lexicon(settings)
     interpreters: dict[int, tuple[SlicePipeline, QuestionInterpreter]] = {}
 
@@ -571,6 +607,7 @@ def create_app(
         openapi_tags=_TAGS,
         responses=GENERAL_ERROR_RESPONSES,
         redirect_slashes=False,  # a redirect would be built from the Host header of the request
+        lifespan=lambda _app: purging_guest_figures(),
     )
     max_request_bytes = settings.max_image_bytes + MULTIPART_OVERHEAD_BYTES
     # Starlette moves an uploaded file to a temporary file on disk once it passes this size. Raising it to
@@ -591,6 +628,9 @@ def create_app(
     # body limit.
     # the partner portal's JSON bodies are small: refused above 16 KiB before anything is parsed (T5)
     app.add_middleware(BodyLimitMiddleware, max_bytes=PORTAL_MAX_BODY_BYTES, path_prefix=f"{PORTAL_PREFIX}/")
+    # a guest's event is smaller still: refused above 1 KiB, and its body must arrive in time (T6)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=GUEST_MAX_BODY_BYTES, path_prefix=f"{GUEST_PREFIX}/")
+    app.add_middleware(GuestBodyDeadlineMiddleware, prefix=f"{GUEST_PREFIX}/")
     app.add_middleware(BodyLimitMiddleware, max_bytes=max_request_bytes)
     # the portal's gate decides (portal on, token, limits, account) before any portal body is read (T5)
     portal_gate = PortalGate()
@@ -671,7 +711,12 @@ def create_app(
     # on configuration; off, they answer 404. Its itineraries hold only landmarks this service recognises.
     secret = portal_secret(settings)
     active_portal: PortalService | None = None
+    active_guest: GuestService | None = None
     portal_broken = False
+
+    def supported() -> frozenset[str]:
+        return frozenset(entry.landmark.id for entry in catalogue(pipeline()))
+
     if secret is not None:
         try:
             store_of_portal = portal_store if portal_store is not None else make_portal_store(settings)
@@ -681,13 +726,53 @@ def create_app(
         else:
             active_portal = PortalService(
                 store_of_portal,
-                supported_landmarks=lambda: frozenset(entry.landmark.id for entry in catalogue(pipeline())),
+                supported_landmarks=supported,
+                guest_origin=guest_origin,
+                kept_days=settings.guest_retention_days,
             )
+            # guest guides (T6) use the same store, through its guest transactions only
+            active_guest = GuestService(
+                store_of_portal, supported_landmarks=supported, kept_days=settings.guest_retention_days
+            )
+            try:
+                # figures past their retention are deleted when the service starts, not only when figures are
+                # counted or read (T6 review F2); a store that cannot do it closes the portal
+                active_guest.purge()
+            except PORTAL_UNAVAILABLE_ERRORS as exc:
+                logger.warning("partner portal unavailable: %s", redact_paths(str(exc)))
+                portal_broken = True
 
     def portal_service() -> PortalService | None:
         if portal_broken:
             raise ApiError(status.HTTP_503_SERVICE_UNAVAILABLE, PORTAL_UNAVAILABLE, PORTAL_UNAVAILABLE_DETAIL)
         return active_portal
+
+    def guest_service() -> GuestService | None:
+        if portal_broken:
+            raise ApiError(status.HTTP_503_SERVICE_UNAVAILABLE, PORTAL_UNAVAILABLE, PORTAL_UNAVAILABLE_DETAIL)
+        return active_guest
+
+    async def purge_regularly(guests: GuestService) -> None:
+        """Retention is enforced while the service runs, not only when figures are counted or read (T6
+        final review F3). Any failure of one turn is logged by its type only and tried again at the next: the
+        loop ends only when the application stops (post-fix review C-2)."""
+        while True:
+            await asyncio.sleep(guest_purge_seconds)
+            try:
+                await run_in_threadpool(guests.purge)
+            except Exception as exc:  # logged by its type; retention must not stop silently
+                logger.warning("expired guest figures not deleted this time: %s", type(exc).__name__)
+
+    @contextlib.asynccontextmanager
+    async def purging_guest_figures() -> AsyncIterator[None]:
+        task = None if active_guest is None else asyncio.create_task(purge_regularly(active_guest))
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
 
     install_portal(
         app,
@@ -696,6 +781,15 @@ def create_app(
         secret=lambda: secret,
         limiter=PortalLimiter(settings.portal_requests_per_minute, settings.portal_writes_per_minute),
         max_token_minutes=settings.portal_token_max_minutes,
+        unavailable=PORTAL_UNAVAILABLE_ERRORS,
+        qr=qr_code,
+    )
+    install_guest(
+        app,
+        service=guest_service,
+        # per guide, and ten times as many for all guides of one organisation (final review F2)
+        limiter=GuestLimiter(settings.guest_events_per_minute, settings.guest_events_per_minute * 10),
+        kept_days=settings.guest_retention_days,
         unavailable=PORTAL_UNAVAILABLE_ERRORS,
     )
 

@@ -55,7 +55,7 @@ def _routes_for(pw: PortalWorld, user: Any) -> dict[str, Any]:
         "/v1/landmarks": _ok(pw.client.get("/v1/landmarks")),
         f"GET {org}": _ok(pw.client.get(org, headers=headers)),
     }
-    for suffix in ("/members", "/itineraries", "/links", "/audit"):
+    for suffix in ("/members", "/itineraries", "/links", "/guides", "/audit"):
         response = pw.client.get(f"{org}{suffix}", headers=headers)
         routes[f"GET {org}{suffix}"] = (
             _ok(response)

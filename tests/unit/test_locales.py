@@ -362,8 +362,9 @@ def test_check_locales_passes_the_shipped_files_and_names_each_defect(
     shipped = capsys.readouterr().out
     assert (
         "RESULT: OK" in shipped
-        and "catalog ar 1.4.0" in shipped
-        and "portal catalog ar 1.0.0" in shipped
+        and "catalog ar 1.5.0" in shipped
+        and "portal catalog ar 1.1.1" in shipped
+        and "guide catalog ar 1.0.1" in shipped
         and "question lexicon 0.3.0" in shipped
     )
 

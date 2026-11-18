@@ -500,6 +500,60 @@
         "title": "ClaimVerificationOut",
         "type": "object"
       },
+      "CountingOut": {
+        "description": "What counting would keep, for the guest's page to say before it asks.",
+        "properties": {
+          "consent": {
+            "default": "required",
+            "description": "Always `required`: nothing is sent before it.",
+            "title": "Consent",
+            "type": "string"
+          },
+          "events": {
+            "default": [
+              "opened",
+              "landmark_viewed"
+            ],
+            "description": "`opened` (once per opening of the page) and `landmark_viewed` (once per place opened).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "kept_days": {
+            "description": "Figures are deleted after this many days (D-Q45: provisional).",
+            "title": "Kept Days",
+            "type": "integer"
+          },
+          "shown_from": {
+            "default": 10,
+            "description": "Reports never show the organisation a figure below this; someone who also sends events to the guide can still work out a smaller one (D-Q45).",
+            "title": "Shown From",
+            "type": "integer"
+          },
+          "stored": {
+            "default": [
+              "day",
+              "event",
+              "place",
+              "origin",
+              "count"
+            ],
+            "description": "All that is kept: a number per day, event, place and origin. No photograph, question, location, address, device identifier, cookie or time of day.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Stored",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kept_days"
+        ],
+        "title": "CountingOut",
+        "type": "object"
+      },
       "DecisionOut": {
         "properties": {
           "confidence": {
@@ -644,6 +698,363 @@
           "type"
         ],
         "title": "FieldErrorOut",
+        "type": "object"
+      },
+      "FigureOut": {
+        "properties": {
+          "count": {
+            "description": "Never below 10: smaller figures are not shown.",
+            "minimum": 10.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "day": {
+            "description": "A UTC day, YYYY-MM-DD.",
+            "title": "Day",
+            "type": "string"
+          },
+          "event": {
+            "description": "`opened` (the guide was opened) or `landmark_viewed` (a place of it).",
+            "title": "Event",
+            "type": "string"
+          },
+          "landmark_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Id"
+          },
+          "link_id": {
+            "title": "Link Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "`synthetic` (made up on the command line) or `local_preview` (counted on this machine during development). Neither describes tourists.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "link_id",
+          "event",
+          "landmark_id",
+          "source",
+          "count"
+        ],
+        "title": "FigureOut",
+        "type": "object"
+      },
+      "FiguresOut": {
+        "description": "The organisation's own guest figures (T6). Counts of openings and opened places, never of people; a\nfigure below 10 is not shown, and nothing in a report tells it from no figure at all. Reports cover days\nthat have ended. A member who also sends events to a guide can work out a small figure of it: suppression\nalone does not resist that (D-Q45).",
+        "properties": {
+          "complete": {
+            "description": "False when the period held more figures than one report returns.",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureOut"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "first_day": {
+            "title": "First Day",
+            "type": "string"
+          },
+          "guides_with_shown_openings": {
+            "title": "Guides With Shown Openings",
+            "type": "integer"
+          },
+          "kept_days": {
+            "description": "Figures older than this many days are deleted (D-Q45: provisional).",
+            "title": "Kept Days",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "synthetic_and_local_preview",
+            "description": "Always `synthetic_and_local_preview`: no figure of T6 describes tourists.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_day": {
+            "title": "Last Day",
+            "type": "string"
+          },
+          "shown_from": {
+            "default": 10,
+            "description": "The smallest figure shown.",
+            "title": "Shown From",
+            "type": "integer"
+          },
+          "shown_openings": {
+            "description": "The sum of the openings shown; hidden figures are not in it, so a report alone gives none of them away.",
+            "title": "Shown Openings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day",
+          "kept_days",
+          "complete",
+          "figures",
+          "shown_openings",
+          "guides_with_shown_openings"
+        ],
+        "title": "FiguresOut",
+        "type": "object"
+      },
+      "GuestEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "description": "Always `granted`: the guest agreed to counting before the page sent it.",
+            "maxLength": 16,
+            "title": "Consent",
+            "type": "string"
+          },
+          "event": {
+            "description": "`opened` or `landmark_viewed`.",
+            "maxLength": 32,
+            "title": "Event",
+            "type": "string"
+          },
+          "key": {
+            "description": "22 base64url characters made for this event only: counted once.",
+            "maxLength": 32,
+            "title": "Key",
+            "type": "string"
+          },
+          "landmark_id": {
+            "anyOf": [
+              {
+                "maxLength": 90,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The place opened; one of the guide's. `null` for `opened`.",
+            "title": "Landmark Id"
+          }
+        },
+        "required": [
+          "event",
+          "key",
+          "consent"
+        ],
+        "title": "GuestEventIn",
+        "type": "object"
+      },
+      "GuestGuideOut": {
+        "description": "A guide as a guest sees it. Everything but the places is the organisation's own text.",
+        "properties": {
+          "content_kind": {
+            "default": "business_written",
+            "description": "Always `business_written`: none of it is a cited source.",
+            "title": "Content Kind",
+            "type": "string"
+          },
+          "counting": {
+            "$ref": "#/components/schemas/CountingOut"
+          },
+          "development_preview": {
+            "default": true,
+            "description": "Always true.",
+            "title": "Development Preview",
+            "type": "boolean"
+          },
+          "label": {
+            "description": "The branded link's label, written by the organisation.",
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "description": "Written by the organisation: never a cited source or a historical fact.",
+            "title": "Note",
+            "type": "string"
+          },
+          "partner_name": {
+            "description": "The organisation's name.",
+            "title": "Partner Name",
+            "type": "string"
+          },
+          "status": {
+            "default": "preview",
+            "description": "Always `preview`: a development preview, not published.",
+            "title": "Status",
+            "type": "string"
+          },
+          "stops": {
+            "description": "Landmark ids in the organisation's order; the page names them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "title": {
+            "description": "The itinerary's title, written by the organisation.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_name",
+          "label",
+          "title",
+          "note",
+          "stops",
+          "counting"
+        ],
+        "title": "GuestGuideOut",
+        "type": "object"
+      },
+      "GuideIn": {
+        "additionalProperties": false,
+        "description": "An administrator's decision about a link's guest guide (T6). Approval names the versions approved.",
+        "properties": {
+          "itinerary_version": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of the link's itinerary approved; required for `preview`.",
+            "title": "Itinerary Version"
+          },
+          "link_version": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link version approved; required for `preview`.",
+            "title": "Link Version"
+          },
+          "status": {
+            "description": "`preview` (approve for the local preview) or `disabled` (withdraw).",
+            "maxLength": 16,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GuideIn",
+        "type": "object"
+      },
+      "GuideOut": {
+        "description": "A branded link's guest guide (T6): what guests may see of it on the local preview. Never published.",
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "approved_itinerary_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Itinerary Version"
+          },
+          "approved_link_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Link Version"
+          },
+          "guest_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The local preview address (a loopback address of this machine), once approved; never a public address.",
+            "title": "Guest Url"
+          },
+          "link_id": {
+            "title": "Link Id",
+            "type": "string"
+          },
+          "publication": {
+            "default": "not_available",
+            "description": "Always `not_available`: nothing is published to the public in T6 (D-045, D-Q45).",
+            "title": "Publication",
+            "type": "string"
+          },
+          "status": {
+            "description": "`draft` (never approved), `preview` (approved and unchanged: guests on this machine can open it), `changed` (edited since its approval: guests see nothing until it is approved again) or `disabled` (withdrawn).",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "description": "The number of approvals and withdrawals; 0 before the first.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "link_id",
+          "status",
+          "guest_url",
+          "approved_at",
+          "approved_by",
+          "approved_link_version",
+          "approved_itinerary_version",
+          "version"
+        ],
+        "title": "GuideOut",
         "type": "object"
       },
       "HealthOut": {
@@ -1775,6 +2186,58 @@
         "title": "ProfileIn",
         "type": "object"
       },
+      "QrOut": {
+        "description": "A guide's QR code as modules (T6). It holds the local preview address and nothing else.",
+        "properties": {
+          "error_correction": {
+            "description": "Always `M`.",
+            "title": "Error Correction",
+            "type": "string"
+          },
+          "link_id": {
+            "title": "Link Id",
+            "type": "string"
+          },
+          "modules": {
+            "description": "Rows from the top; `1` is a dark module. Without the quiet zone.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "quiet_zone": {
+            "default": 4,
+            "description": "Light modules to leave around the code.",
+            "title": "Quiet Zone",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "url": {
+            "description": "The text the code holds: the guide's local preview address.",
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "description": "The QR version (size 17 + 4 x version modules).",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "link_id",
+          "url",
+          "version",
+          "error_correction",
+          "size",
+          "modules"
+        ],
+        "title": "QrOut",
+        "type": "object"
+      },
       "QuestionOut": {
         "description": "How the question was read (added in contract 1.2.0, tourism product T2). Present only when the request\nnamed a ``locale``. A question in French, Spanish or Arabic is matched against a closed list of question\ntypes; ``query`` is the English question the sources were searched and answered with. Nothing is\ntranslated: the answer quotes the same English sources, with the same citations, as in English.",
         "properties": {
@@ -2282,10 +2745,10 @@
     }
   },
   "info": {
-    "description": "This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.\n\n**What it does.** `POST /v1/identify` takes a photograph and returns a decision: one of the supported\nlandmarks (`GET /v1/landmarks`) or `unknown`. `POST /v1/ask` returns the same decision with a grounded\nanswer whose sentences cite the evidence returned with it. An answer is made of statements quoted from the\nlisted sources and checked by rules; no statement is human-verified, and a rule check does not establish\nthat a statement is true.\n\n**Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the\nquestion length are served by `GET /v1/limits`; a WebP image may have at most half of `max_image_pixels`,\nbecause decoding it needs about three times the memory. The type is decided from the image bytes: the file\nname and the declared content type are ignored. Images are decoded in memory and are not stored. An image\nlarger than the service's processing size (3072 pixels on the longer side by default) is reduced before\nrecognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller\none is used as it is; the model itself sees the central 224 x 224 pixels after the shorter side is resized\nto 224. A PNG whose text and colour profiles could expand to more than 8 MiB, a PNG or JPEG with more than\n65,536 metadata chunks or segments, and a 16-bit greyscale image (`unsupported_pixel_format`) are refused.\n\n**Load.** At most `max_concurrent_processing` photographs are decoded or recognised at a time and at most\n`max_waiting_uploads` more wait their turn (`GET /v1/limits`). An upload beyond that is answered at once,\nbefore its body is read, with 503 `overloaded` and `Retry-After`; so is an upload that waited too long for its\nturn. The body of an upload must arrive within the time allowed (408 `request_timeout`), and processing must\nend within it (503 `processing_timeout`, with `Retry-After`).\n\n**Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies\nbetween the acceptance threshold (0) and the top of the scale (1). Neither is a probability.\n\n**Errors.** Every error is an `ErrorResponse` with a stable `code`, a `detail` for a person and the\n`request_id` that is also sent as `X-Request-ID`. A `detail` is a fixed sentence: it never contains a path,\na trace or what the client sent. Besides the responses listed with each operation, any address can answer\n404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared\n`Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses\nas soon as the bytes read pass that limit). Under `eye-of-ra serve`, a `Host` header that does not name this\nmachine is answered 400 `invalid_host`, and an upload or a change a browser marks as coming from another\nsite or another origin of this machine 403 `cross_site_request`.\n\n**Partner portal** (`/v1/portal/...`, contract 1.4.0, tourism product T5). Development only: organisations,\nmembers, roles, curated itineraries, branded links (drafts) and an audit log, for synthetic organisations\nsigned in with a development token (`Authorization: Bearer ...`, issued by `eye-of-ra portal-dev-token`; no\nroute issues one). Off by default: every portal address then answers 404 `not_found`. Access comes only from\na membership; a missing, foreign or malformed identifier is the same 404 as an unknown address. It is not\nproduction authentication, and the tourist routes above need no account.\n",
+    "description": "This is a research demonstration. Recognition is limited to supported landmarks, and unknown-landmark detection remains under validation.\n\n**What it does.** `POST /v1/identify` takes a photograph and returns a decision: one of the supported\nlandmarks (`GET /v1/landmarks`) or `unknown`. `POST /v1/ask` returns the same decision with a grounded\nanswer whose sentences cite the evidence returned with it. An answer is made of statements quoted from the\nlisted sources and checked by rules; no statement is human-verified, and a rule check does not establish\nthat a statement is true.\n\n**Uploads.** One image per request as multipart field `image`. The accepted types, the size limits and the\nquestion length are served by `GET /v1/limits`; a WebP image may have at most half of `max_image_pixels`,\nbecause decoding it needs about three times the memory. The type is decided from the image bytes: the file\nname and the declared content type are ignored. Images are decoded in memory and are not stored. An image\nlarger than the service's processing size (3072 pixels on the longer side by default) is reduced before\nrecognition so that its longer side is at most that size (a JPEG to between half and all of it); a smaller\none is used as it is; the model itself sees the central 224 x 224 pixels after the shorter side is resized\nto 224. A PNG whose text and colour profiles could expand to more than 8 MiB, a PNG or JPEG with more than\n65,536 metadata chunks or segments, and a 16-bit greyscale image (`unsupported_pixel_format`) are refused.\n\n**Load.** At most `max_concurrent_processing` photographs are decoded or recognised at a time and at most\n`max_waiting_uploads` more wait their turn (`GET /v1/limits`). An upload beyond that is answered at once,\nbefore its body is read, with 503 `overloaded` and `Retry-After`; so is an upload that waited too long for its\nturn. The body of an upload must arrive within the time allowed (408 `request_timeout`), and processing must\nend within it (503 `processing_timeout`, with `Retry-After`).\n\n**Scores.** `score` is the recognizer's identity score and `confidence` is where the decision score lies\nbetween the acceptance threshold (0) and the top of the scale (1). Neither is a probability.\n\n**Errors.** Every error is an `ErrorResponse` with a stable `code`, a `detail` for a person and the\n`request_id` that is also sent as `X-Request-ID`. A `detail` is a fixed sentence: it never contains a path,\na trace or what the client sent. Besides the responses listed with each operation, any address can answer\n404 `not_found`, 405 `method_not_allowed` (with `Allow`) and 413 `request_too_large` (a declared\n`Content-Length` above `max_request_bytes`, whatever the method; an operation that reads its body refuses\nas soon as the bytes read pass that limit). Under `eye-of-ra serve`, a `Host` header that does not name this\nmachine is answered 400 `invalid_host`, and an upload or a change a browser marks as coming from another\nsite or another origin of this machine 403 `cross_site_request`.\n\n**Partner portal** (`/v1/portal/...`, contract 1.4.0, tourism product T5). Development only: organisations,\nmembers, roles, curated itineraries, branded links (drafts) and an audit log, for synthetic organisations\nsigned in with a development token (`Authorization: Bearer ...`, issued by `eye-of-ra portal-dev-token`; no\nroute issues one). Off by default: every portal address then answers 404 `not_found`. Access comes only from\na membership; a missing, foreign or malformed identifier is the same 404 as an unknown address. It is not\nproduction authentication, and the tourist routes above need no account.\n\n**Guest guides** (`/v1/guest/...` and the portal's guides, QR codes and figures, contract 1.5.0, tourism\nproduct T6). Development only, on this machine, and only while the portal is on: an organisation's\nadministrator approves a branded link's guide for the local preview (nothing is published to the public);\nany later edit takes it out of the preview until it is approved again. A guest opens a guide by its random\ncode, without an account; counting is sent only with the guest's agreement, kept as one number per day,\nevent, place and origin, never shown below 10, and deleted after the retention period. Every figure is\nsynthetic or from the local preview: none describes tourists.\n",
     "summary": "Egyptian landmark recognition with grounded, cited answers (research demonstration).",
     "title": "Blitz: Eye of Ra",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2464,6 +2927,213 @@
         "summary": "A reduced copy of a reference photograph",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/v1/guest/guides/{code}": {
+      "get": {
+        "operationId": "guest_guide_v1_guest_guides__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestGuideOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An event sent from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No guide with this code, a malformed code, or guides are off on this server (`not_found`)."
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The guide exists but is not shown now: withdrawn, changed since its approval, or its organisation suspended (`guide_unavailable`; which one is not said)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 1 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The guides' store, or the catalogue of places, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "A guest guide on the local preview (no account; counts nothing)",
+        "tags": [
+          "guest"
+        ]
+      }
+    },
+    "/v1/guest/guides/{code}/events": {
+      "post": {
+        "operationId": "guest_event_v1_guest_guides__code__events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An event sent from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No guide with this code, a malformed code, or guides are off on this server (`not_found`)."
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The guide exists but is not shown now: withdrawn, changed since its approval, or its organisation suspended (`guide_unavailable`; which one is not said)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 1 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The guides' store, or the catalogue of places, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "Count one opening or one opened place of a guide, with the guest's agreement",
+        "tags": [
+          "guest"
         ]
       }
     },
@@ -3634,6 +4304,184 @@
         ]
       }
     },
+    "/v1/portal/organisations/{tenant_id}/analytics": {
+      "get": {
+        "operationId": "analytics_v1_portal_organisations__tenant_id__analytics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The first day, YYYY-MM-DD.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The first day, YYYY-MM-DD.",
+              "title": "From"
+            }
+          },
+          {
+            "description": "The last day, YYYY-MM-DD.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The last day, YYYY-MM-DD.",
+              "title": "To"
+            }
+          },
+          {
+            "description": "`Bearer <development token>`",
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`Bearer <development token>`",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiguresOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No valid development token (`unauthenticated`)."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The caller's role does not allow it (`forbidden`), the organisation is suspended (`organisation_suspended`), or a change came from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Nothing at this address for this caller (`not_found`): missing, foreign or malformed identifiers, or the portal is off. Indistinguishable on purpose."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid, but not applicable now (`conflict`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 16 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests from this caller (`rate_limited`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The portal's store, or the catalogue an itinerary is checked against, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "The organisation's own guest figures, aggregated, none below 10 (T6)",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
     "/v1/portal/organisations/{tenant_id}/audit": {
       "get": {
         "operationId": "audit_v1_portal_organisations__tenant_id__audit_get",
@@ -3793,6 +4641,150 @@
           }
         },
         "summary": "The audit log (latest first)",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/v1/portal/organisations/{tenant_id}/guides": {
+      "get": {
+        "operationId": "guides_v1_portal_organisations__tenant_id__guides_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`Bearer <development token>`",
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`Bearer <development token>`",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuideOut"
+                  },
+                  "title": "Response Guides V1 Portal Organisations  Tenant Id  Guides Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No valid development token (`unauthenticated`)."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The caller's role does not allow it (`forbidden`), the organisation is suspended (`organisation_suspended`), or a change came from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Nothing at this address for this caller (`not_found`): missing, foreign or malformed identifiers, or the portal is off. Indistinguishable on purpose."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid, but not applicable now (`conflict`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 16 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests from this caller (`rate_limited`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The portal's store, or the catalogue an itinerary is checked against, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "Guest guides: each branded link's state for the local preview (T6)",
         "tags": [
           "portal"
         ]
@@ -5127,6 +6119,314 @@
         ]
       }
     },
+    "/v1/portal/organisations/{tenant_id}/links/{link_id}/guide": {
+      "put": {
+        "operationId": "set_guide_v1_portal_organisations__tenant_id__links__link_id__guide_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`Bearer <development token>`",
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`Bearer <development token>`",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No valid development token (`unauthenticated`)."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The caller's role does not allow it (`forbidden`), the organisation is suspended (`organisation_suspended`), or a change came from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Nothing at this address for this caller (`not_found`): missing, foreign or malformed identifiers, or the portal is off. Indistinguishable on purpose."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid, but not applicable now (`conflict`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 16 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests from this caller (`rate_limited`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The portal's store, or the catalogue an itinerary is checked against, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "Administrator: approve a link's guest guide for the local preview, or withdraw it (T6)",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/v1/portal/organisations/{tenant_id}/links/{link_id}/qr": {
+      "get": {
+        "operationId": "guide_qr_v1_portal_organisations__tenant_id__links__link_id__qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`Bearer <development token>`",
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`Bearer <development token>`",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No valid development token (`unauthenticated`)."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The caller's role does not allow it (`forbidden`), the organisation is suspended (`organisation_suspended`), or a change came from another site (`cross_site_request`)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Nothing at this address for this caller (`not_found`): missing, foreign or malformed identifiers, or the portal is off. Indistinguishable on purpose."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid, but not applicable now (`conflict`)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The body is larger than 16 KiB (`request_too_large`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A field breaks a rule (`invalid_request`)."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests from this caller (`rate_limited`)."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request failed inside the service (`internal_error`). Nothing about the failure is sent."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The portal's store, or the catalogue an itinerary is checked against, is unavailable (`portal_unavailable`, `pipeline_unavailable`)."
+          }
+        },
+        "summary": "The QR code of a guide in the local preview (T6)",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
     "/v1/portal/organisations/{tenant_id}/members": {
       "get": {
         "operationId": "members_v1_portal_organisations__tenant_id__members_get",
@@ -5782,6 +7082,10 @@
     {
       "description": "Partner portal (tourism product T5): development identity and synthetic data only.",
       "name": "portal"
+    },
+    {
+      "description": "Guest guides on the local preview (tourism product T6): no account; counting only with the guest's agreement.",
+      "name": "guest"
     }
   ]
 }

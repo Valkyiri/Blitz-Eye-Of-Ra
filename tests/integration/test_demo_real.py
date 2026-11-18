@@ -145,7 +145,7 @@ def test_known_photographs_are_identified_and_answered_from_cited_sources(servic
         result = identify.json()
         assert result["decision"]["status"] == "identified", (image_id, result["decision"])
         assert result["decision"]["hypotheses"][0]["landmark_id"] == landmark_id
-        assert result["versions"]["dataset_version"] == "0.2.0" and result["versions"]["contract"] == "1.4.0"
+        assert result["versions"]["dataset_version"] == "0.2.0" and result["versions"]["contract"] == "1.5.0"
         assert result["visual_evidence"]
         for item in result["visual_evidence"]:
             assert item["landmark_id"] == landmark_id and item["license"]

@@ -1,0 +1,84 @@
+/* Guest guide (tourism product T6): what the guide page adds to the tourist page's stylesheet (app.css), which
+   it loads first. Development only. Phone first, logical properties (Arabic mirrors), touch targets of 44 CSS
+   pixels from app.css (.button), no animation. */
+
+.guide-notice {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.75rem var(--gutter);
+  font-size: 0.94rem;
+  color: var(--amber-300);
+  border-block-end: 1px solid var(--line);
+}
+
+.guide-heading {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--sand-200);
+}
+
+.guide-status {
+  margin: 0.6rem 0 0;
+  color: var(--sand-200);
+  min-height: 1.5em;
+}
+
+.guide-partner {
+  margin: 0.8rem 0 0;
+  color: var(--sand-200);
+}
+
+.guide-title {
+  margin: 0.3rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.guide-note {
+  margin: 0.8rem 0 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 3px solid var(--amber-300);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.guide-stops {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.guide-stop {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: rgba(7, 15, 28, 0.45);
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.guide-stop-number {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--sand-200);
+}
+
+.guide-stop-name {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+}
+
+.guide-sources {
+  margin-top: 0.6rem;
+}
+
+.guide-source-list {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 1.1rem;
+}
+
+.counting-subtitle {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+}

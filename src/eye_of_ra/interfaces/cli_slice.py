@@ -487,7 +487,14 @@ def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
         pipeline = cached_pipeline(settings)
         lexicon = load_question_lexicon(settings)
         interpreter_for(pipeline, lexicon)  # fails closed on names the registry does not hold
-        app = create_app(lambda: pipeline, settings, allowed_hosts=LOOPBACK_HOSTS, lexicon=lexicon)
+        shown_host = f"[{args.host}]" if ":" in args.host else args.host
+        app = create_app(
+            lambda: pipeline,
+            settings,
+            allowed_hosts=LOOPBACK_HOSTS,
+            lexicon=lexicon,
+            guest_origin=f"http://{shown_host}:{args.port}",
+        )
     except Exception as exc:
         # Nothing can be served: reported in a sentence, not a traceback. No client exists yet, so the message
         # is the operator's (a missing file, a malformed policy), with local paths shortened.

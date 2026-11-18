@@ -112,6 +112,13 @@ class Settings(BaseSettings):
     """Portal requests per authenticated user and minute (per-client limit, D-Q34); then 429."""
     portal_writes_per_minute: int = Field(default=30, ge=1, le=600)
     """Of those, the changes (POST, PUT, PATCH, DELETE) per authenticated user and minute."""
+    # Guest guides (tourism product T6, D-045; D-Q45 OPEN): served only while the portal is on.
+    guest_retention_days: int = Field(default=90, ge=2, le=366)
+    """How many days of guest figures are kept (today included); older ones are deleted. A provisional
+    development value: D-Q45 fixes the retention limit after a legal review."""
+    guest_events_per_minute: int = Field(default=60, ge=1, le=6000)
+    """Counted guest events per guide and minute, and ten times as many for all guides of one organisation
+    (never shared between organisations); beyond them, events are not counted and the answer is the same."""
 
     @field_validator("allowed_mime_types")
     @classmethod

@@ -77,3 +77,55 @@ def test_a_development_user_is_added_without_any_credential(
     line = capsys.readouterr().out
     assert re.match(r"usr_[0-9a-f]{16}  Synthetic guide\n", line)
     assert main(["portal-add-user", "--name", "bad" + chr(0x202E) + "name"]) == 1
+
+
+def test_synthetic_guest_figures_are_written_for_an_approved_guide_only(
+    portal_env: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Tourism product T6: ``portal-seed-guest-counts`` writes figures of origin ``synthetic`` only, for a
+    guide an administrator approved, and refuses anything else."""
+    from eye_of_ra.adapters.portal_store import SqlitePortalStore  # noqa: PLC0415
+    from eye_of_ra.application.portal import PortalService  # noqa: PLC0415
+    from eye_of_ra.domain.tenancy import Principal  # noqa: PLC0415
+
+    assert main(["portal-init"]) == 0
+    assert "schema version 2" in capsys.readouterr().out
+    assert main(["portal-seed-synthetic"]) == 0
+    seeded = capsys.readouterr().out
+    tenant = re.findall(r"(org_[0-9a-f]{16})\s+Synthetic Tours Alpha", seeded)[0]
+    admin = re.findall(r"(usr_[0-9a-f]{16})\s+Synthetic admin A", seeded)[0]
+    editor = re.findall(r"(usr_[0-9a-f]{16})\s+Synthetic editor A", seeded)[0]
+    service = PortalService(SqlitePortalStore(portal_env), lambda: frozenset({"lm_great_sphinx"}))
+    route = service.create_itinerary(Principal(editor, 1), tenant, "Synthetic route", "", ["lm_great_sphinx"])
+    draft = service.create_link(Principal(editor, 1), tenant, "cli-guide", "Synthetic", route.itinerary_id)
+    command = ["portal-seed-guest-counts", "--tenant", tenant, "--link", draft.link_id, "--days", "5"]
+    assert main(command) == 1  # not approved yet
+    assert "error" in capsys.readouterr().err
+    service.set_guide(Principal(admin, 1), tenant, draft.link_id, "preview", draft.version, route.version)
+    assert main(command) == 0
+    out = capsys.readouterr().out
+    assert "origin synthetic; not tourists" in out
+    import sqlite3  # noqa: PLC0415
+
+    connection = sqlite3.connect(portal_env)
+    try:
+        sources = {row[0] for row in connection.execute("SELECT DISTINCT source FROM guest_counts")}
+    finally:
+        connection.close()
+    assert sources == {"synthetic"}
+    # 89 ended days are kept with the default 90-day retention: more are refused (post-fix finding 4)
+    longest = list(command)
+    longest[longest.index("--days") + 1] = "89"
+    assert main(longest) == 0
+    capsys.readouterr()
+    for wrong in (
+        ["--days", "0"],
+        ["--days", "90"],
+        ["--days", "93"],
+        ["--tenant", "not-an-id"],
+        ["--link", "lnk_x"],
+    ):
+        bad = list(command)
+        bad[bad.index(wrong[0]) + 1] = wrong[1]
+        assert main(bad) == 2
+    capsys.readouterr()

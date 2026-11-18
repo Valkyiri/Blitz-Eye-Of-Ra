@@ -24,6 +24,7 @@ dependencies = [
   "uvicorn>=0.30",
   "python-multipart>=0.0.9",
   "httpx>=0.27",
+  "segno>=1.6,<2",
 ]
 
 [project.scripts]
@@ -44,7 +45,13 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-eye_of_ra = ["py.typed", "interfaces/static/*", "interfaces/static/locales/*", "interfaces/static/locales/portal/*"]
+eye_of_ra = [
+  "py.typed",
+  "interfaces/static/*",
+  "interfaces/static/locales/*",
+  "interfaces/static/locales/portal/*",
+  "interfaces/static/locales/guide/*",
+]
 
 [tool.ruff]
 line-length = 110
@@ -154,6 +161,9 @@ forbidden_modules = [
   "eye_of_ra.domain.tenancy", "eye_of_ra.domain.dev_tokens", "eye_of_ra.domain.portal_ports",
   "eye_of_ra.application.portal", "eye_of_ra.adapters.portal_store", "eye_of_ra.interfaces.portal_api",
   "eye_of_ra.interfaces.cli_portal",
+  # tourism product T6: guest guides, their codes, QR codes and figures
+  "eye_of_ra.domain.guest_guides", "eye_of_ra.application.guest", "eye_of_ra.adapters.qr_codes",
+  "eye_of_ra.interfaces.guest_api",
 ]
 
 [[tool.importlinter.contracts]]

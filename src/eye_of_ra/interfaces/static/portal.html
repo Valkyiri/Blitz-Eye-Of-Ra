@@ -36,7 +36,7 @@
       </div>
     </div>
   </header>
-  <p class="portal-notice" id="portal-notice" data-i18n="portal.notice">Development portal: fictional organisations and a development sign-in only. It is not production authentication, and nothing here is shown to guests yet.</p>
+  <p class="portal-notice" id="portal-notice" data-i18n="portal.notice">Development portal: fictional organisations and a development sign-in only. It is not production authentication. A guide is shown to guests on this computer only, once an administrator approves it; nothing is published.</p>
   <p class="language-draft" id="portal-draft" data-i18n="portal.draft" hidden>This translation is an unreviewed draft.</p>
 
   <main class="layout" id="portal-main">
@@ -131,13 +131,13 @@
 
       <div class="portal-block" id="preview" hidden>
         <h3 id="preview-title" tabindex="-1" data-i18n="preview.title">Guest preview</h3>
-        <p class="message message-warning" data-i18n="preview.draft">Preview of a draft. Guests cannot see it yet.</p>
+        <p class="message message-warning" data-i18n="preview.draft">Preview of the itinerary as written. Guests see it only through a guide an administrator approved.</p>
         <div class="portal-preview" id="preview-body"></div>
       </div>
 
       <div class="portal-block" id="links">
         <h3 data-i18n="links.title">Branded links</h3>
-        <p class="fine-print" data-i18n="links.note">Drafts only: a link's address does not work until distribution exists.</p>
+        <p class="fine-print" data-i18n="links.note">A link's guide reaches guests on this computer only once an administrator approves it, and only until the link or its itinerary changes. Nothing is published.</p>
         <ul class="portal-list" id="link-list"></ul>
         <p class="placeholder" id="links-empty" data-i18n="links.empty" hidden>No link yet.</p>
         <form class="portal-form" id="link-form" novalidate hidden>
@@ -158,6 +158,40 @@
             <button class="button button-quiet" id="link-cancel" type="button" data-i18n="links.cancel" hidden>Cancel</button>
           </div>
         </form>
+      </div>
+
+      <div class="portal-block" id="qr" hidden>
+        <h3 id="qr-title" tabindex="-1"></h3>
+        <p class="fine-print" data-i18n="qr.note">This code opens the guide on this computer only: a development preview, not a public link. It holds the address below and nothing else.</p>
+        <div class="portal-qr" id="qr-image"></div>
+        <p class="fine-print" id="qr-url"></p>
+        <div class="actions">
+          <button class="button button-quiet" id="qr-download" type="button" data-i18n="qr.download">Download as PNG</button>
+          <button class="button button-quiet" id="qr-close" type="button" data-i18n="qr.close">Close</button>
+        </div>
+      </div>
+
+      <div class="portal-block" id="figures" hidden>
+        <h3 id="figures-title" tabindex="-1" data-i18n="figures.title">Guest figures</h3>
+        <p class="fine-print" data-i18n="figures.notice">Synthetic and local-preview figures only: none describes a tourist. They count openings of a guide and of its places, never people. A figure below 10 is never shown, and totals include only the figures shown.</p>
+        <form class="portal-form" id="figures-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="figures-from" data-i18n="figures.from">First day</label>
+            <input class="text-input" id="figures-from" type="date" autocomplete="off" dir="ltr">
+          </div>
+          <div class="field">
+            <label class="field-label" for="figures-to" data-i18n="figures.to">Last day</label>
+            <input class="text-input" id="figures-to" type="date" autocomplete="off" dir="ltr">
+          </div>
+          <p class="fine-print" data-i18n="figures.period_note">Give both days, the last one yesterday or earlier (UTC), or neither for the last 28 ended days.</p>
+          <div class="actions">
+            <button class="button button-primary" id="figures-show" type="submit" data-i18n="figures.show">Show the figures</button>
+          </div>
+        </form>
+        <p class="portal-status" id="figures-status" role="status"></p>
+        <p class="fine-print" id="figures-summary"></p>
+        <ul class="portal-list" id="figures-list"></ul>
+        <p class="placeholder" id="figures-empty" data-i18n="figures.empty" hidden>No figure of 10 or more in this period.</p>
       </div>
 
       <div class="portal-block" id="audit" hidden>
@@ -208,7 +242,7 @@
   </main>
 
   <footer class="footer">
-    <p data-i18n="portal.footer">Tourism product T5, development only. Organisations, people and content here are fictional.</p>
+    <p data-i18n="portal.footer">Tourism products T5 and T6, development only. Organisations, people, content and figures here are fictional.</p>
   </footer>
 </body>
 </html>

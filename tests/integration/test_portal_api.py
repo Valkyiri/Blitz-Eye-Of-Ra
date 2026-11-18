@@ -29,6 +29,9 @@ from eye_of_ra.interfaces.api import create_app
 from eye_of_ra.interfaces.portal_api import PortalLimiter
 from tests import fakes
 from tests.api_world import build_world, image_part
+from tests.guide_world import itinerary as guide_itinerary
+from tests.guide_world import link as guide_link
+from tests.guide_world import made_guide
 from tests.portal_world import SECRET, PortalWorld, Tenant, build_portal_world
 
 pytestmark = pytest.mark.integration
@@ -129,6 +132,17 @@ def _org(tenant: Tenant, suffix: str = "") -> str:
     return f"/v1/portal/organisations/{tenant.tenant_id}{suffix}"
 
 
+def _approve_draft(pw: PortalWorld, tenant: Tenant, headers: dict[str, str]) -> Any:
+    """T6: a draft written by the editor, approved for the local preview by whoever ``headers`` sign in."""
+    route = guide_itinerary(pw, tenant)
+    draft = guide_link(pw, tenant, route["itinerary_id"])
+    return pw.client.put(
+        _org(tenant, f"/links/{draft['link_id']}/guide"),
+        headers=headers,
+        json={"status": "preview", "link_version": draft["version"], "itinerary_version": route["version"]},
+    )
+
+
 ALL = frozenset(Role)
 EDITORS = frozenset({Role.ADMIN, Role.EDITOR})
 MEMBER_VIEWERS = frozenset({Role.ADMIN, Role.EDITOR})
@@ -217,6 +231,17 @@ ENDPOINTS = [
         204,
     ),
     Endpoint("get audit", ADMINS, lambda pw, t, h: pw.client.get(_org(t, "/audit"), headers=h)),
+    # tourism product T6: guest guides, their QR codes and the organisation's own figures
+    Endpoint("get guides", ALL, lambda pw, t, h: pw.client.get(_org(t, "/guides"), headers=h)),
+    Endpoint("put guide", ADMINS, _approve_draft),
+    Endpoint(
+        "get guide qr",
+        ALL,
+        lambda pw, t, h: pw.client.get(_org(t, f"/links/{made_guide(pw, t).link_id}/qr"), headers=h),
+    ),
+    Endpoint(
+        "get analytics", MEMBER_VIEWERS, lambda pw, t, h: pw.client.get(_org(t, "/analytics"), headers=h)
+    ),
 ]
 ACTORS = ["a.admin", "a.editor", "a.viewer", "b.admin", "b.editor", "b.viewer", "outsider", "operator"]
 

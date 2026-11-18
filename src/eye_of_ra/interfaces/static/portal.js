@@ -9,6 +9,11 @@
 // Everything the service returns is text: names, notes and labels are written with textContent, never as
 // markup, and an identifier enters an address only after it matches its pattern. The service decides what a
 // person may see or change; the page only hides what their role cannot use.
+//
+// Tourism product T6 adds guest guides: an administrator approves a link's guide for guests on this computer
+// (after a confirmation) or withdraws it; a guide in the preview has a QR code, drawn here on a canvas from
+// the modules the service sends (never markup) and offered as a PNG file; and the organisation's own
+// figures, which the service never sends below 10. Nothing is published.
 "use strict";
 
 (() => {
@@ -22,15 +27,26 @@
     itinerary: /^iti_[0-9a-f]{16}$/,
     link: /^lnk_[0-9a-f]{16}$/,
     landmark: /^lm_[a-z0-9_]{1,80}$/,
+    day: /^\d{4}-\d{2}-\d{2}$/,
   };
+  // A guide's address is shown, and drawn as a QR code, only if it is a loopback address of this machine
+  const GUIDE_URL = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}\/guide\?x=[a-z2-7]{26}$/;
+  const GUIDE_STATUSES = ["draft", "preview", "changed", "disabled"];
+  const EVENTS = ["opened", "landmark_viewed"];
+  const SOURCES = ["synthetic", "local_preview"];
+  const GUIDE_TEXT = { draft: "guide.status_draft", preview: "guide.status_preview", changed: "guide.status_changed", disabled: "guide.status_disabled" };
+  const SHOWN_FROM = 10;
+  const MAX_FIGURES = 2000;
+  const QR_SCALE = 8;
+  const QR_QUIET = 4;
   const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
   const MAX_STOPS = 20;
   const MAX_TOKEN = 1024;
   const ROLES = ["admin", "editor", "viewer"];
   const STATUSES = ["active", "suspended"];
   const CAN = {
-    admin: new Set(["profile", "members", "manage", "content", "edit", "audit"]),
-    editor: new Set(["members", "content", "edit"]),
+    admin: new Set(["profile", "members", "manage", "content", "edit", "audit", "guides", "figures"]),
+    editor: new Set(["members", "content", "edit", "figures"]),
     viewer: new Set(["content"]),
   };
   const PLACEHOLDER = /\{([a-z_][a-z0-9_]*)\}/g;
@@ -82,6 +98,21 @@
     linkLabel: byId("link-label"),
     linkItinerary: byId("link-itinerary"),
     linkCancel: byId("link-cancel"),
+    qr: byId("qr"),
+    qrTitle: byId("qr-title"),
+    qrImage: byId("qr-image"),
+    qrUrl: byId("qr-url"),
+    qrDownload: byId("qr-download"),
+    qrClose: byId("qr-close"),
+    figures: byId("figures"),
+    figuresTitle: byId("figures-title"),
+    figuresForm: byId("figures-form"),
+    figuresFrom: byId("figures-from"),
+    figuresTo: byId("figures-to"),
+    figuresStatus: byId("figures-status"),
+    figuresSummary: byId("figures-summary"),
+    figuresList: byId("figures-list"),
+    figuresEmpty: byId("figures-empty"),
     audit: byId("audit"),
     auditList: byId("audit-list"),
     operator: byId("operator"),
@@ -107,14 +138,18 @@
     itineraries: [],
     links: [],
     audit: [],
+    guides: [],
+    qr: null,
+    figures: null,
     landmarks: new Map(),
     draft: null,
     linkDraft: null,
     previewId: null,
     operator: [],
-    status: { signin: null, org: null, operator: null },
+    status: { signin: null, org: null, operator: null, figures: null },
     busy: false,
     operatorBusy: false,
+    figuresBusy: false,
     load: 0,
     profileFrom: null,
     refillProfile: false,
@@ -252,7 +287,7 @@
   }
 
   function renderStatus() {
-    const targets = { signin: ui.signinStatus, org: ui.orgStatus, operator: ui.operatorStatus };
+    const targets = { signin: ui.signinStatus, org: ui.orgStatus, operator: ui.operatorStatus, figures: ui.figuresStatus };
     for (const [where, element] of Object.entries(targets)) {
       const status = state.status[where];
       if (element) element.textContent = status ? t(status.key, status.params) : "";
@@ -369,6 +404,24 @@
     return { id: item.user_id, name: textOf(item.display_name), role: item.role };
   }
 
+  // T6: a guide's state; its address only when it is a loopback address of this machine.
+  function readGuide(item) {
+    if (!item || !ID.link.test(textOf(item.link_id)) || !GUIDE_STATUSES.includes(item.status)) return null;
+    const url = GUIDE_URL.test(textOf(item.guest_url)) ? item.guest_url : null;
+    return { link: item.link_id, status: item.status, url };
+  }
+
+  // T6: one figure as the page shows it; anything malformed, or below the threshold, is left out (the service
+  // never sends one; the page would not show it either).
+  function readFigure(item) {
+    if (!item || !ID.day.test(textOf(item.day)) || !ID.link.test(textOf(item.link_id))) return null;
+    if (!EVENTS.includes(item.event) || !SOURCES.includes(item.source)) return null;
+    if (!Number.isInteger(item.count) || item.count < SHOWN_FROM) return null;
+    const landmark = item.event === "landmark_viewed" && ID.landmark.test(textOf(item.landmark_id)) ? item.landmark_id : null;
+    if (item.event === "landmark_viewed" && landmark === null) return null;
+    return { day: item.day, link: item.link_id, event: item.event, landmark, source: item.source, count: item.count };
+  }
+
   function readAudit(item) {
     if (!item || typeof item.action !== "string") return null;
     return {
@@ -390,9 +443,10 @@
   function endSession() {
     state.session += 1;
     state.load += 1;
-    Object.assign(state, { token: null, me: null, tenantId: null, org: null, members: [], itineraries: [], links: [], audit: [], draft: null, linkDraft: null, previewId: null, profileFrom: null, refillProfile: false, profileSent: null, operator: [], busy: false, operatorBusy: false });
+    Object.assign(state, { token: null, me: null, tenantId: null, org: null, members: [], itineraries: [], links: [], audit: [], guides: [], qr: null, figures: null, draft: null, linkDraft: null, previewId: null, profileFrom: null, refillProfile: false, profileSent: null, operator: [], busy: false, operatorBusy: false, figuresBusy: false });
     state.status.org = null;
     state.status.operator = null;
+    state.status.figures = null;
   }
 
   async function signIn(event) {
@@ -457,9 +511,11 @@
   async function openOrg(tenantId) {
     if (!ID.org.test(tenantId) || !state.token) return;
     state.load += 1; // this opening: an earlier one's answers are dropped, even for the same organisation
-    Object.assign(state, { tenantId, org: null, members: [], itineraries: [], links: [], audit: [], draft: null, linkDraft: null, previewId: null, profileFrom: null, refillProfile: false, profileSent: null });
+    Object.assign(state, { tenantId, org: null, members: [], itineraries: [], links: [], audit: [], guides: [], qr: null, figures: null, draft: null, linkDraft: null, previewId: null, profileFrom: null, refillProfile: false, profileSent: null });
     state.busy = false; // a change still running belongs to the view it was asked in
+    state.figuresBusy = false;
     state.status.org = null;
+    state.status.figures = null;
     const view = viewOf(tenantId);
     renderAll(); // nothing of the previous organisation stays on the page, or can be acted on, while this one loads
     try {
@@ -493,13 +549,14 @@
   // the view is still the page's.
   async function loadContent(view, roleName) {
     const allowed = (power) => Boolean(roleName && CAN[roleName] && CAN[roleName].has(power));
-    const found = { members: [], itineraries: [], links: [], audit: [] };
+    const found = { members: [], itineraries: [], links: [], audit: [], guides: [] };
     const tasks = [];
     const read = (suffix, reader, key) => api("GET", orgPath(suffix, view.tenantId), undefined, view.session).then((list) => { found[key] = (Array.isArray(list) ? list : []).map(reader).filter(Boolean); });
     if (allowed("members")) tasks.push(read("/members", readMember, "members"));
     if (allowed("content")) {
       tasks.push(read("/itineraries", readItinerary, "itineraries"));
       tasks.push(read("/links", readLink, "links"));
+      tasks.push(read("/guides", readGuide, "guides"));
     }
     if (allowed("audit")) tasks.push(read("/audit", readAudit, "audit"));
     await Promise.all(tasks);
@@ -710,6 +767,149 @@
     }
   }
 
+  // ----- guest guides (tourism product T6) -------------------------------------------------------------
+
+  function guideOf(linkId) {
+    return state.guides.find((guide) => guide.link === linkId) || { link: linkId, status: "draft", url: null };
+  }
+
+  // An administrator's decision, after a confirmation that says what it does: approval names the versions of
+  // the link and of its itinerary shown on the page, so that what is approved is what was seen.
+  async function approveGuide(link) {
+    // while another change runs, nothing is asked and nothing is sent, and the page says so (page review 2)
+    if (state.busy) {
+      setStatus("org", "guide.busy");
+      return;
+    }
+    const itinerary = state.itineraries.find((item) => item.id === link.itinerary);
+    if (!itinerary) {
+      setStatus("org", "guide.needs_itinerary");
+      return;
+    }
+    if (!window.confirm(t("guide.confirm_approve", { label: link.label }))) return;
+    await change("PUT", `/links/${link.id}/guide`, { status: "preview", link_version: link.version, itinerary_version: itinerary.version }, "guide.approved", `link-${link.id}`);
+  }
+
+  async function withdrawGuide(link) {
+    if (state.busy) {
+      setStatus("org", "guide.busy");
+      return;
+    }
+    if (!window.confirm(t("guide.confirm_withdraw", { label: link.label }))) return;
+    await change("PUT", `/links/${link.id}/guide`, { status: "disabled" }, "guide.withdrawn", `link-${link.id}`);
+  }
+
+  // The QR code of a guide in the preview, for the view it was asked in. Before anything is drawn, the
+  // answer's address must be the guide's own local address and its modules rows of 0 and 1, square, of a QR
+  // size; the page does not decode the modules (it trusts its own service for that; page review 10).
+  async function showQr(link) {
+    const view = state.org ? viewOf(state.org.id) : null;
+    const guide = guideOf(link.id);
+    if (!stillOpen(view) || guide.status !== "preview") return;
+    try {
+      const body = await api("GET", orgPath(`/links/${link.id}/qr`, view.tenantId), undefined, view.session);
+      if (!stillOpen(view)) return;
+      const modules = Array.isArray(body.modules) ? body.modules : [];
+      const size = modules.length;
+      const square = size >= 21 && size <= 177 && (size - 17) % 4 === 0 && modules.every((row) => typeof row === "string" && row.length === size && /^[01]+$/.test(row));
+      if (!square || body.url !== guide.url || !GUIDE_URL.test(textOf(body.url))) throw new Failure("unreadable", 200);
+      state.qr = { link: link.id, label: link.label, slug: link.slug, url: body.url, modules };
+    } catch (failure) {
+      if (!stillOpen(view)) return;
+      handle(failure, "org");
+      return;
+    }
+    renderAll();
+    if (ui.qrTitle) ui.qrTitle.focus();
+  }
+
+  // The QR code drawn on a canvas, dark modules on white with the quiet zone of four modules, eight pixels a
+  // module: what is shown is what is saved.
+  let qrCanvas = null;
+
+  function drawQr(modules) {
+    const side = (modules.length + 2 * QR_QUIET) * QR_SCALE;
+    const canvas = node("canvas", { className: "portal-qr-image", attrs: { width: side, height: side, role: "img", "aria-label": t("qr.alt", { url: state.qr.url }) } });
+    const context = typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
+    if (!context) return null;
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, side, side);
+    context.fillStyle = "#000000";
+    modules.forEach((row, y) => {
+      for (let x = 0; x < row.length; x += 1) {
+        if (row[x] === "1") context.fillRect((x + QR_QUIET) * QR_SCALE, (y + QR_QUIET) * QR_SCALE, QR_SCALE, QR_SCALE);
+      }
+    });
+    return canvas;
+  }
+
+  function downloadQr() {
+    const qr = state.qr;
+    const canvas = qrCanvas;
+    if (!qr || !canvas || typeof canvas.toBlob !== "function") return;
+    canvas.toBlob((file) => {
+      const guide = guideOf(qr.link);
+      // nothing is saved if the code was closed, or its guide left the preview, while the file was made
+      if (!file || state.qr !== qr || guide.status !== "preview" || guide.url !== qr.url) return;
+      const address = URL.createObjectURL(file);
+      const anchor = document.createElement("a");
+      anchor.setAttribute("href", address);
+      anchor.setAttribute("download", `guide-qr-${SLUG.test(qr.slug) ? qr.slug : qr.link}.png`);
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(address), 1000);
+    }, "image/png");
+  }
+
+  function closeQr() {
+    const link = state.qr ? state.qr.link : null;
+    state.qr = null;
+    renderAll();
+    const target = link ? byId(`qr-${link}`) : null;
+    if (target && !target.hidden) target.focus();
+  }
+
+  // Reports cover days that have ended (UTC): the last day a report may name (post-fix finding 3).
+  function lastEndedDay() {
+    return new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  }
+
+  // The organisation's own figures for the view they were asked in; a later view, or a sign-in that ended,
+  // takes nothing of them.
+  async function showFigures(event) {
+    if (event) event.preventDefault();
+    const view = state.org ? viewOf(state.org.id) : null;
+    if (!stillOpen(view) || !can("figures") || state.figuresBusy) return;
+    const first = String(ui.figuresFrom.value || "");
+    const last = String(ui.figuresTo.value || "");
+    if (Boolean(first) !== Boolean(last) || (first && (!ID.day.test(first) || !ID.day.test(last) || last > lastEndedDay()))) {
+      setStatus("figures", "figures.bad_period");
+      return;
+    }
+    const ticket = {};
+    state.figuresBusy = ticket;
+    setStatus("figures", "figures.loading");
+    try {
+      const query = first ? `?from=${first}&to=${last}` : "";
+      const body = await api("GET", orgPath(`/analytics${query}`, view.tenantId), undefined, view.session);
+      if (!stillOpen(view)) return;
+      const figures = (Array.isArray(body.figures) ? body.figures : []).slice(0, MAX_FIGURES).map(readFigure).filter(Boolean);
+      state.figures = {
+        first: ID.day.test(textOf(body.first_day)) ? body.first_day : "",
+        last: ID.day.test(textOf(body.last_day)) ? body.last_day : "",
+        kept: Number.isInteger(body.kept_days) ? body.kept_days : 0,
+        complete: body.complete !== false,
+        figures,
+      };
+      setStatus("figures", "figures.loaded");
+    } catch (failure) {
+      if (!stillOpen(view)) return;
+      handle(failure, "figures");
+    } finally {
+      if (state.figuresBusy === ticket) state.figuresBusy = false;
+      if (stillOpen(view)) renderAll();
+    }
+  }
+
   // ----- platform operator -----------------------------------------------------------------------------
 
   async function loadOperator(session) {
@@ -781,8 +981,10 @@
   // the operator's role, no earlier organisation's text stays in the page, even hidden (found in the browser
   // check of tourism product T5).
   function clearOrgView() {
-    for (const element of [ui.orgTitle, ui.orgRole, ui.profileView, ui.memberList, ui.itineraryList, ui.itineraryStops, ui.previewBody, ui.linkList, ui.linkItinerary, ui.auditList]) element.replaceChildren();
-    for (const field of [ui.profileName, ui.profileDescription, ui.profileWebsite, ui.itineraryTitle, ui.itineraryNote, ui.linkSlug, ui.linkLabel]) field.value = "";
+    for (const element of [ui.orgTitle, ui.orgRole, ui.profileView, ui.memberList, ui.itineraryList, ui.itineraryStops, ui.previewBody, ui.linkList, ui.linkItinerary, ui.auditList, ui.qrTitle, ui.qrImage, ui.qrUrl, ui.figuresSummary, ui.figuresList]) element.replaceChildren();
+    for (const field of [ui.profileName, ui.profileDescription, ui.profileWebsite, ui.itineraryTitle, ui.itineraryNote, ui.linkSlug, ui.linkLabel, ui.figuresFrom, ui.figuresTo]) field.value = "";
+    show(ui.qr, false);
+    show(ui.figures, false);
   }
 
   function clearOperatorView() {
@@ -832,6 +1034,8 @@
     renderItineraries();
     renderPreview();
     renderLinks();
+    renderQr();
+    renderFigures();
     show(ui.audit, can("audit"));
     if (can("audit")) renderAudit();
     else ui.auditList.replaceChildren();
@@ -865,7 +1069,7 @@
   function renderMembers() {
     ui.memberList.replaceChildren(
       ...state.members.map((member) => {
-        const item = node("li", { className: "portal-item", attrs: { id: `member-${member.id}` } }, [
+        const item = node("li", { className: "portal-item", attrs: { id: `member-${member.id}`, tabindex: "-1" } }, [
           node("p", { className: "portal-item-title", text: member.name }),
           node("p", { className: "fine-print" }, [t(`role.${member.role}`), " ", code(member.id)]),
         ]);
@@ -974,13 +1178,93 @@
             button(t("links.delete"), () => change("DELETE", `/links/${link.id}`, undefined, "links.deleted", "link-save"), { attrs: { id: `delete-${link.id}`, "aria-label": t("links.delete_label", { label: link.label }) } }),
           );
         }
-        return node("li", { className: "portal-item", attrs: { id: `link-${link.id}` } }, [
+        const guide = guideOf(link.id);
+        const lines = [node("p", { className: "fine-print portal-guide", text: t(GUIDE_TEXT[guide.status]) })];
+        if (guide.status === "preview" && guide.url) lines.push(node("p", { className: "fine-print" }, [t("guide.address"), " ", code(guide.url)]));
+        if (!link.itinerary && guide.status !== "preview") lines.push(node("p", { className: "fine-print", text: t("guide.needs_itinerary") }));
+        if (can("guides")) {
+          if (link.itinerary && guide.status !== "preview") {
+            actions.push(button(t("guide.approve"), () => approveGuide(link), { attrs: { id: `approve-${link.id}`, "aria-label": t("guide.approve_label", { label: link.label }) } }));
+          }
+          if (guide.status === "preview" || guide.status === "changed") {
+            actions.push(button(t("guide.withdraw"), () => withdrawGuide(link), { attrs: { id: `withdraw-${link.id}`, "aria-label": t("guide.withdraw_label", { label: link.label }) } }));
+          }
+        } else {
+          lines.push(node("p", { className: "fine-print", text: t("guide.admin_only") }));
+        }
+        if (guide.status === "preview" && guide.url) {
+          actions.push(button(t("guide.qr_show"), () => showQr(link), { attrs: { id: `qr-${link.id}`, "aria-label": t("guide.qr_show_label", { label: link.label }) } }));
+        }
+        return node("li", { className: "portal-item", attrs: { id: `link-${link.id}`, tabindex: "-1" } }, [
           node("p", { className: "portal-item-title", text: link.label }),
           node("p", { className: "fine-print" }, [code(link.slug), " · ", t("links.opens", { title: link.itinerary && titles.has(link.itinerary) ? titles.get(link.itinerary) : t("links.no_itinerary") })]),
-          node("p", { className: "fine-print", text: t("links.status") }),
+          ...lines,
           node("div", { className: "actions" }, actions),
         ]);
       }),
+    );
+  }
+
+  // A QR code is shown only while its guide is still in the preview, in this view.
+  function renderQr() {
+    const qr = state.qr;
+    const guide = qr ? guideOf(qr.link) : null;
+    const showing = Boolean(qr && guide && guide.status === "preview" && guide.url === qr.url);
+    show(ui.qr, showing);
+    if (!showing) {
+      state.qr = null; // a code whose guide left the preview is not kept to come back later (page review 9)
+      qrCanvas = null;
+      for (const element of [ui.qrTitle, ui.qrImage, ui.qrUrl]) element.replaceChildren();
+      return;
+    }
+    ui.qrTitle.textContent = t("qr.title", { label: qr.label });
+    qrCanvas = drawQr(qr.modules);
+    ui.qrImage.replaceChildren(qrCanvas || node("p", { className: "fine-print", text: t("qr.unavailable") }));
+    ui.qrUrl.replaceChildren(code(qr.url));
+    show(ui.qrDownload, Boolean(qrCanvas) && typeof qrCanvas.toBlob === "function");
+  }
+
+  function renderFigures() {
+    show(ui.figures, can("figures"));
+    for (const field of [ui.figuresFrom, ui.figuresTo]) field.setAttribute("max", lastEndedDay());
+    if (!can("figures")) {
+      state.figures = null; // a role that lost the figures keeps none of them, even in memory (page review 12)
+      ui.figuresSummary.replaceChildren();
+      ui.figuresList.replaceChildren();
+      show(ui.figuresEmpty, false);
+      return;
+    }
+    const shown = state.figures;
+    show(ui.figuresEmpty, Boolean(shown) && shown.figures.length === 0);
+    if (!shown) {
+      ui.figuresSummary.replaceChildren();
+      ui.figuresList.replaceChildren();
+      return;
+    }
+    const labels = new Map(state.links.map((link) => [link.id, link.label]));
+    const openings = shown.figures.filter((item) => item.event === "opened");
+    const lines = [
+      node("span", { text: t("figures.period", { first: shown.first, last: shown.last }) }),
+      " ",
+      node("span", { text: t("figures.totals", { openings: openings.reduce((sum, item) => sum + item.count, 0), guides: new Set(openings.map((item) => item.link)).size }) }),
+      " ",
+      node("span", { text: t("figures.kept", { count: shown.kept }) }),
+    ];
+    if (!shown.complete) lines.push(" ", node("span", { text: t("figures.incomplete") }));
+    ui.figuresSummary.replaceChildren(...lines);
+    ui.figuresList.replaceChildren(
+      ...shown.figures.map((item) =>
+        node("li", { className: "portal-item" }, [
+          node("p", { className: "portal-item-title" }, [labels.has(item.link) ? labels.get(item.link) : code(item.link), " · ", node("strong", { text: String(item.count) })]),
+          node("p", { className: "fine-print" }, [
+            code(item.day),
+            " · ",
+            item.event === "opened" ? t("figures.opened") : t("figures.viewed", { name: landmarkName(item.landmark) }),
+            " · ",
+            t(item.source === "synthetic" ? "figures.synthetic" : "figures.local_preview"),
+          ]),
+        ]),
+      ),
     );
   }
 
@@ -1040,6 +1324,9 @@
       renderAll();
       ui.linkSlug.focus();
     });
+    ui.qrDownload.addEventListener("click", downloadQr);
+    ui.qrClose.addEventListener("click", closeQr);
+    ui.figuresForm.addEventListener("submit", showFigures);
     ui.operatorForm.addEventListener("submit", createOrganisation);
     ui.enrolForm.addEventListener("submit", enrolMember);
   }

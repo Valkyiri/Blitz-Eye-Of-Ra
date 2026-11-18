@@ -73,6 +73,8 @@ ORGANISATION_SUSPENDED: Final = "organisation_suspended"
 CONFLICT: Final = "conflict"
 RATE_LIMITED: Final = "rate_limited"
 PORTAL_UNAVAILABLE: Final = "portal_unavailable"
+# Guest guides (tourism product T6, contract 1.5.0): a guide that exists but is not shown now.
+GUIDE_UNAVAILABLE: Final = "guide_unavailable"
 
 PIPELINE_UNAVAILABLE_DETAIL: Final = (
     "The recognition pipeline is not available on this server: its slice artifacts (manifest, gallery index, "
@@ -97,12 +99,17 @@ FORBIDDEN_DETAIL: Final = "Your role in this organisation does not allow this."
 ORGANISATION_SUSPENDED_DETAIL: Final = "This organisation is suspended."
 RATE_LIMITED_DETAIL: Final = "Too many requests. Try again in a minute."
 PORTAL_UNAVAILABLE_DETAIL: Final = "The partner portal is not available right now."
+GUIDE_UNAVAILABLE_DETAIL: Final = "This guide is not available at the moment."
 CONFLICT_DETAILS: Final = {
     "edited_since": "Someone changed this since you opened it. Reload it and try again.",
     "last_admin": "An organisation needs at least one administrator.",
     "slug_taken": "This organisation already has a link with this slug.",
     "limit_reached": "This organisation has reached the limit for this kind of item.",
     "already_member": "This person is already a member of this organisation; nothing was changed.",
+    "no_itinerary": "A guide can be approved only for a link that opens an itinerary.",
+    "not_approved": "This guide was never approved, so there is nothing to withdraw.",
+    "not_in_preview": "This guide is not in the local preview, so it has no QR code now.",
+    "guide_exists": "This link has a guest guide: only an administrator can delete it.",
 }
 _HTTP_ERRORS: Final = {
     status.HTTP_400_BAD_REQUEST: (MALFORMED_REQUEST, MALFORMED_REQUEST_DETAIL),
@@ -465,12 +472,18 @@ def _logged_method(method: str) -> str:
     return method if method in _LOGGED_METHODS else "other"
 
 
+_HOST_HEADER: Final = re.compile(r"(?:\[(?P<address>[0-9a-f:.]+)\]|(?P<name>[a-z0-9.-]+))(?::[0-9]{1,5})?")
+"""A whole ``Host`` header: one name, or one bracketed IPv6 address, with an optional port."""
+
+
 def _host_name(value: bytes) -> str:
-    """The name in a ``Host`` header, lowercased, without the port; ``[::1]:8000`` gives ``::1``."""
-    text = value.decode("latin-1").strip().lower()
-    if text.startswith("["):
-        return text[1 : text.find("]")] if "]" in text else ""
-    return text.rsplit(":", 1)[0] if text.count(":") == 1 else text
+    """The name in a ``Host`` header, lowercased, without the port; ``[::1]:8000`` gives ``::1``. A header
+    that is anything more than one name or bracketed address and a port gives no name, and is refused (T6
+    final review R-1: ``localhost:8000@evil.example`` or ``[::1].evil.example`` once gave a loopback name)."""
+    found = _HOST_HEADER.fullmatch(value.decode("latin-1").strip().lower())
+    if found is None:
+        return ""
+    return found["address"] or found["name"]
 
 
 class UnhandledErrorMiddleware:
